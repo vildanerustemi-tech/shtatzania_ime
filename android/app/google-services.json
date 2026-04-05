@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "712481386342",
+    "firebase_url": "https://shtatzania-ime-new-default-rtdb.europe-west1.firebasedatabase.app",
+    "project_id": "shtatzania-ime-new",
+    "storage_bucket": "shtatzania-ime-new.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:712481386342:android:7f4d7baa694d25b59ce2a7",
+        "android_client_info": {
+          "package_name": "com.shtatzania.shtatzania_ime_new"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDddcaiz7Fd9kOLqt6IGv3e62JYR8AEajI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

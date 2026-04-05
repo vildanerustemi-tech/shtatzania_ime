@@ -1,0 +1,198 @@
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:shtatzania_ime_new/services/auth_service.dart';
+import 'package:shtatzania_ime_new/services/firestore_service.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:intl/intl.dart';
+
+class PhotoGalleryScreen extends StatefulWidget {
+  const PhotoGalleryScreen({super.key});
+
+  @override
+  State<PhotoGalleryScreen> createState() => _PhotoGalleryScreenState();
+}
+
+class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
+  final ImagePicker _picker = ImagePicker();
+  final FirestoreService _firestoreService = FirestoreService();
+  final AuthService _authService = AuthService();
+
+  Future<void> _addPhoto(ImageSource source) async {
+    final XFile? image = await _picker.pickImage(source: source);
+    if (image != null) {
+      _showAddDetailsDialog(File(image.path));
+    }
+  }
+
+  void _showAddDetailsDialog(File imageFile) {
+    final noteController = TextEditingController();
+    int week = 12; // In a real app, calculate this based on user's LMP
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(25))),
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom, left: 24, right: 24, top: 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Shto detajet e fotos', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 20),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(15),
+              child: Image.file(imageFile, height: 150, width: double.infinity, fit: BoxFit.cover),
+            ),
+            const SizedBox(height: 20),
+            TextField(
+              controller: noteController,
+              decoration: const InputDecoration(labelText: 'Shënim (opsionale)'),
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: () async {
+                final userId = _authService.currentUser?.uid;
+                if (userId != null) {
+                  // Note: In production, upload file to Firebase Storage first and get URL.
+                  // For this requirement, we'll save the path string.
+                  await _firestoreService.addPregnancyPhoto(userId, imageFile.path, noteController.text, week);
+                  if (mounted) Navigator.pop(context);
+                }
+              },
+              child: const Text('Ruaj'),
+            ),
+            const SizedBox(height: 24),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final userId = _authService.currentUser?.uid ?? '';
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Foto Shtatzënie'),
+      ),
+      body: StreamBuilder<QuerySnapshot>(
+        stream: _firestoreService.getTrackingStream(userId, 'pregnancy_photos'),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+            return _buildEmptyState();
+          }
+
+          final docs = snapshot.data!.docs;
+          return GridView.builder(
+            padding: const EdgeInsets.all(16),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 16,
+              mainAxisSpacing: 16,
+              childAspectRatio: 0.8,
+            ),
+            itemCount: docs.length,
+            itemBuilder: (context, index) {
+              final data = docs[index].data() as Map<String, dynamic>;
+              return _buildPhotoCard(docs[index].id, data);
+            },
+          );
+        },
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _showPickerOptions(),
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        child: const Icon(Icons.add_a_photo, color: Colors.white),
+      ),
+    );
+  }
+
+  void _showPickerOptions() {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Wrap(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: const Text('Galeria'),
+              onTap: () {
+                Navigator.pop(context);
+                _addPhoto(ImageSource.gallery);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera),
+              title: const Text('Kamera'),
+              onTap: () {
+                Navigator.pop(context);
+                _addPhoto(ImageSource.camera);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.photo_album_outlined, size: 80, color: Colors.grey[300]),
+          const SizedBox(height: 16),
+          const Text('Nuk keni asnjë foto ende', style: TextStyle(fontSize: 18, color: Colors.grey)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPhotoCard(String id, Map<String, dynamic> data) {
+    final DateTime date = (data['timestamp'] as Timestamp?)?.toDate() ?? DateTime.now();
+    final String path = data['imageUrl'];
+    final bool isLocal = !path.startsWith('http');
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      child: Stack(
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: isLocal 
+                  ? Image.file(File(path), width: double.infinity, fit: BoxFit.cover, errorBuilder: (_,__,___) => const Center(child: Icon(Icons.broken_image, color: Colors.grey)))
+                  : Image.network(path, width: double.infinity, fit: BoxFit.cover),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Java ${data['week']}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                    Text(DateFormat('dd/MM/yyyy').format(date), style: const TextStyle(color: Colors.grey, fontSize: 10)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          Positioned(
+            right: 0,
+            top: 0,
+            child: IconButton(
+              icon: const Icon(Icons.delete, color: Colors.white70, size: 20),
+              onPressed: () => _firestoreService.deleteTrackingEntry(_authService.currentUser!.uid, 'pregnancy_photos', id),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

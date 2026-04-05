@@ -1,0 +1,16 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /profile_images/{userId} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == userId.split('\.')[0];
+    }
+
+    // Fallback for general profile_images folder structure
+    match /profile_images/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+  }
+}
