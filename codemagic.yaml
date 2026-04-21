@@ -1,28 +1,35 @@
 workflows:
   ios-release:
-    name: iOS Release
-    max_build_duration: 120
-    integrations:
-      app_store_connect: "codemagic test"
+    name: iOS Release Build
+    max_build_duration: 60
+
     environment:
       flutter: stable
-      xcode: latest
+
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.shtatzania.app
+
+      vars:
+        BUNDLE_ID: "com.shtatzania.app"
+
+    integrations:
+      app_store_connect: codemagic_test   # ← kontrollo që ky është emri yt i saktë
 
     scripts:
       - name: Get Flutter packages
         script: |
           flutter pub get
 
-      - name: Set up code signing
+      - name: Build iOS IPA
         script: |
-          xcode-project use-profiles
-
-      - name: Build IPA
-        script: |
-          flutter build ipa --release --export-options-plist=/Users/builder/export_options.plist
+          flutter build ipa --release
 
     artifacts:
       - build/ios/ipa/*.ipa
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false
