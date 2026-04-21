@@ -10,19 +10,20 @@ class AdService {
   int _interstitialLoadAttempts = 0;
   int _actionCount = 0;
   static const int maxFailedLoadAttempts = 3;
-  static const int interstitialFrequency = 4; // Show every 4 major actions
+  static const int interstitialFrequency = 6; // Show every 6 major actions (Reduced frequency for production)
 
   Future<void> init() async {
     await MobileAds.instance.initialize();
     _loadInterstitialAd();
   }
 
-  // Real Ad Unit IDs
+  // Real Ad Unit IDs for Production
   static String get bannerAdUnitId {
     if (Platform.isAndroid) {
       return 'ca-app-pub-2056549678369851/3956501033';
     } else if (Platform.isIOS) {
-      return 'ca-app-pub-2056549678369851/3956501033';
+      // REAL iOS Banner Ad Unit ID
+      return 'ca-app-pub-2056549678369851/3722991304';
     }
     return '';
   }
@@ -31,7 +32,8 @@ class AdService {
     if (Platform.isAndroid) {
       return 'ca-app-pub-2056549678369851/1330337692';
     } else if (Platform.isIOS) {
-      return 'ca-app-pub-2056549678369851/1330337692';
+      // REAL iOS Interstitial Ad Unit ID
+      return 'ca-app-pub-2056549678369851/1742861070';
     }
     return '';
   }
@@ -40,7 +42,8 @@ class AdService {
     if (Platform.isAndroid) {
       return 'ca-app-pub-2056549678369851/9150884329';
     } else if (Platform.isIOS) {
-      return 'ca-app-pub-2056549678369851/9150884329';
+      // REAL iOS Native Ad Unit ID
+      return 'ca-app-pub-2056549678369851/7974273682';
     }
     return '';
   }
@@ -111,7 +114,7 @@ class AdService {
   }) {
     return NativeAd(
       adUnitId: nativeAdUnitId,
-      factoryId: 'listTile', // Requires native platform implementation for 'listTile'
+      factoryId: 'listTile',
       request: const AdRequest(),
       listener: NativeAdListener(
         onAdLoaded: onAdLoaded,
