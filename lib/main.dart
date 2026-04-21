@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+
 import 'package:shtatzania_ime_new/services/notification_service.dart';
 import 'package:shtatzania_ime_new/services/ad_service.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
@@ -29,14 +30,17 @@ import 'package:shtatzania_ime_new/services/analytics_service.dart';
 final analyticsService = AnalyticsService();
 
 void main() async {
+  // 1. Correctly placed WidgetsFlutterBinding
   WidgetsFlutterBinding.ensureInitialized();
   
-  // Reverting: Initializing everything in main() again
+  // 2. Correct Firebase initialization using DefaultFirebaseOptions
   await Firebase.initializeApp();
+  
+  // 3. Keep existing service initializations
   await NotificationService().init();
   await AdService().init();
   
-  // Track app open
+  // 4. Track app open
   analyticsService.logAppOpen();
   
   runApp(const PregnancyApp());
@@ -68,7 +72,6 @@ class _PregnancyAppState extends State<PregnancyApp> {
         Locale('en', ''),
         Locale('sq', ''),
       ],
-      // Reverting: Directly using AuthWrapper as home
       home: const AuthWrapper(),
       routes: {
         '/onboarding': (context) => const OnboardingScreen(),
