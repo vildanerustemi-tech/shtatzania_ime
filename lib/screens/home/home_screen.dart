@@ -7,6 +7,7 @@ import 'package:shtatzania_ime_new/services/pregnancy_calculator.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
 import 'package:shtatzania_ime_new/utils/week_image_mapper.dart';
+import 'package:shtatzania_ime_new/data/baby_size_data.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -17,81 +18,84 @@ class HomeScreen extends StatelessWidget {
     final user = authService.currentUser;
 
     return Scaffold(
-      body: StreamBuilder<DocumentSnapshot>(
-        stream: FirebaseFirestore.instance.collection('users').doc(user?.uid).snapshots(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          DateTime? lmpDate;
-          if (snapshot.hasData && snapshot.data!.exists) {
-            final data = snapshot.data!.data() as Map<String, dynamic>;
-            if (data['lmpDate'] != null) {
-              lmpDate = (data['lmpDate'] as Timestamp).toDate();
+      body: SafeArea(
+        top: false,
+        child: StreamBuilder<DocumentSnapshot>(
+          stream: FirebaseFirestore.instance.collection('users').doc(user?.uid).snapshots(),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
             }
-          }
 
-          if (lmpDate == null) {
-            return _buildSetupView(context);
-          }
+            DateTime? lmpDate;
+            if (snapshot.hasData && snapshot.data!.exists) {
+              final data = snapshot.data!.data() as Map<String, dynamic>;
+              if (data['lmpDate'] != null) {
+                lmpDate = (data['lmpDate'] as Timestamp).toDate();
+              }
+            }
 
-          final calculation = PregnancyCalculator.calculate(lmpDate);
-          final weekData = PregnancyData.weeks[calculation.week - 1];
+            if (lmpDate == null) {
+              return _buildSetupView(context);
+            }
 
-          return CustomScrollView(
-            slivers: [
-              SliverAppBar(
-                expandedHeight: 120.0,
-                floating: false,
-                pinned: true,
-                flexibleSpace: FlexibleSpaceBar(
-                  title: Text(
-                    'Shtatzania Ime',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.primary,
-                      fontWeight: FontWeight.bold,
+            final calculation = PregnancyCalculator.calculate(lmpDate);
+            final weekData = PregnancyData.weeks[calculation.week - 1];
+
+            return CustomScrollView(
+              slivers: [
+                SliverAppBar(
+                  expandedHeight: 120.0,
+                  floating: false,
+                  pinned: true,
+                  flexibleSpace: FlexibleSpaceBar(
+                    title: Text(
+                      'Shtatzania Ime',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.primary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    centerTitle: false,
+                    titlePadding: const EdgeInsets.only(left: 20, bottom: 16),
+                  ),
+                  actions: [
+                    IconButton(
+                      icon: const Icon(Icons.notifications_outlined),
+                      onPressed: () => Navigator.pushNamed(context, '/reminders'),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.favorite_border),
+                      onPressed: () => Navigator.pushNamed(context, '/favorites'),
+                    ),
+                  ],
+                ),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildCurrentWeekCard(context, calculation, weekData),
+                        const SizedBox(height: 24),
+                        _buildSectionTitle(context, 'Veprime të Shpejta'),
+                        const SizedBox(height: 16),
+                        _buildQuickActions(context),
+                        const SizedBox(height: 24),
+                        const BannerAdWidget(),
+                        const SizedBox(height: 24),
+                        _buildSectionTitle(context, 'Zhvillimi i Bebes'),
+                        const SizedBox(height: 16),
+                        _buildBabyGrowthCard(context, weekData),
+                        const SizedBox(height: 100), // Space for bottom nav
+                      ],
                     ),
                   ),
-                  centerTitle: false,
-                  titlePadding: const EdgeInsets.only(left: 20, bottom: 16),
                 ),
-                actions: [
-                  IconButton(
-                    icon: const Icon(Icons.notifications_outlined),
-                    onPressed: () => Navigator.pushNamed(context, '/reminders'),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.favorite_border),
-                    onPressed: () => Navigator.pushNamed(context, '/favorites'),
-                  ),
-                ],
-              ),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.all(20.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildCurrentWeekCard(context, calculation, weekData),
-                      const SizedBox(height: 24),
-                      _buildSectionTitle(context, 'Veprime të Shpejta'),
-                      const SizedBox(height: 16),
-                      _buildQuickActions(context),
-                      const SizedBox(height: 24),
-                      const BannerAdWidget(),
-                      const SizedBox(height: 24),
-                      _buildSectionTitle(context, 'Zhvillimi i Bebes'),
-                      const SizedBox(height: 16),
-                      _buildBabyGrowthCard(context, weekData),
-                      const SizedBox(height: 100), // Space for bottom nav
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          );
-        }
+              ],
+            );
+          }
+        ),
       ),
     );
   }
@@ -201,34 +205,57 @@ class HomeScreen extends StatelessWidget {
       mainAxisSpacing: 16,
       crossAxisSpacing: 16,
       children: [
-        _buildActionItem(context, Icons.camera_alt_outlined, 'Foto', Colors.indigo, () => Navigator.pushNamed(context, '/photos')),
-        _buildActionItem(context, Icons.monitor_weight_outlined, 'Pesha', Colors.blue, () => Navigator.pushNamed(context, '/weight')),
-        _buildActionItem(context, Icons.bloodtype_outlined, 'Glukoza', Colors.orange, () => Navigator.pushNamed(context, '/glucose')),
-        _buildActionItem(context, Icons.speed_outlined, 'Tensioni', Colors.redAccent, () => Navigator.pushNamed(context, '/bp')),
-        _buildActionItem(context, Icons.notifications_active_outlined, 'Kujtesat', Colors.teal, () => Navigator.pushNamed(context, '/reminders')),
-        _buildActionItem(context, Icons.calculate_outlined, 'Kalkulatori', Colors.purple, () => Navigator.pushNamed(context, '/calculator')),
+        _buildActionItem(context, 'Kamera', Colors.indigo, () => Navigator.pushNamed(context, '/photos')),
+        _buildActionItem(context, 'Pesha', Colors.blue, () => Navigator.pushNamed(context, '/weight')),
+        _buildActionItem(context, 'Glukoza', Colors.orange, () => Navigator.pushNamed(context, '/glucose')),
+        _buildActionItem(context, 'Tensioni', Colors.redAccent, () => Navigator.pushNamed(context, '/bp')),
+        _buildActionItem(context, 'Kujtesa', Colors.teal, () => Navigator.pushNamed(context, '/reminders')),
+        _buildActionItem(context, 'Kalkulator', Colors.purple, () => Navigator.pushNamed(context, '/calculator')),
+        _buildActionItem(context, 'Shkelmimet e bebit', Colors.green, () => Navigator.pushNamed(context, '/kick-counter')),
+        _buildActionItem(context, 'Ovulimi', Colors.pinkAccent, () => Navigator.pushNamed(context, '/ovulation')),
       ],
     );
   }
 
-  Widget _buildActionItem(BuildContext context, IconData icon, String label, Color color, VoidCallback onTap) {
+  Widget _buildActionItem(
+      BuildContext context,
+      String label,
+      Color color,
+      VoidCallback onTap,
+      ) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(15),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(15),
+          SizedBox(
+            width: 80,
+            height: 80,
+            child: Center(
+              child: Image.asset(
+                'assets/icon/3d/${_getIconName(label)}.png',
+                width: 72,
+                height: 72,
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) {
+                  return Icon(
+                    Icons.image_not_supported,
+                    size: 40,
+                    color: color.withOpacity(0.5),
+                  );
+                },
+              ),
             ),
-            child: Icon(icon, color: color),
           ),
           const SizedBox(height: 8),
           Text(
             label,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
             textAlign: TextAlign.center,
           ),
         ],
@@ -236,8 +263,29 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  String _getIconName(String label) {
+    switch (label) {
+      case 'Kamera': return 'camera';
+      case 'Pesha': return 'weight';
+      case 'Glukoza': return 'glucose';
+      case 'Tensioni': return 'blood_pressure';
+      case 'Kujtesa': return 'reminder';
+      case 'Kalkulator': return 'calculator_pregnancy';
+      case 'Shkelmimet e bebit': return 'kick_counter';
+      case 'Ovulimi': return 'ovulation';
+      default: return 'app_icon';
+    }
+  }
+
   Widget _buildBabyGrowthCard(BuildContext context, WeekData data) {
+    final int displayWeek = data.week.clamp(1, 40);
+
     return Card(
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: Colors.grey.withOpacity(0.1)),
+      ),
       child: InkWell(
         onTap: () {
           Navigator.push(
@@ -247,55 +295,54 @@ class HomeScreen extends StatelessWidget {
             ),
           );
         },
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Row(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.secondary.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.asset(
-                    WeekImageMapper.getFetusImage(data.week),
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => Icon(
-                      Icons.child_friendly,
-                      size: 40,
-                      color: Theme.of(context).colorScheme.secondary,
-                    ),
-                  ),
+              Center(
+                child: Image.asset(
+                  'assets/fruits/week_$displayWeek.png',
+                  width: 85,
+                  height: 85,
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) => const Icon(Icons.image_not_supported, size: 50, color: Colors.grey),
                 ),
               ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Bebja është sa një ${data.babySize}',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Pesha: ~${data.babyWeight} | Gjatësia: ~${data.babyLength}',
-                      style: TextStyle(color: Colors.grey[600]),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Lexo më shumë →',
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
+              const SizedBox(height: 16),
+              Text(
+                'Bebja është sa një ${babySizeNames[displayWeek] ?? ""}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF6E5560),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Pesha: ~${data.babyWeight}',
+                style: TextStyle(
+                  color: Colors.grey[600],
+                  fontSize: 15,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Gjatësia: ~${data.babyLength}',
+                style: TextStyle(
+                  color: Colors.grey[600],
+                  fontSize: 15,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                'Lexo më shumë →',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.primary,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
                 ),
               ),
             ],

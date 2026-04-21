@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class AIService {
-  static const String _apiKey = 'AIzaSyD8LdflczuWGiKnCyB7BGUYBu5bY3qbklA';
-
+  static const String _apiKey = 'AIzaSyDqb3lK409ylQT-CFmYB2gboN2Nc_cgYqw';
+  static bool firstTime = true;
   Future<String> getResponse(
       String message, {
         int? week,
@@ -16,18 +16,45 @@ class AIService {
       if (cleanMessage.isEmpty) {
         return 'Ju lutem shkruani një pyetje.';
       }
-
+      bool isFirstMessage = firstTime;
+      firstTime = false;
       String context = '';
       if (week != null) {
         context =
         'Përdoruesja është në javën e $week${day != null ? ' dhe ditën e $day' : ''}. ';
       }
 
-      final prompt = '''
-Ti je një asistent i ngrohtë për shtatzëninë.
-Përgjigju vetëm në shqip.
-Mos jep diagnozë mjekësore.
+      final prompt = isFirstMessage
+          ? '''
+Ti je një asistent profesional për shtatzëninë.
+
+RREGULLA:
+- Përgjigju në shqip
+- Fillo me një përshëndetje të shkurtër
+- Jep përgjigje të qarta dhe të dobishme
+- Jep përgjigje të mesme (jo shumë të gjata, jo shumë të shkurtra)
+- Mos bëj shumë pyetje në fund
+- Jep këshilla praktike
+- Mos jep diagnozë mjekësore
+
 $context
+
+Pyetja: $cleanMessage
+'''
+          : '''
+Ti je një asistent profesional për shtatzëninë.
+
+RREGULLA:
+- Përgjigju në shqip
+- MOS përdor përshëndetje
+- Jep përgjigje direkte dhe të qarta
+- Jep përgjigje të mesme (jo shumë të gjata, jo shumë të shkurtra)
+- Mos bëj shumë pyetje në fund
+- Jep këshilla praktike
+- Mos jep diagnozë mjekësore
+
+$context
+
 Pyetja: $cleanMessage
 ''';
 
@@ -60,7 +87,7 @@ Pyetja: $cleanMessage
           ]
         }),
       )
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 60));
 
       print('GEMINI STATUS: ${response.statusCode}');
       print('GEMINI BODY: ${response.body}');

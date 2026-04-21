@@ -13,10 +13,12 @@ import 'package:shtatzania_ime_new/screens/calendar/calendar_screen.dart';
 import 'package:shtatzania_ime_new/screens/favorites/favorites_screen.dart';
 import 'package:shtatzania_ime_new/screens/reminders/reminders_screen.dart';
 import 'package:shtatzania_ime_new/screens/calculator/calculator_screen.dart';
+import 'package:shtatzania_ime_new/screens/calculator/ovulation_calculator_screen.dart';
 import 'package:shtatzania_ime_new/screens/tracking/photo_gallery_screen.dart';
 import 'package:shtatzania_ime_new/screens/tracking/weight_tracking_screen.dart';
 import 'package:shtatzania_ime_new/screens/tracking/glucose_tracking_screen.dart';
 import 'package:shtatzania_ime_new/screens/tracking/bp_tracking_screen.dart';
+import 'package:shtatzania_ime_new/screens/tracking/kick_counter_screen.dart';
 import 'package:shtatzania_ime_new/screens/settings/settings_screen.dart';
 import 'package:shtatzania_ime_new/screens/settings/privacy_policy_screen.dart';
 import 'package:shtatzania_ime_new/screens/settings/about_screen.dart';
@@ -78,10 +80,12 @@ class _PregnancyAppState extends State<PregnancyApp> {
         '/favorites': (context) => const FavoritesScreen(),
         '/reminders': (context) => const RemindersScreen(),
         '/calculator': (context) => const CalculatorScreen(),
+        '/ovulation': (context) => const OvulationCalculatorScreen(),
         '/photos': (context) => const PhotoGalleryScreen(),
         '/weight': (context) => const WeightTrackingScreen(),
         '/glucose': (context) => const GlucoseTrackingScreen(),
         '/bp': (context) => const BPTrackingScreen(),
+        '/kick-counter': (context) => const KickCounterScreen(),
         '/settings': (context) => const SettingsScreen(),
         '/privacy': (context) => const PrivacyPolicyScreen(),
         '/about': (context) => const AboutScreen(),

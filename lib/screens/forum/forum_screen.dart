@@ -111,6 +111,7 @@ class _ForumScreenState extends State<ForumScreen> {
       ),
       body: Column(
         children: [
+          const BannerAdWidget(),
           _buildCategories(),
           Expanded(
             child: StreamBuilder<QuerySnapshot>(
@@ -139,11 +140,23 @@ class _ForumScreenState extends State<ForumScreen> {
 
                 if (posts.isEmpty) return _buildEmptyState();
 
+                const int adInterval = 4;
+
                 return ListView.builder(
                   padding: const EdgeInsets.all(16),
-                  itemCount: posts.length,
+                  itemCount: posts.length + (posts.length ~/ adInterval),
                   itemBuilder: (context, index) {
-                    return _buildPostCard(context, posts[index]);
+                    if (index != 0 && index % (adInterval + 1) == adInterval) {
+                      return const Padding(
+                        padding: EdgeInsets.only(bottom: 16.0),
+                        child: BannerAdWidget(),
+                      );
+                    }
+                    
+                    final postIndex = index - (index ~/ (adInterval + 1));
+                    if (postIndex >= posts.length) return null;
+                    
+                    return _buildPostCard(context, posts[postIndex]);
                   },
                 );
               },

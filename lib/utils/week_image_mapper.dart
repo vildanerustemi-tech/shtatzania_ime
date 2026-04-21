@@ -3,6 +3,9 @@ class WeekImageMapper {
     return 'assets/images/week_$week.png';
   }
 
-  // Alias for compatibility if needed
   static String getFetusImage(int week) => getPregnancyImage(week);
+
+  static String getFruitImage(int week) {
+    return 'assets/fruits/week_$week.png';
+  }
 }

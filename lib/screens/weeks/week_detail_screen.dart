@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:shtatzania_ime_new/models/week_data.dart';
 import 'package:shtatzania_ime_new/utils/week_image_mapper.dart';
 import 'package:shtatzania_ime_new/data/pregnancy_data.dart';
+import 'package:shtatzania_ime_new/data/baby_size_data.dart';
 import 'package:shtatzania_ime_new/main.dart';
+import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
 
 class WeekDetailScreen extends StatefulWidget {
   final WeekData weekData;
@@ -76,6 +78,8 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
                     _currentWeekData.babyDevelopment,
                     Icons.auto_awesome,
                   ),
+                  const SizedBox(height: 20),
+                  const BannerAdWidget(),
                   const SizedBox(height: 20),
                   _buildFullTextCard(context, _currentWeekData.fullText),
                   if (_currentWeekData.motherChanges.isNotEmpty) ...[
@@ -158,33 +162,62 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
   }
 
   Widget _buildStatRow(WeekData data) {
+    final week = data.week;
     return Row(
       children: [
-        _buildStatItem('Madhësia', data.babySize),
-        _buildStatItem('Pesha', data.babyWeight.isEmpty ? 'N/A' : data.babyWeight),
-        _buildStatItem('Gjatësia', data.babyLength.isEmpty ? 'N/A' : data.babyLength),
+        // Left side: 3 cards stacked vertically
+        Expanded(
+          flex: 2,
+          child: Column(
+            children: [
+              _buildStatItem('Madhësia', babySizeNames[week] ?? data.babySize),
+              const SizedBox(height: 10),
+              _buildStatItem('Pesha', data.babyWeight.isEmpty ? 'N/A' : data.babyWeight),
+              const SizedBox(height: 10),
+              _buildStatItem('Gjatësia', data.babyLength.isEmpty ? 'N/A' : data.babyLength),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        // Right side: 1 single large fruit image
+        Expanded(
+          flex: 3,
+          child: Center(
+            child: Image.asset(
+              'assets/fruits/week_$week.png',
+              width: 160,
+              height: 160,
+              fit: BoxFit.contain,
+              errorBuilder: (context, error, stackTrace) => const Icon(Icons.child_care, size: 80, color: Colors.grey),
+            ),
+          ),
+        ),
       ],
     );
   }
 
   Widget _buildStatItem(String label, String value) {
-    return Expanded(
+    return Container(
+      width: double.infinity,
       child: Card(
         elevation: 0,
         color: Colors.white,
+        margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(15),
           side: BorderSide(color: Colors.grey.withOpacity(0.1)),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 8.0),
+          padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 8.0),
           child: Column(
             children: [
               Text(label, style: const TextStyle(color: Colors.grey, fontSize: 10)),
               const SizedBox(height: 4),
-              Text(value, 
+              Text(
+                value,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+              ),
             ],
           ),
         ),

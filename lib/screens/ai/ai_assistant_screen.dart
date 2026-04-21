@@ -5,6 +5,7 @@ import 'package:shtatzania_ime_new/services/auth_service.dart';
 import 'package:shtatzania_ime_new/services/firestore_service.dart';
 import 'package:shtatzania_ime_new/widgets/chat_bubble.dart';
 import 'package:shtatzania_ime_new/widgets/typing_bubble.dart';
+import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
 
 class AIAssistantScreen extends StatefulWidget {
   final int? week;
@@ -113,6 +114,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
       ),
       body: Column(
         children: [
+          const BannerAdWidget(),
           Expanded(
             child: user == null 
               ? const Center(child: Text("Ju lutem hyni në llogari"))
