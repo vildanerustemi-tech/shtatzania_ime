@@ -75,7 +75,7 @@ class _PregnancyAppState extends State<PregnancyApp> {
         Locale('en', ''),
         Locale('sq', ''),
       ],
-      home: const SplashScreen(),
+      home: const LoginScreen(),
       routes: {
         '/onboarding': (context) => const OnboardingScreen(),
         '/login': (context) => const LoginScreen(),
