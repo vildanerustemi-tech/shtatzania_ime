@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:shtatzania_ime_new/firebase_options.dart';
 import 'package:shtatzania_ime_new/services/notification_service.dart';
 import 'package:shtatzania_ime_new/services/ad_service.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
@@ -33,10 +32,8 @@ void main() async {
   // MUST be the first line - Ensures Flutter bindings are ready
   WidgetsFlutterBinding.ensureInitialized();
   
-  // Correct Firebase initialization for all platforms
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  // Initialize Firebase using native configuration (GoogleService-Info.plist for iOS and google-services.json for Android)
+  await Firebase.initializeApp();
   
   // Initialize other services
   await NotificationService().init();
