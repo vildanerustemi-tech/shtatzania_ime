@@ -34,7 +34,11 @@ void main() async {
   
   // Initialize Firebase using native configuration (GoogleService-Info.plist for iOS and google-services.json for Android)
   await Firebase.initializeApp();
-  
+  try {
+    await Firebase.initializeApp();
+  } catch (e) {
+    debugPrint("Firebase init error: $e");
+  }
   // Initialize other services
   await NotificationService().init();
   await AdService().init();
