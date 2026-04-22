@@ -70,6 +70,12 @@
 	<string>ca-app-pub-2056549678369851~5682106082</string>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>Ky identifikues do të përdoret për t'ju shfaqur reklama të personalizuara.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Kjo aplikacion kërkon qasje në kamerë për të bërë foto.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Kjo aplikacion kërkon qasje në galeri për të zgjedhur foto.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Kjo aplikacion kërkon qasje në mikrofon për regjistrimin e videove.</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>

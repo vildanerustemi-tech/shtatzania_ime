@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-
+import 'package:shtatzania_ime_new/firebase_options.dart';
 import 'package:shtatzania_ime_new/services/notification_service.dart';
 import 'package:shtatzania_ime_new/services/ad_service.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
@@ -30,17 +30,19 @@ import 'package:shtatzania_ime_new/services/analytics_service.dart';
 final analyticsService = AnalyticsService();
 
 void main() async {
-  // 1. Correctly placed WidgetsFlutterBinding
+  // MUST be the first line - Ensures Flutter bindings are ready
   WidgetsFlutterBinding.ensureInitialized();
   
-  // 2. Correct Firebase initialization using DefaultFirebaseOptions
-  await Firebase.initializeApp();
+  // Correct Firebase initialization for all platforms
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   
-  // 3. Keep existing service initializations
+  // Initialize other services
   await NotificationService().init();
   await AdService().init();
   
-  // 4. Track app open
+  // Track app open
   analyticsService.logAppOpen();
   
   runApp(const PregnancyApp());
