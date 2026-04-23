@@ -5,6 +5,7 @@ import 'package:shtatzania_ime_new/screens/weeks/week_detail_screen.dart';
 import 'package:shtatzania_ime_new/services/auth_service.dart';
 import 'package:shtatzania_ime_new/services/pregnancy_calculator.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
 import 'package:shtatzania_ime_new/utils/week_image_mapper.dart';
 import 'package:shtatzania_ime_new/data/baby_size_data.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -22,25 +23,19 @@ class HomeScreen extends StatelessWidget {
         child: StreamBuilder<User?>(
           stream: authService.authStateChanges,
           builder: (context, authSnapshot) {
+            // 1. Handle Auth Loading/State
             if (authSnapshot.connectionState == ConnectionState.waiting) {
               return const Center(child: CircularProgressIndicator());
             }
 
-            if (authSnapshot.hasError) {
-              return Center(
-                child: Text('Gabim në autentikim: ${authSnapshot.error}'),
-              );
-            }
-
             final user = authSnapshot.data;
-
             if (user == null) {
-              return const Center(
-                child: Text('Ju lutem kyçuni përsëri'),
-              );
+              // This case is usually handled by AuthWrapper, but added for safety
+              return const Center(child: Text('Ju lutem kyçuni përsëri'));
             }
 
-            return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+            // 2. Safe Firestore Stream with non-null UID
+            return StreamBuilder<DocumentSnapshot>(
               stream: FirebaseFirestore.instance
                   .collection('users')
                   .doc(user.uid)
@@ -54,14 +49,11 @@ class HomeScreen extends StatelessWidget {
                   return Center(child: Text('Gabim: ${snapshot.error}'));
                 }
 
-                final doc = snapshot.data;
-                final data = doc?.data();
-
                 DateTime? lmpDate;
-                if (data != null && data['lmpDate'] != null) {
-                  final rawLmp = data['lmpDate'];
-                  if (rawLmp is Timestamp) {
-                    lmpDate = rawLmp.toDate();
+                if (snapshot.hasData && snapshot.data!.exists) {
+                  final data = snapshot.data!.data() as Map<String, dynamic>;
+                  if (data['lmpDate'] != null) {
+                    lmpDate = (data['lmpDate'] as Timestamp).toDate();
                   }
                 }
 
@@ -70,8 +62,7 @@ class HomeScreen extends StatelessWidget {
                 }
 
                 final calculation = PregnancyCalculator.calculate(lmpDate);
-                final safeWeek = calculation.week.clamp(1, PregnancyData.weeks.length);
-                final weekData = PregnancyData.weeks[safeWeek - 1];
+                final weekData = PregnancyData.weeks[calculation.week - 1];
 
                 return CustomScrollView(
                   slivers: [
@@ -113,15 +104,13 @@ class HomeScreen extends StatelessWidget {
                             const SizedBox(height: 16),
                             _buildQuickActions(context),
                             const SizedBox(height: 24),
-
-                            // Për test hiqe reklamën përkohësisht
-                            // const BannerAdWidget(),
-                            // const SizedBox(height: 24),
-
+                            // Safe conditional rendering for Ad Banner
+                            const BannerAdWidget(),
+                            const SizedBox(height: 24),
                             _buildSectionTitle(context, 'Zhvillimi i Bebes'),
                             const SizedBox(height: 16),
                             _buildBabyGrowthCard(context, weekData),
-                            const SizedBox(height: 100),
+                            const SizedBox(height: 100), // Space for bottom nav
                           ],
                         ),
                       ),
@@ -143,11 +132,9 @@ class HomeScreen extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.calendar_today_outlined,
-              size: 80,
-              color: Theme.of(context).colorScheme.primary.withOpacity(0.5),
-            ),
+            Icon(Icons.calendar_today_outlined,
+                size: 80,
+                color: Theme.of(context).colorScheme.primary.withOpacity(0.5)),
             const SizedBox(height: 24),
             const Text(
               'Mirësevini në udhëtimin tuaj!',
@@ -172,10 +159,7 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _buildCurrentWeekCard(
-      BuildContext context,
-      PregnancyResult calc,
-      WeekData data,
-      ) {
+      BuildContext context, PregnancyResult calc, WeekData data) {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -225,10 +209,8 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             'Data e pritshme: ${calc.dueDate.day}/${calc.dueDate.month}/${calc.dueDate.year}',
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w500,
-            ),
+            style:
+            const TextStyle(color: Colors.white, fontWeight: FontWeight.w500),
           ),
         ],
       ),
@@ -372,10 +354,9 @@ class HomeScreen extends StatelessWidget {
                   height: 85,
                   fit: BoxFit.contain,
                   errorBuilder: (context, error, stackTrace) => const Icon(
-                    Icons.image_not_supported,
-                    size: 50,
-                    color: Colors.grey,
-                  ),
+                      Icons.image_not_supported,
+                      size: 50,
+                      color: Colors.grey),
                 ),
               ),
               const SizedBox(height: 16),

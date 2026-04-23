@@ -1,9 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:google_generative_ai/google_generative_ai.dart';
 
 class AIService {
-  static const String _apiKey = 'AIzaSyDqb3lK409ylQT-CFmYB2gboN2Nc_cgYqw';
+  final apiKey = dotenv.env['GEMINI_API_KEY'];
+  static const String _apiKey = 'AIzaSyD7c84rylfeFdXE4lrZWSkVZSfen_pAigw';
   static bool firstTime = true;
   Future<String> getResponse(
       String message, {
