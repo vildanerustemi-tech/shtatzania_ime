@@ -5,9 +5,9 @@ import 'package:shtatzania_ime_new/screens/weeks/week_detail_screen.dart';
 import 'package:shtatzania_ime_new/services/auth_service.dart';
 import 'package:shtatzania_ime_new/services/pregnancy_calculator.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
 import 'package:shtatzania_ime_new/utils/week_image_mapper.dart';
 import 'package:shtatzania_ime_new/data/baby_size_data.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -15,86 +15,122 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AuthService authService = AuthService();
-    final user = authService.currentUser;
 
     return Scaffold(
       body: SafeArea(
         top: false,
-        child: StreamBuilder<DocumentSnapshot>(
-          stream: FirebaseFirestore.instance.collection('users').doc(user?.uid).snapshots(),
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
+        child: StreamBuilder<User?>(
+          stream: authService.authStateChanges,
+          builder: (context, authSnapshot) {
+            if (authSnapshot.connectionState == ConnectionState.waiting) {
               return const Center(child: CircularProgressIndicator());
             }
 
-            DateTime? lmpDate;
-            if (snapshot.hasData && snapshot.data!.exists) {
-              final data = snapshot.data!.data() as Map<String, dynamic>;
-              if (data['lmpDate'] != null) {
-                lmpDate = (data['lmpDate'] as Timestamp).toDate();
-              }
+            if (authSnapshot.hasError) {
+              return Center(
+                child: Text('Gabim në autentikim: ${authSnapshot.error}'),
+              );
             }
 
-            if (lmpDate == null) {
-              return _buildSetupView(context);
+            final user = authSnapshot.data;
+
+            if (user == null) {
+              return const Center(
+                child: Text('Ju lutem kyçuni përsëri'),
+              );
             }
 
-            final calculation = PregnancyCalculator.calculate(lmpDate);
-            final weekData = PregnancyData.weeks[calculation.week - 1];
+            return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+              stream: FirebaseFirestore.instance
+                  .collection('users')
+                  .doc(user.uid)
+                  .snapshots(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
 
-            return CustomScrollView(
-              slivers: [
-                SliverAppBar(
-                  expandedHeight: 120.0,
-                  floating: false,
-                  pinned: true,
-                  flexibleSpace: FlexibleSpaceBar(
-                    title: Text(
-                      'Shtatzania Ime',
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontWeight: FontWeight.bold,
+                if (snapshot.hasError) {
+                  return Center(child: Text('Gabim: ${snapshot.error}'));
+                }
+
+                final doc = snapshot.data;
+                final data = doc?.data();
+
+                DateTime? lmpDate;
+                if (data != null && data['lmpDate'] != null) {
+                  final rawLmp = data['lmpDate'];
+                  if (rawLmp is Timestamp) {
+                    lmpDate = rawLmp.toDate();
+                  }
+                }
+
+                if (lmpDate == null) {
+                  return _buildSetupView(context);
+                }
+
+                final calculation = PregnancyCalculator.calculate(lmpDate);
+                final safeWeek = calculation.week.clamp(1, PregnancyData.weeks.length);
+                final weekData = PregnancyData.weeks[safeWeek - 1];
+
+                return CustomScrollView(
+                  slivers: [
+                    SliverAppBar(
+                      expandedHeight: 120.0,
+                      floating: false,
+                      pinned: true,
+                      flexibleSpace: FlexibleSpaceBar(
+                        title: Text(
+                          'Shtatzania Ime',
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.primary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        centerTitle: false,
+                        titlePadding: const EdgeInsets.only(left: 20, bottom: 16),
                       ),
-                    ),
-                    centerTitle: false,
-                    titlePadding: const EdgeInsets.only(left: 20, bottom: 16),
-                  ),
-                  actions: [
-                    IconButton(
-                      icon: const Icon(Icons.notifications_outlined),
-                      onPressed: () => Navigator.pushNamed(context, '/reminders'),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.favorite_border),
-                      onPressed: () => Navigator.pushNamed(context, '/favorites'),
-                    ),
-                  ],
-                ),
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.all(20.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildCurrentWeekCard(context, calculation, weekData),
-                        const SizedBox(height: 24),
-                        _buildSectionTitle(context, 'Veprime të Shpejta'),
-                        const SizedBox(height: 16),
-                        _buildQuickActions(context),
-                        const SizedBox(height: 24),
-                        const BannerAdWidget(),
-                        const SizedBox(height: 24),
-                        _buildSectionTitle(context, 'Zhvillimi i Bebes'),
-                        const SizedBox(height: 16),
-                        _buildBabyGrowthCard(context, weekData),
-                        const SizedBox(height: 100), // Space for bottom nav
+                      actions: [
+                        IconButton(
+                          icon: const Icon(Icons.notifications_outlined),
+                          onPressed: () => Navigator.pushNamed(context, '/reminders'),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.favorite_border),
+                          onPressed: () => Navigator.pushNamed(context, '/favorites'),
+                        ),
                       ],
                     ),
-                  ),
-                ),
-              ],
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.all(20.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildCurrentWeekCard(context, calculation, weekData),
+                            const SizedBox(height: 24),
+                            _buildSectionTitle(context, 'Veprime të Shpejta'),
+                            const SizedBox(height: 16),
+                            _buildQuickActions(context),
+                            const SizedBox(height: 24),
+
+                            // Për test hiqe reklamën përkohësisht
+                            // const BannerAdWidget(),
+                            // const SizedBox(height: 24),
+
+                            _buildSectionTitle(context, 'Zhvillimi i Bebes'),
+                            const SizedBox(height: 16),
+                            _buildBabyGrowthCard(context, weekData),
+                            const SizedBox(height: 100),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
             );
-          }
+          },
         ),
       ),
     );
@@ -107,7 +143,11 @@ class HomeScreen extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.calendar_today_outlined, size: 80, color: Theme.of(context).colorScheme.primary.withOpacity(0.5)),
+            Icon(
+              Icons.calendar_today_outlined,
+              size: 80,
+              color: Theme.of(context).colorScheme.primary.withOpacity(0.5),
+            ),
             const SizedBox(height: 24),
             const Text(
               'Mirësevini në udhëtimin tuaj!',
@@ -131,7 +171,11 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildCurrentWeekCard(BuildContext context, PregnancyResult calc, WeekData data) {
+  Widget _buildCurrentWeekCard(
+      BuildContext context,
+      PregnancyResult calc,
+      WeekData data,
+      ) {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -181,7 +225,10 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             'Data e pritshme: ${calc.dueDate.day}/${calc.dueDate.month}/${calc.dueDate.year}',
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500),
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ],
       ),
@@ -192,8 +239,8 @@ class HomeScreen extends StatelessWidget {
     return Text(
       title,
       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+        fontWeight: FontWeight.bold,
+      ),
     );
   }
 
@@ -205,14 +252,22 @@ class HomeScreen extends StatelessWidget {
       mainAxisSpacing: 16,
       crossAxisSpacing: 16,
       children: [
-        _buildActionItem(context, 'Kamera', Colors.indigo, () => Navigator.pushNamed(context, '/photos')),
-        _buildActionItem(context, 'Pesha', Colors.blue, () => Navigator.pushNamed(context, '/weight')),
-        _buildActionItem(context, 'Glukoza', Colors.orange, () => Navigator.pushNamed(context, '/glucose')),
-        _buildActionItem(context, 'Tensioni', Colors.redAccent, () => Navigator.pushNamed(context, '/bp')),
-        _buildActionItem(context, 'Kujtesa', Colors.teal, () => Navigator.pushNamed(context, '/reminders')),
-        _buildActionItem(context, 'Kalkulator', Colors.purple, () => Navigator.pushNamed(context, '/calculator')),
-        _buildActionItem(context, 'Shkelmimet e bebit', Colors.green, () => Navigator.pushNamed(context, '/kick-counter')),
-        _buildActionItem(context, 'Ovulimi', Colors.pinkAccent, () => Navigator.pushNamed(context, '/ovulation')),
+        _buildActionItem(context, 'Kamera', Colors.indigo,
+                () => Navigator.pushNamed(context, '/photos')),
+        _buildActionItem(context, 'Pesha', Colors.blue,
+                () => Navigator.pushNamed(context, '/weight')),
+        _buildActionItem(context, 'Glukoza', Colors.orange,
+                () => Navigator.pushNamed(context, '/glucose')),
+        _buildActionItem(context, 'Tensioni', Colors.redAccent,
+                () => Navigator.pushNamed(context, '/bp')),
+        _buildActionItem(context, 'Kujtesa', Colors.teal,
+                () => Navigator.pushNamed(context, '/reminders')),
+        _buildActionItem(context, 'Kalkulator', Colors.purple,
+                () => Navigator.pushNamed(context, '/calculator')),
+        _buildActionItem(context, 'Shkelmimet e bebit', Colors.green,
+                () => Navigator.pushNamed(context, '/kick-counter')),
+        _buildActionItem(context, 'Ovulimi', Colors.pinkAccent,
+                () => Navigator.pushNamed(context, '/ovulation')),
       ],
     );
   }
@@ -265,15 +320,24 @@ class HomeScreen extends StatelessWidget {
 
   String _getIconName(String label) {
     switch (label) {
-      case 'Kamera': return 'camera';
-      case 'Pesha': return 'weight';
-      case 'Glukoza': return 'glucose';
-      case 'Tensioni': return 'blood_pressure';
-      case 'Kujtesa': return 'reminder';
-      case 'Kalkulator': return 'calculator_pregnancy';
-      case 'Shkelmimet e bebit': return 'kick_counter';
-      case 'Ovulimi': return 'ovulation';
-      default: return 'app_icon';
+      case 'Kamera':
+        return 'camera';
+      case 'Pesha':
+        return 'weight';
+      case 'Glukoza':
+        return 'glucose';
+      case 'Tensioni':
+        return 'blood_pressure';
+      case 'Kujtesa':
+        return 'reminder';
+      case 'Kalkulator':
+        return 'calculator_pregnancy';
+      case 'Shkelmimet e bebit':
+        return 'kick_counter';
+      case 'Ovulimi':
+        return 'ovulation';
+      default:
+        return 'app_icon';
     }
   }
 
@@ -307,7 +371,11 @@ class HomeScreen extends StatelessWidget {
                   width: 85,
                   height: 85,
                   fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) => const Icon(Icons.image_not_supported, size: 50, color: Colors.grey),
+                  errorBuilder: (context, error, stackTrace) => const Icon(
+                    Icons.image_not_supported,
+                    size: 50,
+                    color: Colors.grey,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
