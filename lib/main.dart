@@ -3,7 +3,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:shtatzania_ime_new/services/notification_service.dart';
 import 'package:shtatzania_ime_new/services/ad_service.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
-import 'package:shtatzania_ime_new/screens/splash_screen.dart';
 import 'package:shtatzania_ime_new/screens/onboarding_screen.dart';
 import 'package:shtatzania_ime_new/screens/auth/login_screen.dart';
 import 'package:shtatzania_ime_new/screens/auth/signup_screen.dart';
@@ -22,30 +21,23 @@ import 'package:shtatzania_ime_new/screens/tracking/kick_counter_screen.dart';
 import 'package:shtatzania_ime_new/screens/settings/settings_screen.dart';
 import 'package:shtatzania_ime_new/screens/settings/privacy_policy_screen.dart';
 import 'package:shtatzania_ime_new/screens/settings/about_screen.dart';
-import 'package:shtatzania_ime_new/services/auth_wrapper.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shtatzania_ime_new/services/analytics_service.dart';
 
 final analyticsService = AnalyticsService();
 
 void main() async {
-  // MUST be the first line - Ensures Flutter bindings are ready
   WidgetsFlutterBinding.ensureInitialized();
-  
-  // Initialize Firebase using native configuration (GoogleService-Info.plist for iOS and google-services.json for Android)
-  await Firebase.initializeApp();
+
   try {
     await Firebase.initializeApp();
+    await NotificationService().init();
+    await AdService().init();
+    analyticsService.logAppOpen();
   } catch (e) {
-    debugPrint("Firebase init error: $e");
+    debugPrint("App init error: $e");
   }
-  // Initialize other services
-  await NotificationService().init();
-  await AdService().init();
-  
-  // Track app open
-  analyticsService.logAppOpen();
-  
+
   runApp(const PregnancyApp());
 }
 
@@ -66,7 +58,7 @@ class _PregnancyAppState extends State<PregnancyApp> {
       navigatorObservers: [
         analyticsService.getAnalyticsObserver(),
       ],
-      localizationsDelegates: [
+      localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,

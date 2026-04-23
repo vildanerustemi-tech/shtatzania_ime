@@ -26,5 +26,7 @@
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
 	<string>1:834408798165:ios:c1c4f0d5f288c545c30f5c</string>
+	<key>DATABASE_URL</key>
+	<string>https://shtatzania-ios-default-rtdb.europe-west1.firebasedatabase.app</string>
 </dict>
 </plist>
