@@ -2,6 +2,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
@@ -13,7 +14,7 @@ class NotificationService {
   Future<void> init() async {
     // Initialize timezone data
     tz_data.initializeTimeZones();
-    
+
     // Set a fixed local timezone for now to avoid build errors with flutter_timezone
     // Using 'Europe/Tirana' as a default for this Albanian app context
     try {
@@ -24,7 +25,7 @@ class NotificationService {
     }
 
     const AndroidInitializationSettings initializationSettingsAndroid =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
+    AndroidInitializationSettings('@mipmap/ic_launcher');
 
     const DarwinInitializationSettings initializationSettingsIOS = DarwinInitializationSettings(
       requestAlertPermission: true,
@@ -37,8 +38,9 @@ class NotificationService {
       iOS: initializationSettingsIOS,
     );
 
+    // Rregulluar për v17+: përdor 'settings' në vend të 'initializationSettings'
     await _notificationsPlugin.initialize(
-      initializationSettings,
+      settings: initializationSettings,
       onDidReceiveNotificationResponse: (NotificationResponse response) {
         // Handle notification tap
       },
@@ -49,21 +51,21 @@ class NotificationService {
       await _notificationsPlugin
           .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
           ?.createNotificationChannel(const AndroidNotificationChannel(
-            'reminder_channel',
-        'Потсетници',
-        description: 'Канал за потсетници за бременост',
-            importance: Importance.max,
-            playSound: true,
-            enableVibration: true,
-          ));
+        'reminder_channel',
+        'Kujtesat',
+        description: 'Kanali për kujtesat e shtatzënisë',
+        importance: Importance.max,
+        playSound: true,
+        enableVibration: true,
+      ));
     }
   }
 
   Future<void> requestPermissions() async {
     if (Platform.isAndroid) {
       final AndroidFlutterLocalNotificationsPlugin? androidImplementation =
-          _notificationsPlugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
-      
+      _notificationsPlugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+
       await androidImplementation?.requestNotificationsPermission();
       // For exact alarms on Android 13+
       await androidImplementation?.requestExactAlarmsPermission();
@@ -84,15 +86,15 @@ class NotificationService {
     if (scheduledDate.isBefore(DateTime.now())) return;
 
     await _notificationsPlugin.zonedSchedule(
-      id,
-      title,
-      body,
-      tz.TZDateTime.from(scheduledDate, tz.local),
-      const NotificationDetails(
+      id: id,
+      title: title,
+      body: body,
+      scheduledDate: tz.TZDateTime.from(scheduledDate, tz.local),
+      notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           'reminder_channel',
-          'Потсетници',
-          channelDescription: 'Канал за потсетници за бременост',
+          'Kujtesat',
+          channelDescription: 'Kanali për kujtesat e shtatzënisë',
           importance: Importance.max,
           priority: Priority.high,
           ticker: 'ticker',
@@ -104,12 +106,11 @@ class NotificationService {
         ),
       ),
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
     );
   }
 
   Future<void> cancelNotification(int id) async {
-    await _notificationsPlugin.cancel(id);
+    await _notificationsPlugin.cancel(id: id);
   }
 
   Future<void> cancelAllNotifications() async {
