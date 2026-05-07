@@ -1,4 +1,4 @@
-package com.shtatzania.shtatzania_ime_new
+package com.shtatzaniaime.com
 
 import io.flutter.embedding.android.FlutterActivity
 

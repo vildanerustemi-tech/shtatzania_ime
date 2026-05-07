@@ -1,22 +1,60 @@
 {
   "project_info": {
-    "project_number": "712481386342",
-    "firebase_url": "https://shtatzania-ime-new-default-rtdb.europe-west1.firebasedatabase.app",
-    "project_id": "shtatzania-ime-new",
-    "storage_bucket": "shtatzania-ime-new.firebasestorage.app"
+    "project_number": "611540322028",
+    "firebase_url": "https://moja-bremenost-default-rtdb.europe-west1.firebasedatabase.app",
+    "project_id": "moja-bremenost",
+    "storage_bucket": "moja-bremenost.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:712481386342:android:7f4d7baa694d25b59ce2a7",
+        "mobilesdk_app_id": "1:611540322028:android:176a2eb8730cd0861847c9",
         "android_client_info": {
-          "package_name": "com.shtatzania.shtatzania_ime_new"
+          "package_name": "com.moja.bremenost"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDddcaiz7Fd9kOLqt6IGv3e62JYR8AEajI"
+          "current_key": "AIzaSyCI6_J9-G7_23_Peb-LrVxHBPaglqguwys"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:611540322028:android:5acc31f1da32d6ff1847c9",
+        "android_client_info": {
+          "package_name": "com.shtatzaniaime.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCI6_J9-G7_23_Peb-LrVxHBPaglqguwys"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:611540322028:android:ad252027daf6aec21847c9",
+        "android_client_info": {
+          "package_name": "com.shtatzaniaime.com"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCI6_J9-G7_23_Peb-LrVxHBPaglqguwys"
         }
       ],
       "services": {
