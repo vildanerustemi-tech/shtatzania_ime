@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:shtatzania_ime_new/widgets/custom_button.dart';
-import 'package:shtatzania_ime_new/widgets/custom_text_field.dart';
-import 'package:shtatzania_ime_new/services/auth_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:moja_bremenost/widgets/custom_button.dart';
+import 'package:moja_bremenost/widgets/custom_text_field.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -14,59 +13,88 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final AuthService _authService = AuthService();
+
   bool _isLoading = false;
 
-  String _getAlbanianErrorMessage(String code) {
+  String _getMacedonianErrorMessage(String code) {
     switch (code) {
       case 'user-not-found':
-        return 'Nuk u gjet asnjë llogari me këtë email.';
+        return 'Не е пронајдена сметка со овој емаил.';
       case 'wrong-password':
-        return 'Fjalëkalimi është i pasaktë.';
+        return 'Лозинката е неточна.';
       case 'invalid-email':
-        return 'Email-i nuk është i vlefshëm.';
+        return 'Емаил адресата не е валидна.';
       case 'user-disabled':
-        return 'Kjo llogari është çaktivizuar.';
+        return 'Оваа сметка е оневозможена.';
+      case 'invalid-credential':
+        return 'Погрешен емаил или лозинка.';
+      case 'operation-not-allowed':
+        return 'Најавување со емаил/лозинка не е овозможено.';
+      case 'network-request-failed':
+        return 'Проверете ја интернет конекцијата.';
+      case 'too-many-requests':
+        return 'Премногу обиди. Обидете се подоцна.';
       default:
-        return 'Ndodhi një gabim. Ju lutem provoni përsëri.';
+        return 'Грешка при најава: $code';
     }
   }
 
-  void _handleLogin() async {
+  Future<void> _handleLogin() async {
     final email = _emailController.text.trim();
     final password = _passwordController.text.trim();
 
     if (email.isEmpty || password.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Ju lutem plotësoni të gjitha fushat')),
+        const SnackBar(content: Text('Ве молиме пополнете ги сите полиња')),
       );
       return;
     }
 
     setState(() => _isLoading = true);
+
     try {
-      await _authService.signIn(
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: email,
         password: password,
       );
-      if (mounted) {
-        Navigator.pushReplacementNamed(context, '/main');
-      }
+
+      if (!mounted) return;
+
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        '/main',
+            (route) => false,
+      );
     } on FirebaseAuthException catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(_getAlbanianErrorMessage(e.code))),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Ndodhi një gabim i papritur.')),
-        );
-      }
+      debugPrint('LOGIN AUTH ERROR CODE: ${e.code}');
+      debugPrint('LOGIN AUTH ERROR MESSAGE: ${e.message}');
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Грешка при најава: ${e.code} - ${e.message}'),
+        ),
+      );
+    } catch (e, stack) {
+      debugPrint('LOGIN UNKNOWN ERROR: $e');
+      debugPrint(stack.toString());
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Неочекувана грешка: $e')),
+      );
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
   }
 
   @override
@@ -80,43 +108,47 @@ class _LoginScreenState extends State<LoginScreen> {
             children: [
               const SizedBox(height: 60),
               Text(
-                'Mirësevini!',
+                'Добредојдовте!',
                 style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
-                'Hyni në llogarinë tuaj për të vazhduar.',
+                'Најавете се на вашата сметка за да продолжите.',
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
-                    ),
+                  color: Theme.of(context)
+                      .colorScheme
+                      .onSurface
+                      .withOpacity(0.6),
+                ),
               ),
               const SizedBox(height: 48),
               CustomTextField(
                 controller: _emailController,
-                label: 'Email',
+                label: 'Емаил',
                 prefixIcon: Icons.email_outlined,
                 keyboardType: TextInputType.emailAddress,
               ),
               const SizedBox(height: 20),
               CustomTextField(
                 controller: _passwordController,
-                label: 'Fjalëkalimi',
+                label: 'Лозинка',
                 prefixIcon: Icons.lock_outline,
                 obscureText: true,
               ),
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
-                  onPressed: () => Navigator.pushNamed(context, '/forgot-password'),
-                  child: const Text('Keni harruar fjalëkalimin?'),
+                  onPressed: () =>
+                      Navigator.pushNamed(context, '/forgot-password'),
+                  child: const Text('Ја заборавивте лозинката?'),
                 ),
               ),
               const SizedBox(height: 32),
               CustomButton(
-                text: 'Hyr',
+                text: 'Најава',
                 isLoading: _isLoading,
                 onPressed: _handleLogin,
               ),
@@ -124,10 +156,10 @@ class _LoginScreenState extends State<LoginScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text('Nuk ke llogari?'),
+                  const Text('Немате сметка?'),
                   TextButton(
                     onPressed: () => Navigator.pushNamed(context, '/signup'),
-                    child: const Text('Regjistrohu'),
+                    child: const Text('Регистрирај се'),
                   ),
                 ],
               ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:shtatzania_ime_new/widgets/custom_button.dart';
-import 'package:shtatzania_ime_new/widgets/custom_text_field.dart';
-import 'package:shtatzania_ime_new/services/auth_service.dart';
+import 'package:moja_bremenost/widgets/custom_button.dart';
+import 'package:moja_bremenost/widgets/custom_text_field.dart';
+import 'package:moja_bremenost/services/auth_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class SignupScreen extends StatefulWidget {
@@ -22,15 +22,15 @@ class _SignupScreenState extends State<SignupScreen> {
   String _getAlbanianErrorMessage(String code) {
     switch (code) {
       case 'email-already-in-use':
-        return 'Ky email është tashmë në përdorim.';
+        return 'Овој емаил веќе се користи.';
       case 'invalid-email':
-        return 'Email-i nuk është i vlefshëm.';
+        return 'Емаил адресата не е валидна.';
       case 'operation-not-allowed':
-        return 'Regjistrimi me email/fjalëkalim nuk është i aktivizuar.';
+        return 'Регистрацијата со емаил/лозинка не е овозможена.';
       case 'weak-password':
-        return 'Fjalëkalimi është shumë i dobët.';
+        return 'Лозинката е премногу слаба.';
       default:
-        return 'Ndodhi një gabim gjatë regjistrimit. Provoni përsëri.';
+        return 'Се појави грешка при регистрација. Обидете се повторно.';
     }
   }
 
@@ -41,17 +41,17 @@ class _SignupScreenState extends State<SignupScreen> {
     final confirmPassword = _confirmPasswordController.text.trim();
 
     if (name.isEmpty || email.isEmpty || password.isEmpty || confirmPassword.isEmpty) {
-      _showError('Ju lutem plotësoni të gjitha fushat');
+      _showError('Ве молиме пополнете ги сите полиња');
       return;
     }
 
     if (password != confirmPassword) {
-      _showError('Fjalëkalimet nuk përputhen');
+      _showError('Лозинките не се совпаѓаат');
       return;
     }
 
     if (password.length < 6) {
-      _showError('Fjalëkalimi duhet të jetë të paktën 6 karaktere');
+      _showError('Лозинката мора да има најмалку 6 карактери');
       return;
     }
 
@@ -71,7 +71,7 @@ class _SignupScreenState extends State<SignupScreen> {
       }
     } catch (e) {
       if (mounted) {
-        _showError('Ndodhi një gabim i papritur.');
+        _showError('Се појави неочекувана грешка.');
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -100,7 +100,7 @@ class _SignupScreenState extends State<SignupScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Regjistrohu',
+                'Регистрирај се',
                 style: Theme.of(context).textTheme.displaySmall?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: Theme.of(context).colorScheme.primary,
@@ -108,7 +108,7 @@ class _SignupScreenState extends State<SignupScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Krijoni një llogari për të filluar udhëtimin tuaj.',
+                'Креирајте сметка за да го започнете вашето патување.',
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                     ),
@@ -116,33 +116,33 @@ class _SignupScreenState extends State<SignupScreen> {
               const SizedBox(height: 40),
               CustomTextField(
                 controller: _nameController,
-                label: 'Emri i plotë',
+                label: 'Име и презиме',
                 prefixIcon: Icons.person_outline,
               ),
               const SizedBox(height: 20),
               CustomTextField(
                 controller: _emailController,
-                label: 'Email',
+                label: 'Емаил',
                 prefixIcon: Icons.email_outlined,
                 keyboardType: TextInputType.emailAddress,
               ),
               const SizedBox(height: 20),
               CustomTextField(
                 controller: _passwordController,
-                label: 'Fjalëkalimi',
+                label: 'Лозинка',
                 prefixIcon: Icons.lock_outline,
                 obscureText: true,
               ),
               const SizedBox(height: 20),
               CustomTextField(
                 controller: _confirmPasswordController,
-                label: 'Konfirmo fjalëkalimin',
+                label: 'Потврди лозинка',
                 prefixIcon: Icons.lock_reset_outlined,
                 obscureText: true,
               ),
               const SizedBox(height: 40),
               CustomButton(
-                text: 'Regjistrohu',
+                text: 'Регистрирај се',
                 isLoading: _isLoading,
                 onPressed: _handleSignup,
               ),
@@ -150,10 +150,10 @@ class _SignupScreenState extends State<SignupScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text('Ke llogari?'),
+                  const Text('Веќе имате сметка?'),
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('Hyr'),
+                    child: const Text('Најава'),
                   ),
                 ],
               ),

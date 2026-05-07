@@ -7,7 +7,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Privatësia'),
+        title: const Text('Приватност'),
         centerTitle: true,
       ),
       body: SingleChildScrollView(
@@ -15,35 +15,35 @@ class PrivacyPolicyScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildSectionTitle('Privatësia'),
+            _buildSectionTitle('Приватност'),
             _buildSectionText(
-                'Ne e respektojmë privatësinë tuaj. Ky aplikacion është krijuar për të ofruar informacion dhe mjete ndihmëse gjatë shtatzënisë.'),
+                'Ја почитуваме вашата приватност. Оваа апликација е создадена за да обезбеди информации и корисни алатки за време на бременоста.'),
             const SizedBox(height: 20),
-            _buildSectionTitle('Çfarë të dhënash mund të ruhen'),
-            _buildSectionText('• Java e shtatzanisë'),
-            _buildSectionText('• Data e fundit e menstruacioneve'),
+            _buildSectionTitle('Кои податоци може да се зачуваат'),
+            _buildSectionText('• Недела на бременост'),
+            _buildSectionText('• Датум на последната менструација'),
             _buildSectionText(
-                '• Të dhëna të futura nga përdoruesja si pesha, shënime dhe kujtesa'),
+                '• Податоци внесени од корисничката како тежина, белешки и потсетници'),
             const SizedBox(height: 20),
-            _buildSectionTitle('Si përdoren këto të dhëna'),
+            _buildSectionTitle('Како се користат овие податоци'),
             _buildSectionText(
-                'Këto të dhëna përdoren vetëm për funksionimin e aplikacionit dhe për të përmirësuar përvojën e përdorueses.'),
+                'Овие податоци се користат само за функционирање на апликацијата и за подобрување на корисничкото искуство.'),
             const SizedBox(height: 20),
-            _buildSectionTitle('Ndarja e të dhënave'),
+            _buildSectionTitle('Споделување на податоци'),
             _buildSectionText(
-                'Ne nuk i shesim dhe nuk i ndajmë të dhënat tuaja personale me palë të treta, përveç rasteve kur kjo kërkohet nga ligji ose nga shërbime teknike të nevojshme për funksionimin e aplikacionit.'),
+                'Ние не ги продаваме ниту ги споделуваме вашите лични податоци со трети страни, освен кога тоа е побарано со закон или е потребно за технички услуги за функционирање на апликацијата.'),
             const SizedBox(height: 20),
-            _buildSectionTitle('Siguria'),
+            _buildSectionTitle('Безбедност'),
             _buildSectionText(
-                'Ne marrim masa të arsyeshme për të mbrojtur informacionin tuaj.'),
+                'Преземаме разумни мерки за заштита на вашите информации.'),
             const SizedBox(height: 20),
-            _buildSectionTitle('Kujdes'),
+            _buildSectionTitle('Внимание'),
             _buildSectionText(
-                'Ky aplikacion nuk zëvendëson këshillën e mjekut. Për çdo shqetësim shëndetësor, konsultohuni me një profesionist.'),
+                'Оваа апликација не ја заменува консултацијата со лекар. За секоја здравствена грижа, консултирајте се со професионалец.'),
             const SizedBox(height: 20),
-            _buildSectionTitle('Kontakti'),
+            _buildSectionTitle('Контакт'),
             _buildSectionText(
-                'Për pyetje rreth privatësisë, përdoruesja mund të kontaktojë zhvilluesin.'),
+                'За прашања поврзани со приватноста, корисничката може да го контактира развивачот.'),
             const SizedBox(height: 40),
           ],
         ),

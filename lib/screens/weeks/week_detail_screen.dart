@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:shtatzania_ime_new/models/week_data.dart';
-import 'package:shtatzania_ime_new/utils/week_image_mapper.dart';
-import 'package:shtatzania_ime_new/data/pregnancy_data.dart';
-import 'package:shtatzania_ime_new/data/baby_size_data.dart';
-import 'package:shtatzania_ime_new/main.dart';
-import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
+import 'package:moja_bremenost/models/week_data.dart';
+import 'package:moja_bremenost/utils/week_image_mapper.dart';
+import 'package:moja_bremenost/data/pregnancy_data.dart';
+import 'package:moja_bremenost/data/baby_size_data.dart';
+import 'package:moja_bremenost/main.dart';
+import 'package:moja_bremenost/widgets/banner_ad_widget.dart';
 
 class WeekDetailScreen extends StatefulWidget {
   final WeekData weekData;
@@ -55,7 +55,7 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
             pinned: true,
             flexibleSpace: FlexibleSpaceBar(
               title: Text(
-                'Java $_currentWeek',
+                'Недела $_currentWeek',
                 style: const TextStyle(
                   shadows: [Shadow(color: Colors.black26, blurRadius: 10)],
                   fontWeight: FontWeight.bold,
@@ -74,7 +74,7 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
                   const SizedBox(height: 24),
                   _buildSectionCard(
                     context,
-                    'Përmbledhje',
+                    'Резиме',
                     _currentWeekData.babyDevelopment,
                     Icons.auto_awesome,
                   ),
@@ -86,7 +86,7 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
                     const SizedBox(height: 20),
                     _buildSectionCard(
                       context,
-                      'Ndryshimet te Nëna',
+                      'Промени кај мајката',
                       _currentWeekData.motherChanges,
                       Icons.person,
                     ),
@@ -95,7 +95,7 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
                     const SizedBox(height: 20),
                     _buildSectionCard(
                       context,
-                      'Këshilla e Javës',
+                      'Совет на неделата',
                       _currentWeekData.tip,
                       Icons.lightbulb,
                     ),
@@ -114,10 +114,8 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
     return GestureDetector(
       onHorizontalDragEnd: (details) {
         if (details.primaryVelocity! > 0) {
-          // Swipe Right -> Previous Week
           _updateWeek(_currentWeek - 1);
         } else if (details.primaryVelocity! < 0) {
-          // Swipe Left -> Next Week
           _updateWeek(_currentWeek + 1);
         }
       },
@@ -127,7 +125,7 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFFFFF1F5), // Soft pink
+              Color(0xFFFFF1F5),
               Colors.white,
             ],
           ),
@@ -165,21 +163,19 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
     final week = data.week;
     return Row(
       children: [
-        // Left side: 3 cards stacked vertically
         Expanded(
           flex: 2,
           child: Column(
             children: [
-              _buildStatItem('Madhësia', babySizeNames[week] ?? data.babySize),
+              _buildStatItem('Големина', babySizeNames[week] ?? data.babySize),
               const SizedBox(height: 10),
-              _buildStatItem('Pesha', data.babyWeight.isEmpty ? 'N/A' : data.babyWeight),
+              _buildStatItem('Тежина', data.babyWeight.isEmpty ? 'N/A' : data.babyWeight),
               const SizedBox(height: 10),
-              _buildStatItem('Gjatësia', data.babyLength.isEmpty ? 'N/A' : data.babyLength),
+              _buildStatItem('Должина', data.babyLength.isEmpty ? 'N/A' : data.babyLength),
             ],
           ),
         ),
         const SizedBox(width: 12),
-        // Right side: 1 single large fruit image
         Expanded(
           flex: 3,
           child: Center(
@@ -188,7 +184,8 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
               width: 160,
               height: 160,
               fit: BoxFit.contain,
-              errorBuilder: (context, error, stackTrace) => const Icon(Icons.child_care, size: 80, color: Colors.grey),
+              errorBuilder: (context, error, stackTrace) =>
+              const Icon(Icons.child_care, size: 80, color: Colors.grey),
             ),
           ),
         ),
@@ -268,7 +265,7 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
 
   Widget _buildFullTextCard(BuildContext context, String fullText) {
     if (fullText.isEmpty) return const SizedBox.shrink();
-    
+
     return Card(
       elevation: 0,
       color: Colors.white,
@@ -286,7 +283,7 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
                 Icon(Icons.description_outlined, color: Theme.of(context).colorScheme.primary, size: 20),
                 const SizedBox(width: 12),
                 const Text(
-                  'Informacion i Detajuar',
+                  'Детални информации',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -314,7 +311,7 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
                   });
                 },
                 child: Text(
-                  _isExpanded ? 'Lexo më pak' : 'Lexo më shumë',
+                  _isExpanded ? 'Прочитај помалку' : 'Прочитај повеќе',
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.primary,
                     fontWeight: FontWeight.bold,

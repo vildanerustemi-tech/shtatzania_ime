@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
-import 'package:shtatzania_ime_new/services/auth_service.dart';
-import 'package:shtatzania_ime_new/services/firestore_service.dart';
-import 'package:shtatzania_ime_new/widgets/custom_button.dart';
-import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
+import 'package:moja_bremenost/services/auth_service.dart';
+import 'package:moja_bremenost/services/firestore_service.dart';
+import 'package:moja_bremenost/widgets/custom_button.dart';
+import 'package:moja_bremenost/widgets/banner_ad_widget.dart';
 
 class WeightTrackingScreen extends StatefulWidget {
   const WeightTrackingScreen({super.key});
@@ -36,7 +36,7 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
     final userId = _authService.currentUser?.uid ?? '';
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Ndjekja e Peshës')),
+      appBar: AppBar(title: const Text('Следење на тежината')),
       body: StreamBuilder<QuerySnapshot>(
         stream: _firestoreService.getTrackingStream(userId, 'weight_logs'),
         builder: (context, snapshot) {
@@ -51,17 +51,17 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (docs.isNotEmpty) ...[
-                  const Text('Progresi i peshës', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                  const Text('Напредок на тежината', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
                   const SizedBox(height: 24),
                   SizedBox(height: 200, child: _buildChart(docs)),
                   const SizedBox(height: 24),
-                  const BannerAdWidget(), // Added Ad
+                  const BannerAdWidget(),
                   const SizedBox(height: 24),
                 ],
-                const Text('Historia', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                const Text('Историја', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
                 const SizedBox(height: 16),
-                if (docs.isEmpty) 
-                  const Center(child: Text('Nuk ka shënime ende.', style: TextStyle(color: Colors.grey)))
+                if (docs.isEmpty)
+                  const Center(child: Text('Сè уште нема записи.', style: TextStyle(color: Colors.grey)))
                 else
                   ListView.builder(
                     shrinkWrap: true,
@@ -134,18 +134,18 @@ class _WeightTrackingScreenState extends State<WeightTrackingScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Shto peshën e re', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            const Text('Додај нова тежина', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
             const SizedBox(height: 24),
             TextField(
               controller: _weightController,
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
-                labelText: 'Pesha (kg)',
+                labelText: 'Тежина (kg)',
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(15)),
               ),
             ),
             const SizedBox(height: 32),
-            CustomButton(text: 'Ruaj', onPressed: _addEntry),
+            CustomButton(text: 'Зачувај', onPressed: _addEntry),
             const SizedBox(height: 24),
           ],
         ),

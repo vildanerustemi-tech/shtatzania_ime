@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:shtatzania_ime_new/services/auth_service.dart';
+import 'package:moja_bremenost/services/auth_service.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -85,18 +85,18 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
               ),
               const SizedBox(height: 24),
               Text(
-                'Shtatzania Ime',
+                'Моја Бременост',
                 style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.primary,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  color: Theme.of(context).colorScheme.primary,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
-                'Udhëtimi juaj i ëmbël',
+                'Вашето слатко патување',
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
-                      letterSpacing: 1.2,
+                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                  letterSpacing: 1.2,
                     ),
               ),
             ],

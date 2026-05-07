@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:shtatzania_ime_new/services/ai_service.dart';
-import 'package:shtatzania_ime_new/services/auth_service.dart';
-import 'package:shtatzania_ime_new/services/firestore_service.dart';
-import 'package:shtatzania_ime_new/widgets/chat_bubble.dart';
-import 'package:shtatzania_ime_new/widgets/typing_bubble.dart';
-import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
+import 'package:moja_bremenost/services/ai_service.dart';
+import 'package:moja_bremenost/services/auth_service.dart';
+import 'package:moja_bremenost/services/firestore_service.dart';
+import 'package:moja_bremenost/widgets/chat_bubble.dart';
+import 'package:moja_bremenost/widgets/typing_bubble.dart';
+import 'package:moja_bremenost/widgets/banner_ad_widget.dart';
 
 class AIAssistantScreen extends StatefulWidget {
   final int? week;
@@ -27,10 +27,10 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
   bool _isLoading = false;
 
   final List<String> _suggestions = [
-    "Çfarë duhet të ha?",
-    "A mund të ushtrohem?",
-    "Zhvillimi i bebes këtë javë",
-    "Si të fle më mirë?"
+    "Што треба да јадам?",
+    "Дали можам да вежбам?",
+    "Развој на бебето оваа недела",
+    "Како да спијам подобро?"
   ];
 
   void _scrollToBottom() {
@@ -46,53 +46,63 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
   }
 
   Future<void> _handleSend([String? text]) async {
-    final messageText = text ?? _controller.text.trim();
+    final messageText = (text ?? _controller.text).trim();
     final user = _authService.currentUser;
-    if (messageText.isEmpty || _isLoading || user == null) return;
 
-    if (text == null) _controller.clear();
+    if (messageText.isEmpty || _isLoading) return;
 
-    if (mounted) setState(() => _isLoading = true);
-    _scrollToBottom();
-   try {
-     // 1. Save User Message to Firestore
-     await _firestoreService.saveAIChatMessage(
-       userId: user.uid,
-       role: 'user',
-       text: messageText,
-     );
-
-     // 2. Get AI Response
-     // Note: To provide context to Gemini, we'd ideally fetch recent history here.
-     // For simplicity, we'll send the single message for now.
-     final response = await _aiService.getResponse(
-       messageText,
-       week: widget.week,
-       day: widget.day,
-     );
-
-     // 3. Save AI Response to Firestore
-     await _firestoreService.saveAIChatMessage(
-       userId: user.uid,
-       role: 'assistant',
-       text: response,
-     );
-   }  catch (e) {
-    debugPrint("Chat Logic Error: $e");
-    // Fallback UI message via Firestore so the user isn't left hanging
-    await _firestoreService.saveAIChatMessage(
-    userId: user.uid,
-    role: 'assistant',
-    text: "Ndodhi një gabim. Ju lutem provoni përsëri.",
-    );
-    } finally {
-    if (mounted) {
-    setState(() => _isLoading = false);
-    _scrollToBottom();
+    if (user == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Ве молиме најавете се")),
+      );
+      return;
     }
+
+    _controller.clear();
+
+    if (mounted) {
+      setState(() => _isLoading = true);
+    }
+
+    _scrollToBottom();
+
+    try {
+      await _firestoreService.saveAIChatMessage(
+        userId: user.uid,
+        role: 'user',
+        text: messageText,
+      );
+
+      final aiReply = await _aiService.getResponse(
+        messageText,
+        week: widget.week,
+        day: widget.day,
+      );
+
+      final safeReply = aiReply.trim().isNotEmpty
+          ? aiReply.trim()
+          : "Се појави грешка. Ве молиме обидете се повторно.";
+
+      await _firestoreService.saveAIChatMessage(
+        userId: user.uid,
+        role: 'assistant',
+        text: safeReply,
+      );
+    } catch (e) {
+      debugPrint("Chat Logic Error: $e");
+
+      await _firestoreService.saveAIChatMessage(
+        userId: user.uid,
+        role: 'assistant',
+        text: "Се појави техничка грешка. Ве молиме обидете се повторно.",
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+        _scrollToBottom();
+      }
     }
   }
-
   @override
   Widget build(BuildContext context) {
     final user = _authService.currentUser;
@@ -100,7 +110,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFFFF9FB),
       appBar: AppBar(
-        title: const Text('Asistenti AI', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text('AI Асистент', style: TextStyle(fontWeight: FontWeight.bold)),
         centerTitle: true,
         backgroundColor: Colors.white,
         foregroundColor: Theme.of(context).colorScheme.primary,
@@ -116,37 +126,37 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
         children: [
           const BannerAdWidget(),
           Expanded(
-            child: user == null 
-              ? const Center(child: Text("Ju lutem hyni në llogari"))
-              : StreamBuilder<QuerySnapshot>(
-                  stream: _firestoreService.getAIChatHistory(user.uid),
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
+            child: user == null
+                ? const Center(child: Text("Ве молиме најавете се"))
+                : StreamBuilder<QuerySnapshot>(
+                    stream: _firestoreService.getAIChatHistory(user.uid),
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
 
-                    final docs = snapshot.data?.docs ?? [];
-                    
-                    if (docs.isEmpty && !_isLoading) {
-                      return _buildWelcomeView();
-                    }
+                      final docs = snapshot.data?.docs ?? [];
 
-                    return ListView.builder(
-                      controller: _scrollController,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      itemCount: docs.length + (_isLoading ? 1 : 0),
-                      itemBuilder: (context, index) {
-                        if (index == docs.length) return const TypingBubble();
-                        
-                        final data = docs[index].data() as Map<String, dynamic>;
-                        return ChatBubble(
-                          text: data['text'] ?? '',
-                          isMe: data['role'] == 'user',
-                        );
-                      },
-                    );
-                  },
-                ),
+                      if (docs.isEmpty && !_isLoading) {
+                        return _buildWelcomeView();
+                      }
+
+                      return ListView.builder(
+                        controller: _scrollController,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        itemCount: docs.length + (_isLoading ? 1 : 0),
+                        itemBuilder: (context, index) {
+                          if (index == docs.length) return const TypingBubble();
+
+                          final data = docs[index].data() as Map<String, dynamic>;
+                          return ChatBubble(
+                            text: data['text'] ?? '',
+                            isMe: data['role'] == 'user',
+                          );
+                        },
+                      );
+                    },
+                  ),
           ),
           if (_isLoading == false) _buildSuggestions(),
           _buildInputArea(),
@@ -165,13 +175,13 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
             Icon(Icons.assistant, size: 64, color: Theme.of(context).colorScheme.primary.withOpacity(0.2)),
             const SizedBox(height: 16),
             const Text(
-              'Përshëndetje! Jam asistenti juaj AI.',
+              'Здраво! Јас сум вашиот AI асистент.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 8),
             const Text(
-              'Mund të më pyesni për çdo gjë rreth shtatzënisë suaj.',
+              'Можете да ме прашате за сè поврзано со вашата бременост.',
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.grey),
             ),
@@ -186,17 +196,16 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Fshi Historinë?'),
-        content: const Text('Dëshironi të fshini të gjithë bisedën me asistentin?'),
+        title: const Text('Избриши историја?'),
+        content: const Text('Дали сакате да ја избришете целата конверзација со асистентот?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Anulo')),
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Откажи')),
           TextButton(
-            onPressed: () {
-              _firestoreService.clearAIChatHistory(uid);
-              Navigator.pop(context);
-            }, 
-            child: const Text('Fshi', style: TextStyle(color: Colors.red))
-          ),
+              onPressed: () {
+                _firestoreService.clearAIChatHistory(uid);
+                Navigator.pop(context);
+              },
+              child: const Text('Избриши', style: TextStyle(color: Colors.red))),
         ],
       ),
     );
@@ -229,12 +238,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
 
   Widget _buildInputArea() {
     return Container(
-      padding: EdgeInsets.only(
-        left: 16, 
-        right: 16, 
-        top: 12, 
-        bottom: MediaQuery.of(context).padding.bottom + 12
-      ),
+      padding: EdgeInsets.only(left: 16, right: 16, top: 12, bottom: MediaQuery.of(context).padding.bottom + 12),
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [
@@ -252,7 +256,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
               controller: _controller,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
-                hintText: 'Pyet asistentin...',
+                hintText: 'Прашај го асистентот...',
                 filled: true,
                 fillColor: Colors.grey[50],
                 border: OutlineInputBorder(
@@ -272,7 +276,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
             ),
             child: IconButton(
               icon: Icon(
-                Icons.send_rounded, 
+                Icons.send_rounded,
                 color: _isLoading ? Colors.grey : Theme.of(context).colorScheme.primary,
                 size: 22,
               ),

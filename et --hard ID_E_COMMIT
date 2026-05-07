@@ -1,0 +1,40 @@
+[33mc1f291e[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m Fix login persistence and AI initialization
+[33m62b970f[m Fix Codemagic env creation
+[33m6bd2f59[m Create env file before iOS build
+[33m626dce4[m Create env file in Codemagic build
+[33m8a56d0e[m Fix Firebase config + Crashlytics + version update
+[33m906c256[m Add firebase_options.dart
+[33m1f3aca4[m Ignore .env file
+[33m66169bf[m Restore main.dart
+[33m25092bc[m Increase iOS build version to 13
+[33mc81304d[m Add missing Podfile for iOS build
+[33mb389e2f[m Fix HomeScreen auth/firestore safety
+[33mcfc2dc6[m Fix pbxproj and AppDelegate Firebase setup
+[33m87f86cf[m Update iOS build number
+[33m0a5554f[m Add GoogleService-Info.plist to iOS project and fix Firebase init
+[33m4915cd2[m bump build number to 11
+[33m1898455[m test startup with simple home screen
+[33m407669b[m bump build number to 9
+[33md891f5d[m test startup with simple home screen
+[33m83c93a9[m bump ios build number
+[33m76df04a[m bump build number to 7
+[33mb9d4988[m test simple startup screen and bump build number
+[33m83e87f2[m test startup with simple home screen
+[33mac89ff9[m bump ios build number to 5
+[33mca78772[m isolate ios crash
+[33m52a27c9[m bump ios build number
+[33m1e3ed0b[m fix firebase init without firebase_options
+[33m9c55bcd[m fix ios crash
+[33m65d62d6[m fix ios build
+[33md15ea7a[m Fix Codemagic integration reference
+[33m633a84c[m Fix integration reference name
+[33m2101464[m Fix Codemagic iOS signing
+[33mdc2b0a6[m Fix Codemagic iOS signing
+[33md3ffac1[m Fix Codemagic iOS signing
+[33m6fead38[m Add codemagic yaml
+[33mc295558[m Fix iOS bundle ID and signing setup
+[33m7a0d89d[m Fix Firebase init
+[33m32386c5[m Add Firebase iOS config
+[33m5bfed63[m Add iOS AdMob real IDs and configuration
+[33m1f11c04[m update
+[33mb65571a[m first commit

@@ -32,11 +32,11 @@ class ForumPost {
     return ForumPost(
       id: doc.id,
       userId: data['userId'] ?? data['authorId'] ?? '',
-      userName: data['userName'] ?? data['authorName'] ?? 'Përdorues',
+      userName: data['userName'] ?? data['authorName'] ?? 'Корисник',
       userPhotoUrl: data['userPhotoUrl'] ?? data['authorImageUrl'],
       title: data['title'] ?? '',
       content: data['content'] ?? '',
-      category: data['category'] ?? 'Të gjitha',
+      category: data['category'] ?? 'Сите',
       likes: data['likes'] ?? 0,
       commentCount: data['commentCount'] ?? 0,
       createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),

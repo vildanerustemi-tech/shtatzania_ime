@@ -33,13 +33,13 @@ class VitaminsScreen extends StatelessWidget {
                       'Железо',
                       'Помага во пренесување на кислород до бебето и спречува анемија кај мајката.',
                       '27 mg',
-                      Icons.Bloodtype_outlined,
+                      Icons.bloodtype_outlined,
                     ),
                     _buildVitaminCard(
                       'Калциум',
                       'Важен за развој на коските и забите на бебето.',
                       '1000 mg',
-                      Icons.bone_break,
+                      Icons.accessibility_new,
                     ),
                     _buildVitaminCard(
                       'Витамин Д',

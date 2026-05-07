@@ -1,5 +1,6 @@
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'dart:io';
+import 'package:flutter/material.dart';
 
 class AdService {
   static final AdService _instance = AdService._internal();
@@ -10,44 +11,30 @@ class AdService {
   int _interstitialLoadAttempts = 0;
   int _actionCount = 0;
   static const int maxFailedLoadAttempts = 3;
-  static const int interstitialFrequency = 6; // Show every 6 major actions (Reduced frequency for production)
+  static const int interstitialFrequency = 3; // Show every 3 actions
 
   Future<void> init() async {
     await MobileAds.instance.initialize();
     _loadInterstitialAd();
   }
 
-  // Real Ad Unit IDs for Production
+  // --- Ad Unit IDs (Updated with New IDs) ---
   static String get bannerAdUnitId {
-    if (Platform.isAndroid) {
-      return 'ca-app-pub-2056549678369851/3956501033';
-    } else if (Platform.isIOS) {
-      // REAL iOS Banner Ad Unit ID
-      return 'ca-app-pub-2056549678369851/3722991304';
-    }
-    return '';
+    if (Platform.isAndroid) return 'ca-app-pub-2056549678369851/4980883029';
+    return 'ca-app-pub-3940256099942544/6300978111'; // Test ID
   }
 
   static String get interstitialAdUnitId {
-    if (Platform.isAndroid) {
-      return 'ca-app-pub-2056549678369851/1330337692';
-    } else if (Platform.isIOS) {
-      // REAL iOS Interstitial Ad Unit ID
-      return 'ca-app-pub-2056549678369851/1742861070';
-    }
-    return '';
+    if (Platform.isAndroid) return 'ca-app-pub-2056549678369851/6166717044';
+    return 'ca-app-pub-3940256099942544/1033173712'; // Test ID
   }
 
   static String get nativeAdUnitId {
-    if (Platform.isAndroid) {
-      return 'ca-app-pub-2056549678369851/9150884329';
-    } else if (Platform.isIOS) {
-      // REAL iOS Native Ad Unit ID
-      return 'ca-app-pub-2056549678369851/7974273682';
-    }
-    return '';
+    if (Platform.isAndroid) return 'ca-app-pub-2056549678369851/8728556348';
+    return 'ca-app-pub-3940256099942544/2247696110'; // Test ID
   }
 
+  // --- Interstitial Logic ---
   void _loadInterstitialAd() {
     InterstitialAd.load(
       adUnitId: interstitialAdUnitId,
@@ -90,6 +77,7 @@ class AdService {
     }
   }
 
+  // --- Banner Logic ---
   static BannerAd createBannerAd({
     required Function(Ad) onAdLoaded,
     required Function(Ad, LoadAdError) onAdFailedToLoad,
@@ -108,13 +96,14 @@ class AdService {
     );
   }
 
+  // --- Native Ad Helper ---
   static NativeAd createNativeAd({
     required Function(Ad) onAdLoaded,
     required Function(Ad, LoadAdError) onAdFailedToLoad,
   }) {
     return NativeAd(
       adUnitId: nativeAdUnitId,
-      factoryId: 'listTile',
+      factoryId: 'listTile', // Requires native implementation on Android side
       request: const AdRequest(),
       listener: NativeAdListener(
         onAdLoaded: onAdLoaded,
@@ -123,6 +112,6 @@ class AdService {
           onAdFailedToLoad(ad, error);
         },
       ),
-    );
+    )..load();
   }
 }

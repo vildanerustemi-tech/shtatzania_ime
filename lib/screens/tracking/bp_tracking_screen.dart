@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
-import 'package:shtatzania_ime_new/services/auth_service.dart';
-import 'package:shtatzania_ime_new/services/firestore_service.dart';
-import 'package:shtatzania_ime_new/widgets/custom_button.dart';
-import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
+import 'package:moja_bremenost/services/auth_service.dart';
+import 'package:moja_bremenost/services/firestore_service.dart';
+import 'package:moja_bremenost/widgets/custom_button.dart';
+import 'package:moja_bremenost/widgets/banner_ad_widget.dart';
 
 class BPTrackingScreen extends StatefulWidget {
   const BPTrackingScreen({super.key});
@@ -39,7 +39,7 @@ class _BPTrackingScreenState extends State<BPTrackingScreen> {
     final userId = _authService.currentUser?.uid ?? '';
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Shtypja e Gjakut')),
+      appBar: AppBar(title: const Text('Крвен притисок')),
       body: StreamBuilder<QuerySnapshot>(
         stream: _firestoreService.getTrackingStream(userId, 'blood_pressure_logs'),
         builder: (context, snapshot) {
@@ -54,17 +54,17 @@ class _BPTrackingScreenState extends State<BPTrackingScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (docs.isNotEmpty) ...[
-                  const Text('Progresi i tensionit', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                  const Text('Напредок на притисокот', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
                   const SizedBox(height: 24),
                   SizedBox(height: 200, child: _buildChart(docs)),
                   const SizedBox(height: 24),
-                  const BannerAdWidget(), // Added Ad
+                  const BannerAdWidget(),
                   const SizedBox(height: 24),
                 ],
-                const Text('Historia', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                const Text('Историја', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
                 const SizedBox(height: 16),
-                if (docs.isEmpty) 
-                  const Center(child: Text('Nuk ka shënime ende.', style: TextStyle(color: Colors.grey)))
+                if (docs.isEmpty)
+                  const Center(child: Text('Сè уште нема записи.', style: TextStyle(color: Colors.grey)))
                 else
                   ListView.builder(
                     shrinkWrap: true,
@@ -145,7 +145,7 @@ class _BPTrackingScreenState extends State<BPTrackingScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Shto matje të re', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            const Text('Додај ново мерење', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
             const SizedBox(height: 24),
             Row(
               children: [
@@ -154,7 +154,7 @@ class _BPTrackingScreenState extends State<BPTrackingScreen> {
                     controller: _systolicController,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
-                      labelText: 'Sistolik',
+                      labelText: 'Систолен',
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(15)),
                     ),
                   ),
@@ -165,7 +165,7 @@ class _BPTrackingScreenState extends State<BPTrackingScreen> {
                     controller: _diastolicController,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
-                      labelText: 'Diastolik',
+                      labelText: 'Дијастолен',
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(15)),
                     ),
                   ),
@@ -173,7 +173,7 @@ class _BPTrackingScreenState extends State<BPTrackingScreen> {
               ],
             ),
             const SizedBox(height: 32),
-            CustomButton(text: 'Ruaj', onPressed: _addEntry),
+            CustomButton(text: 'Зачувај', onPressed: _addEntry),
             const SizedBox(height: 24),
           ],
         ),

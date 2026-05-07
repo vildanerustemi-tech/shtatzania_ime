@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
-import 'package:shtatzania_ime_new/widgets/custom_button.dart';
+import 'package:moja_bremenost/widgets/banner_ad_widget.dart';
+import 'package:moja_bremenost/widgets/custom_button.dart';
 
 class OvulationCalculatorScreen extends StatefulWidget {
   const OvulationCalculatorScreen({super.key});
@@ -21,7 +21,7 @@ class _OvulationCalculatorScreenState extends State<OvulationCalculatorScreen> {
   void _calculate() {
     if (_lastPeriodDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Ju lutem zgjidhni datën e fundit të menstruacioneve')),
+        const SnackBar(content: Text("Ве молиме изберете го датумот на последната менструација")),
       );
       return;
     }
@@ -79,7 +79,7 @@ class _OvulationCalculatorScreenState extends State<OvulationCalculatorScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFFDF8F5),
       appBar: AppBar(
-        title: const Text('Ovulimi'),
+        title: const Text('Овулација'),
         backgroundColor: Colors.transparent,
         elevation: 0,
         foregroundColor: const Color(0xFF7A5C58),
@@ -124,7 +124,7 @@ class _OvulationCalculatorScreenState extends State<OvulationCalculatorScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Detajet e Ciklit',
+            'Детали за циклусот',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF7A5C58)),
           ),
           const SizedBox(height: 20),
@@ -145,11 +145,11 @@ class _OvulationCalculatorScreenState extends State<OvulationCalculatorScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Data e fundit e menstruacioneve', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                        const Text('Датум на последната менструација', style: TextStyle(fontSize: 12, color: Colors.grey)),
                         Text(
                           _lastPeriodDate == null 
-                              ? 'Zgjidhni datën' 
-                              : DateFormat('dd MMMM, yyyy', 'sq').format(_lastPeriodDate!),
+                              ? 'Изберете датум'
+                              : DateFormat('dd MMMM, yyyy', 'mk').format(_lastPeriodDate!),
                           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF7A5C58)),
                         ),
                       ],
@@ -160,7 +160,7 @@ class _OvulationCalculatorScreenState extends State<OvulationCalculatorScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          const Text('Gjatësia e ciklit (ditë)', style: TextStyle(fontSize: 14, color: Colors.grey)),
+          const Text('Должина на циклусот (денови)', style: TextStyle(fontSize: 14, color: Colors.grey)),
           const SizedBox(height: 8),
           TextField(
             controller: _cycleLengthController,
@@ -198,7 +198,7 @@ class _OvulationCalculatorScreenState extends State<OvulationCalculatorScreen> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
               elevation: 0,
             ),
-            child: const Text('Llogarit', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            child: const Text('Пресметај', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           ),
         ),
         const SizedBox(width: 12),
@@ -210,7 +210,7 @@ class _OvulationCalculatorScreenState extends State<OvulationCalculatorScreen> {
               side: const BorderSide(color: Color(0xFFE8A0BF)),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
             ),
-            child: const Text('Rivendos', style: TextStyle(color: Color(0xFFE8A0BF))),
+            child: const Text('Ресетирај', style: TextStyle(color: Color(0xFFE8A0BF))),
           ),
         ),
       ],
@@ -222,27 +222,27 @@ class _OvulationCalculatorScreenState extends State<OvulationCalculatorScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'Rezultatet',
+          'Резултати',
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF7A5C58)),
         ),
         const SizedBox(height: 16),
         _buildResultCard(
-          'Ovulimi i parashikuar',
-          DateFormat('dd MMMM, yyyy', 'sq').format(_ovulationDate!),
+          'Предвидена овулација',
+          DateFormat('dd MMMM, yyyy', 'mk').format(_ovulationDate!),
           Icons.favorite,
           const Color(0xFFE8A0BF),
         ),
         const SizedBox(height: 12),
         _buildResultCard(
-          'Dritarja fertile',
-          '${DateFormat('dd').format(_fertileWindowStart!)} - ${DateFormat('dd MMMM', 'sq').format(_fertileWindowEnd!)}',
+          'Плоден период',
+          '${DateFormat('dd').format(_fertileWindowStart!)} - ${DateFormat('dd MMMM', 'mk').format(_fertileWindowEnd!)}',
           Icons.wb_sunny_outlined,
           const Color(0xFFF9D5A7),
         ),
         const SizedBox(height: 12),
         _buildResultCard(
-          'Ditët më të mira për tentim',
-          '${DateFormat('dd').format(_fertileWindowStart!.add(const Duration(days: 3)))} - ${DateFormat('dd MMMM', 'sq').format(_fertileWindowEnd!)}',
+          'Најдобри денови за обид',
+          '${DateFormat('dd').format(_fertileWindowStart!.add(const Duration(days: 3)))} - ${DateFormat('dd MMMM', 'mk').format(_fertileWindowEnd!)}',
           Icons.star_outline,
           const Color(0xFF91C483),
         ),
@@ -291,7 +291,7 @@ class _OvulationCalculatorScreenState extends State<OvulationCalculatorScreen> {
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 16),
         child: Text(
-          'Këto rezultate janë vlerësime të përafërta dhe mund të ndryshojnë nga personi në person.',
+          'Овие резултати се приближни проценки и може да се разликуваат од личност до личност.',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 12, color: Colors.grey, fontStyle: FontStyle.italic),
         ),

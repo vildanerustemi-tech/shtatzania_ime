@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:shtatzania_ime_new/services/auth_service.dart';
-import 'package:shtatzania_ime_new/services/firestore_service.dart';
-import 'package:shtatzania_ime_new/services/pregnancy_calculator.dart';
-import 'package:shtatzania_ime_new/services/ad_service.dart';
-import 'package:shtatzania_ime_new/widgets/custom_button.dart';
-import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
+import 'package:moja_bremenost/services/auth_service.dart';
+import 'package:moja_bremenost/services/firestore_service.dart';
+import 'package:moja_bremenost/services/pregnancy_calculator.dart';
+import 'package:moja_bremenost/services/ad_service.dart';
+import 'package:moja_bremenost/widgets/custom_button.dart';
+import 'package:moja_bremenost/widgets/banner_ad_widget.dart';
 
 class CalculatorScreen extends StatefulWidget {
   const CalculatorScreen({super.key});
@@ -67,14 +67,14 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         if (mounted) {
           Navigator.pop(context);
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Të dhënat u ruajtën me sukses!')),
+            const SnackBar(content: Text('Податоците се зачувани успешно!')),
           );
         }
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gabim: ${e.toString()}')),
+          SnackBar(content: Text('Грешка: ${e.toString()}')),
         );
       }
     } finally {
@@ -91,7 +91,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Kalkulatori i Shtatzanisë'),
+        title: const Text('Калкулатор за бременост'),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24.0),
@@ -99,7 +99,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Llogaritni moshën e shtatzanisë',
+              'Пресметајте ја гестациската возраст',
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: Theme.of(context).colorScheme.primary,
@@ -107,7 +107,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Zgjidhni ditën e parë të periodave tuaja të fundit.',
+              'Изберете го првиот ден од вашата последна менструација.',
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                     color: Colors.grey[600],
                   ),
@@ -137,7 +137,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     const SizedBox(width: 16),
                     Text(
                       _selectedDate == null
-                          ? 'Zgjidhni datën'
+                          ? 'Изберете датум'
                           : DateFormat('dd/MM/yyyy').format(_selectedDate!),
                       style: TextStyle(
                         fontSize: 16,
@@ -156,7 +156,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             ],
             const SizedBox(height: 48),
             CustomButton(
-              text: 'Ruaj të dhënat',
+              text: 'Зачувај податоци',
               isLoading: _isLoading,
               onPressed: _selectedDate != null ? _saveLMP : () {},
             ),
@@ -177,12 +177,12 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       child: Column(
         children: [
           const Text(
-            'Sot jeni në:',
+            'Денес сте во:',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: 12),
           Text(
-            'Java ${result.week}, Dita ${result.day}',
+            'Недела ${result.week},  Ден ${result.day}',
             style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
@@ -193,12 +193,12 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
           const Divider(),
           const SizedBox(height: 20),
           const Text(
-            'Data e pritshme e lindjes:',
+            'Очекуван датум на породување:',
             style: TextStyle(fontSize: 14, color: Colors.grey),
           ),
           const SizedBox(height: 4),
           Text(
-            DateFormat('dd MMMM yyyy', 'sq').format(result.dueDate),
+            DateFormat('dd MMMM yyyy', 'mk').format(result.dueDate),
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
         ],

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
+import 'package:moja_bremenost/widgets/banner_ad_widget.dart';
 
 class Contraction {
   final DateTime startTime;
@@ -78,22 +78,24 @@ class _ContractionTimerScreenState extends State<ContractionTimerScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Fshi të gjitha?'),
-        content: const Text('A jeni të sigurt që dëshironi të fshini të gjitha kontraksionet e regjistruara?'),
+        title: const Text('Избриши ги сите?'),
+        content: const Text('Дали сте сигурни дека сакате да ги избришете сите зачувани контракции?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Anulo')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Откажи'),
+          ),
           TextButton(
             onPressed: () {
               setState(() => _contractions.clear());
               Navigator.pop(context);
             },
-            child: const Text('Fshi', style: TextStyle(color: Colors.red)),
+            child: const Text('Избриши', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
     );
   }
-
   String _formatDuration(Duration d) {
     String twoDigits(int n) => n.toString().padLeft(2, "0");
     String minutes = twoDigits(d.inMinutes.remainder(60));
@@ -112,7 +114,7 @@ class _ContractionTimerScreenState extends State<ContractionTimerScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFFDF8F5),
       appBar: AppBar(
-        title: const Text('Kontraksionet'),
+        title: const Text('Контракции'),
         backgroundColor: Colors.transparent,
         elevation: 0,
         foregroundColor: const Color(0xFF7A5C58),
@@ -151,21 +153,28 @@ class _ContractionTimerScreenState extends State<ContractionTimerScreen> {
       child: Column(
         children: [
           Text(
-            _isActive ? 'Kontraksioni në vazhdim...' : 'Gati për të filluar',
-            style: TextStyle(color: _isActive ? const Color(0xFFE8A0BF) : Colors.grey, fontWeight: FontWeight.w500),
+            _isActive ? 'Контракција во тек...' : 'Подготвено за почеток',
+            style: TextStyle(
+              color: _isActive ? const Color(0xFFE8A0BF) : Colors.grey,
+              fontWeight: FontWeight.w500,
+            ),
           ),
           const SizedBox(height: 16),
           Text(
             _formatDuration(_currentDuration),
-            style: const TextStyle(fontSize: 64, fontWeight: FontWeight.bold, color: Color(0xFF7A5C58)),
+            style: const TextStyle(
+              fontSize: 64,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF7A5C58),
+            ),
           ),
           if (!_isActive && _contractions.isNotEmpty) ...[
             const SizedBox(height: 24),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildStatItem('Mesatarja', _calculateAverageDuration()),
-                _buildStatItem('Frekuenca', _calculateFrequency()),
+                _buildStatItem('Просек', _calculateAverageDuration()),
+                _buildStatItem('Фреквенција', _calculateFrequency()),
               ],
             ),
           ],
@@ -185,7 +194,7 @@ class _ContractionTimerScreenState extends State<ContractionTimerScreen> {
 
   Widget _buildContractionList() {
     if (_contractions.isEmpty) {
-      return const Center(child: Text('Nuk ka kontraksione të regjistruara ende.', style: TextStyle(color: Colors.grey)));
+      return const Center(child: Text('Сè уште нема регистрирани контракции.', style: TextStyle(color: Colors.grey)));
     }
     return ListView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -213,7 +222,7 @@ class _ContractionTimerScreenState extends State<ContractionTimerScreen> {
                   children: [
                     Text(DateFormat('HH:mm').format(c.startTime), style: const TextStyle(fontWeight: FontWeight.bold)),
                     if (c.interval != null)
-                      Text('Intervali: ${_formatDuration(c.interval!)}', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                      Text('Интервал: ${_formatDuration(c.interval!)}', style: const TextStyle(fontSize: 12, color: Colors.grey)),
                   ],
                 ),
               ),
@@ -248,7 +257,7 @@ class _ContractionTimerScreenState extends State<ContractionTimerScreen> {
           ),
           child: Center(
             child: Text(
-              _isActive ? 'NDALO KONTRAKSIONIN' : 'FILLO KONTRAKSIONIN',
+              _isActive ? 'ЗАПРИ КОНТРАКЦИЈА' : 'ЗАПОЧНИ КОНТРАКЦИЈА',
               style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold, letterSpacing: 1.2),
             ),
           ),

@@ -7,31 +7,31 @@ class PremiumToolsGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final List<ToolItem> tools = [
       ToolItem(
-        title: 'Ovulimi',
+        title: 'Овулација',
         iconPath: 'assets/icons/3d/ovulation.png',
       ),
       ToolItem(
-        title: 'Kontraksionet',
+        title: 'Контракции',
         iconPath: 'assets/icons/3d/contraction_timer.png',
       ),
       ToolItem(
-        title: 'Glukoza',
+        title: 'Гликоза',
         iconPath: 'assets/icons/3d/glucose.png',
       ),
       ToolItem(
-        title: 'Pesha',
+        title: 'Тежина',
         iconPath: 'assets/icons/3d/weight_tracker.png',
       ),
       ToolItem(
-        title: 'Presioni',
+        title: 'Притисок',
         iconPath: 'assets/icons/3d/blood_pressure.png',
       ),
       ToolItem(
-        title: 'Kujtesat',
+        title: 'Потсетници',
         iconPath: 'assets/icons/3d/reminders.png',
       ),
       ToolItem(
-        title: 'Data e lindjes',
+        title: 'Датум на породување',
         iconPath: 'assets/icons/3d/due_date.png',
       ),
       ToolItem(
@@ -39,19 +39,19 @@ class PremiumToolsGrid extends StatelessWidget {
         iconPath: 'assets/icons/3d/ai_assistant.png',
       ),
       ToolItem(
-        title: 'Forumi',
+        title: 'Форум',
         iconPath: 'assets/icons/3d/forum.png',
       ),
       ToolItem(
-        title: 'Lëvizjet e bebit',
+        title: 'Движења на бебето',
         iconPath: 'assets/icons/3d/baby_kicks.png',
       ),
       ToolItem(
-        title: 'Rritja e bebit',
+        title: 'Раст на бебето',
         iconPath: 'assets/icons/3d/baby_growth.png',
       ),
       ToolItem(
-        title: 'Profili',
+        title: 'Профил',
         iconPath: 'assets/icons/3d/user_profile.png',
       ),
     ];

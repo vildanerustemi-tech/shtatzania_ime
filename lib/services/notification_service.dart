@@ -50,8 +50,8 @@ class NotificationService {
           .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
           ?.createNotificationChannel(const AndroidNotificationChannel(
             'reminder_channel',
-            'Kujtesat',
-            description: 'Kanali për kujtesat e shtatzënisë',
+        'Потсетници',
+        description: 'Канал за потсетници за бременост',
             importance: Importance.max,
             playSound: true,
             enableVibration: true,
@@ -91,8 +91,8 @@ class NotificationService {
       const NotificationDetails(
         android: AndroidNotificationDetails(
           'reminder_channel',
-          'Kujtesat',
-          channelDescription: 'Kanali për kujtesat e shtatzënisë',
+          'Потсетници',
+          channelDescription: 'Канал за потсетници за бременост',
           importance: Importance.max,
           priority: Priority.high,
           ticker: 'ticker',

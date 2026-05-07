@@ -1,121 +1,70 @@
 import 'dart:async';
-import 'dart:convert';
-import 'package:http/http.dart' as http;
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 
 class AIService {
-  final apiKey = dotenv.env['GEMINI_API_KEY'];
-  static const String _apiKey = 'AIzaSyD7c84rylfeFdXE4lrZWSkVZSfen_pAigw';
   static bool firstTime = true;
+
+  // Krijo API key të ri sepse këtë e ke ekspozuar
+  final String _apiKey = "AIzaSyAK7c6oXBNLaYyO5MtdpYOt47WpOpZwxDU";
+
   Future<String> getResponse(
       String message, {
         int? week,
         int? day,
-        List<Map<String, String>> history = const [],
       }) async {
+    final cleanMessage = message.trim();
+
+    if (cleanMessage.isEmpty) {
+      return 'Ве молиме напишете прашање.';
+    }
+
     try {
-      final cleanMessage = message.trim();
-      if (cleanMessage.isEmpty) {
-        return 'Ju lutem shkruani një pyetje.';
-      }
-      bool isFirstMessage = firstTime;
-      firstTime = false;
-      String context = '';
-      if (week != null) {
-        context =
-        'Përdoruesja është në javën e $week${day != null ? ' dhe ditën e $day' : ''}. ';
+      if (_apiKey.trim().isEmpty || !_apiKey.startsWith("AIza")) {
+        return "API key не е поставен правилно.";
       }
 
-      final prompt = isFirstMessage
-          ? '''
-Ti je një asistent profesional për shtatzëninë.
-
-RREGULLA:
-- Përgjigju në shqip
-- Fillo me një përshëndetje të shkurtër
-- Jep përgjigje të qarta dhe të dobishme
-- Jep përgjigje të mesme (jo shumë të gjata, jo shumë të shkurtra)
-- Mos bëj shumë pyetje në fund
-- Jep këshilla praktike
-- Mos jep diagnozë mjekësore
-
-$context
-
-Pyetja: $cleanMessage
-'''
-          : '''
-Ti je një asistent profesional për shtatzëninë.
-
-RREGULLA:
-- Përgjigju në shqip
-- MOS përdor përshëndetje
-- Jep përgjigje direkte dhe të qarta
-- Jep përgjigje të mesme (jo shumë të gjata, jo shumë të shkurtra)
-- Mos bëj shumë pyetje në fund
-- Jep këshilla praktike
-- Mos jep diagnozë mjekësore
-
-$context
-
-Pyetja: $cleanMessage
-''';
-
-      final uri = Uri.parse(
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent?key=$_apiKey',
+      final model = GenerativeModel(
+        model: 'gemini-2.5-flash',
+        apiKey: _apiKey,
       );
 
-      final body = {
-        "contents": [
-          {
-            "parts": [
-              {"text": prompt}
-            ]
-          }
-        ]
-      };
+      final context = week != null
+          ? 'Корисничката е во $week-та недела${day != null ? ' и $day-ти ден' : ''}.'
+          : '';
 
-      final response = await http
-          .post(
-        uri,
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          "contents": [
-            {
-              "role": "user",
-              "parts": [
-                {"text": prompt}
-              ]
-            }
-          ]
-        }),
-      )
-      .timeout(const Duration(seconds: 60));
+      final prompt = '''
+Ти си љубезен AI асистент за бременост.
 
-      print('GEMINI STATUS: ${response.statusCode}');
-      print('GEMINI BODY: ${response.body}');
+Правила:
+- Одговарај само на македонски јазик
+- Одговорот нека биде јасен, топол и корисен
+- Одговорот нека биде 4-6 реда
+- Не поставувај медицинска дијагноза
+- Ако е сериозен симптом, советувај консултација со лекар
 
-      if (response.statusCode != 200) {
-        return 'Ndodhi një gabim teknik. Ju lutem provoni përsëri.';
-      }
+$context
 
-      final data = jsonDecode(response.body);
+Прашање: $cleanMessage
+''';
 
-      final text = data['candidates']?[0]?['content']?['parts']?[0]?['text']
-          ?.toString()
-          .trim();
+      final response = await model.generateContent([
+        Content.text(prompt),
+      ]).timeout(const Duration(seconds: 45));
+
+      final text = response.text?.trim();
+
+      print("GEMINI TEXT: $text");
 
       if (text == null || text.isEmpty) {
-        return 'Nuk mora përgjigje nga asistenti.';
+        return "Асистентот моментално не врати одговор. Обидете се повторно.";
       }
 
       return text;
     } on TimeoutException {
-      return 'Kërkesa zgjati shumë. Kontrolloni internetin dhe provoni përsëri.';
-    } catch (e, st) {
-      print('GEMINI ERROR: $e');
-      print(st);
-      return 'Ndodhi një gabim teknik. Ju lutem provoni përsëri.';
+      return "Барањето траеше премногу долго. Проверете интернет и обидете се повторно.";
+    } catch (e) {
+      print("GEMINI ERROR: $e");
+      return "Се појави техничка грешка: $e";
     }
   }
 }

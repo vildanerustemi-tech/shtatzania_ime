@@ -7,7 +7,7 @@ class AboutScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Rreth aplikacionit'),
+        title: const Text('За апликацијата'),
         centerTitle: true,
       ),
       body: SingleChildScrollView(
@@ -33,7 +33,7 @@ class AboutScreen extends StatelessWidget {
               const SizedBox(height: 24),
               // App Name
               const Text(
-                'Shtatzania Ime',
+                'Моја Бременост',
                 style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
@@ -42,7 +42,7 @@ class AboutScreen extends StatelessWidget {
               const SizedBox(height: 8),
               // Version
               Text(
-                'Versioni 1.0.0',
+                'Верзија 1.0.0',
                 style: TextStyle(
                   fontSize: 16,
                   color: Colors.grey[600],
@@ -51,16 +51,16 @@ class AboutScreen extends StatelessWidget {
               const SizedBox(height: 40),
               // Description
               _buildDescriptionText(
-                'Ky aplikacion është krijuar për të ndihmuar nënat gjatë shtatzanisë me informacione javore, kujtesa, galeri, peshë dhe mjete të tjera të dobishme.',
+                'Оваа апликација е создадена за да им помогне на мајките за време на бременоста со неделни информации, потсетници, галерија, тежина и други корисни алатки.',
               ),
               const SizedBox(height: 20),
               _buildDescriptionText(
-                'Qëllimi ynë është ta bëjmë përvojën e shtatzanisë më të lehtë, më të organizuar dhe më të bukur për çdo nënë.',
+                'Нашата цел е да го направиме искуството на бременоста полесно, поорганизирано и поубаво за секоја мајка.',
               ),
               const SizedBox(height: 60),
-              // Footer
+// Footer
               Text(
-                '© 2026 Shtatzania Ime',
+                '© 2026 Моја Бременост',
                 style: TextStyle(
                   fontSize: 14,
                   color: Colors.grey[400],

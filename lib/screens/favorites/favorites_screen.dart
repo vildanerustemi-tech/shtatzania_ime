@@ -7,7 +7,7 @@ class FavoritesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Të Preferuarat'),
+        title: const Text('Омилени'),
       ),
       body: Center(
         child: Column(
@@ -20,7 +20,7 @@ class FavoritesScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'Nuk keni asnjë artikull të ruajtur',
+              'Немате зачувани ставки',
               style: TextStyle(
                 fontSize: 18,
                 color: Colors.grey[600],
@@ -31,7 +31,7 @@ class FavoritesScreen extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 40),
               child: Text(
-                'Artikujt dhe këshillat që pëlqeni do të shfaqen këtu.',
+                'Статиите и советите што ги сакате ќе се појават тука.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.grey),
               ),
@@ -42,7 +42,7 @@ class FavoritesScreen extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
               ),
-              child: const Text('Eksploro'),
+              child: const Text('Истражи'),
             ),
           ],
         ),

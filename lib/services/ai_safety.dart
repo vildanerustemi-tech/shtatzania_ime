@@ -10,10 +10,9 @@ class AISafety {
 
   static bool containsUrgentSymptoms(String message) {
     final urgentSymptoms = [
-      'gjakderdhje', 'gjak', 'dhimbje e forte', 'dhimbje barku', 'nuk leviz', 
-      'nuk po leviz bebja', 'humbje lëngu', 'u derdh uji', 'fëmija nuk lëviz', 
-      'temperaturë e lartë', 'frymëmarrje e vështirë', 'te fiket', 'humbje ndjenjash'
-    ];
+    'крварење', 'крв', 'силна болка', 'болка во стомакот', 'не се движи',
+    'бебето не се движи', 'истекување на течност', 'пукна водењакот', 'бебето не се движи',
+    'висока температура', 'отежнато дишење', 'се онесвестува', 'губење на свест'];
     
     final lowerMessage = message.toLowerCase();
     return urgentSymptoms.any((symptom) => lowerMessage.contains(symptom));

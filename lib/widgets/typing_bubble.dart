@@ -36,7 +36,7 @@ class TypingBubble extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Text(
-              'Asistenti po shkruan...',
+              'Асистентот пишува...',
               style: TextStyle(
                 color: Colors.grey[600],
                 fontSize: 13,

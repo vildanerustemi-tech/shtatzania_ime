@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
+import 'package:moja_bremenost/widgets/banner_ad_widget.dart';
 
 class KickSession {
   final DateTime date;
@@ -139,7 +139,7 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFFDF8F5),
       appBar: AppBar(
-        title: const Text('Shkelmimet e Bebit'),
+        title: const Text('Движења на бебето'),
         backgroundColor: Colors.transparent,
         elevation: 0,
         foregroundColor: const Color(0xFF7A5C58),
@@ -179,7 +179,7 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
       child: Column(
         children: [
           const Text(
-            'Numri i shkelmimeve',
+            'Број на движења',
             style: TextStyle(fontSize: 16, color: Colors.grey, fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: 12),
@@ -194,13 +194,13 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildSessionStat('Koha e fillimit', DateFormat('HH:mm').format(_startTime!)),
-                _buildSessionStat('Kohëzgjatja', _formatDuration(_elapsedTime)),
+                _buildSessionStat('Време на почеток', DateFormat('HH:mm').format(_startTime!)),
+                _buildSessionStat('Времетраење', _formatDuration(_elapsedTime)),
               ],
             ),
           ] else
             const Text(
-              'Shtypni butonin poshtë për të filluar',
+              'Притиснете го копчето подолу за да започнете',
               style: TextStyle(fontSize: 14, color: Colors.grey, fontStyle: FontStyle.italic),
             ),
         ],
@@ -230,7 +230,7 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
             elevation: 0,
           ),
-          child: const Text('Shto shkelmim', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          child: const Text('Додај движење', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         ),
         const SizedBox(height: 12),
         Row(
@@ -243,7 +243,7 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
                   side: const BorderSide(color: Color(0xFFE8A0BF)),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                 ),
-                child: const Text('Rivendos', style: TextStyle(color: Color(0xFFE8A0BF))),
+                child: const Text('Ресетирај', style: TextStyle(color: Color(0xFFE8A0BF))),
               ),
             ),
             const SizedBox(width: 12),
@@ -257,7 +257,7 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                   elevation: 0,
                 ),
-                child: const Text('Përfundo seancën'),
+                child: const Text('Заврши сесија'),
               ),
             ),
           ],
@@ -271,7 +271,7 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'Seancat e mëparshme',
+          'Претходни сесии',
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF7A5C58)),
         ),
         const SizedBox(height: 16),
@@ -279,7 +279,7 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
           const Center(
             child: Padding(
               padding: EdgeInsets.all(32.0),
-              child: Text('Nuk ka seanca të regjistruara ende.', style: TextStyle(color: Colors.grey)),
+              child: Text('Сè уште нема регистрирани сесии.', style: TextStyle(color: Colors.grey)),
             ),
           )
         else
@@ -313,11 +313,11 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            DateFormat('dd MMMM, HH:mm', 'sq').format(session.date),
+                            DateFormat('dd MMMM, HH:mm', 'mk').format(session.date),
                             style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF7A5C58)),
                           ),
                           Text(
-                            'Kohëzgjatja: ${_formatDuration(session.duration)}',
+                            'Времетраење: ${_formatDuration(session.duration)}',
                             style: const TextStyle(fontSize: 12, color: Colors.grey),
                           ),
                         ],
@@ -330,7 +330,7 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
                           '${session.count}',
                           style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFFE8A0BF)),
                         ),
-                        const Text('shkelmime', style: TextStyle(fontSize: 10, color: Colors.grey)),
+                        const Text('движења', style: TextStyle(fontSize: 10, color: Colors.grey)),
                       ],
                     ),
                   ],

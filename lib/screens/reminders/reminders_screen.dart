@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:shtatzania_ime_new/models/reminder.dart';
-import 'package:shtatzania_ime_new/services/auth_service.dart';
-import 'package:shtatzania_ime_new/services/reminder_service.dart';
-import 'package:shtatzania_ime_new/services/notification_service.dart';
+import 'package:moja_bremenost/models/reminder.dart';
+import 'package:moja_bremenost/services/auth_service.dart';
+import 'package:moja_bremenost/services/reminder_service.dart';
+import 'package:moja_bremenost/services/notification_service.dart';
 import 'package:intl/intl.dart';
-import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
+import 'package:moja_bremenost/widgets/banner_ad_widget.dart';
 
 class RemindersScreen extends StatefulWidget {
   const RemindersScreen({super.key});
@@ -34,7 +34,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Kujtesat'),
+        title: const Text('Потсетници'),
       ),
       body: StreamBuilder<List<Reminder>>(
         stream: _reminderService.getReminders(userId),
@@ -80,11 +80,11 @@ class _RemindersScreenState extends State<RemindersScreen> {
           Icon(Icons.notifications_none, size: 80, color: Colors.grey[300]),
           const SizedBox(height: 16),
           const Text(
-            'Nuk keni asnjë kujtesë',
+            'Немате ниту еден потсетник',
             style: TextStyle(fontSize: 18, color: Colors.grey, fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: 8),
-          const Text('Shtoni kujtesat për barna ose vizita.', style: TextStyle(color: Colors.grey)),
+          const Text('Додајте потсетници за лекови или прегледи.', style: TextStyle(color: Colors.grey)),
           const SizedBox(height: 32),
           const BannerAdWidget(),
         ],
@@ -146,16 +146,19 @@ class _RemindersScreenState extends State<RemindersScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Fshi Kujtesën'),
-        content: const Text('A jeni të sigurt që dëshironi të fshini këtë kujtesë?'),
+        title: const Text('Избриши потсетник'),
+        content: const Text('Дали сте сигурни дека сакате да го избришете овој потсетник?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Anulo')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Откажи'),
+          ),
           TextButton(
             onPressed: () {
               _reminderService.deleteReminder(reminder.id);
               Navigator.pop(context);
             },
-            child: const Text('Fshi', style: TextStyle(color: Colors.redAccent)),
+            child: const Text('Избриши', style: TextStyle(color: Colors.redAccent)),
           ),
         ],
       ),
@@ -179,18 +182,21 @@ class _RemindersScreenState extends State<RemindersScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(reminder == null ? 'Shto Kujtesë të Re' : 'Edito Kujtesën', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              Text(
+                reminder == null ? 'Додај нов потсетник' : 'Уреди потсетник',
+                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 20),
               Row(
                 children: [
                   ChoiceChip(
-                    label: const Text('Barëra'),
+                    label: const Text('Лекови'),
                     selected: selectedType == ReminderType.medication,
                     onSelected: (val) => setModalState(() => selectedType = ReminderType.medication),
                   ),
                   const SizedBox(width: 8),
                   ChoiceChip(
-                    label: const Text('Takim'),
+                    label: const Text('Преглед'),
                     selected: selectedType == ReminderType.appointment,
                     onSelected: (val) => setModalState(() => selectedType = ReminderType.appointment),
                   ),
@@ -198,16 +204,16 @@ class _RemindersScreenState extends State<RemindersScreen> {
               ),
               TextField(
                 controller: titleController,
-                decoration: const InputDecoration(labelText: 'Titulli (p.sh. Acid Folik)'),
+                decoration: const InputDecoration(labelText: 'Наслов (пр. Фолна киселина)'),
               ),
               TextField(
                 controller: descController,
-                decoration: const InputDecoration(labelText: 'Përshkrimi (opsionale)'),
+                decoration: const InputDecoration(labelText: 'Опис (опционално)'),
               ),
               const SizedBox(height: 16),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Data dhe Ora'),
+                title: const Text('Датум и време'),
                 subtitle: Text(DateFormat('dd/MM/yyyy HH:mm').format(selectedDate)),
                 trailing: const Icon(Icons.calendar_today, size: 20),
                 onTap: () async {
@@ -250,7 +256,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                     Navigator.pop(context);
                   }
                 },
-                child: Text(reminder == null ? 'Ruaj' : 'Përditëso'),
+                child: Text(reminder == null ? 'Зачувај' : 'Ажурирај'),
               ),
               const SizedBox(height: 24),
             ],

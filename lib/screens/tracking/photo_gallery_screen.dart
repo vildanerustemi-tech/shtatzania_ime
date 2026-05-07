@@ -1,8 +1,8 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:shtatzania_ime_new/services/auth_service.dart';
-import 'package:shtatzania_ime_new/services/firestore_service.dart';
+import 'package:moja_bremenost/services/auth_service.dart';
+import 'package:moja_bremenost/services/firestore_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 
@@ -38,7 +38,7 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Shto detajet e fotos', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            const Text('Додај детали за фотографијата', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
             const SizedBox(height: 20),
             ClipRRect(
               borderRadius: BorderRadius.circular(15),
@@ -47,7 +47,7 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
             const SizedBox(height: 20),
             TextField(
               controller: noteController,
-              decoration: const InputDecoration(labelText: 'Shënim (opsionale)'),
+              decoration: const InputDecoration(labelText: 'Белешка (опционално)'),
             ),
             const SizedBox(height: 24),
             ElevatedButton(
@@ -60,7 +60,7 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
                   if (mounted) Navigator.pop(context);
                 }
               },
-              child: const Text('Ruaj'),
+              child: const Text('Зачувај'),
             ),
             const SizedBox(height: 24),
           ],
@@ -75,7 +75,7 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Foto Shtatzënie'),
+        title: const Text('Фотографии од бременост'),
       ),
       body: StreamBuilder<QuerySnapshot>(
         stream: _firestoreService.getTrackingStream(userId, 'pregnancy_photos'),
@@ -120,7 +120,7 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
           children: [
             ListTile(
               leading: const Icon(Icons.photo_library),
-              title: const Text('Galeria'),
+              title: const Text('Галерија'),
               onTap: () {
                 Navigator.pop(context);
                 _addPhoto(ImageSource.gallery);
@@ -128,7 +128,7 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.photo_camera),
-              title: const Text('Kamera'),
+              title: const Text('Камера'),
               onTap: () {
                 Navigator.pop(context);
                 _addPhoto(ImageSource.camera);
@@ -147,7 +147,7 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
         children: [
           Icon(Icons.photo_album_outlined, size: 80, color: Colors.grey[300]),
           const SizedBox(height: 16),
-          const Text('Nuk keni asnjë foto ende', style: TextStyle(fontSize: 18, color: Colors.grey)),
+          const Text('Сè уште немате фотографии', style: TextStyle(fontSize: 18, color: Colors.grey)),
         ],
       ),
     );

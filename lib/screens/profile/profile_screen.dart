@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:shtatzania_ime_new/services/auth_service.dart';
+import 'package:moja_bremenost/services/auth_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
-import 'package:shtatzania_ime_new/widgets/user_avatar.dart';
+import 'package:moja_bremenost/widgets/banner_ad_widget.dart';
+import 'package:moja_bremenost/widgets/user_avatar.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'dart:io';
 
 class ProfileScreen extends StatefulWidget {
@@ -31,13 +32,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
         await _authService.updateProfileImage(File(image.path));
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Fotoja e profilit u përditësua!')),
+            const SnackBar(content: Text('Фотографијата на профилот е ажурирана!')),
           );
         }
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Gabim gjatë ngarkimit: ${e.toString()}')),
+            SnackBar(content: Text('Грешка при прикачување: ${e.toString()}')),
           );
         }
       } finally {
@@ -46,16 +47,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _sendEmail() async {
+    final Uri emailLaunchUri = Uri(
+      scheme: 'mailto',
+      path: 'vildanerustemi@gmail.com',
+      queryParameters: {
+        'subject': 'Pregnancy App Support',
+      },
+    );
+
+    try {
+      if (await canLaunchUrl(emailLaunchUri)) {
+        await launchUrl(emailLaunchUri);
+      } else {
+        throw 'Could not launch $emailLaunchUri';
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Не може да се отвори апликацијата за е-пошта')),
+        );
+      }
+    }
+  }
+
   void _handleLogout() async {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Dil nga llogaria'),
-        content: const Text('A jeni i sigurt që dëshironi të dilni?'),
+        title: const Text('Одјави се'),
+        content: const Text('Дали сте сигурни дека сакате да се одјавите?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Anulo'),
+            child: const Text('Откажи'),
           ),
           TextButton(
             onPressed: () async {
@@ -64,7 +89,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
               }
             },
-            child: const Text('Dil', style: TextStyle(color: Colors.red)),
+            child: const Text('Одјави се', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -77,7 +102,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Profili Im'),
+        title: const Text('Мој профил'),
         actions: [
           IconButton(
             icon: const Icon(Icons.settings_outlined),
@@ -92,18 +117,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
             return const Center(child: CircularProgressIndicator());
           }
 
-          String name = 'Përdorues';
+          String name = 'Корисник';
           String currentWeek = '1';
-          String dueDateText = 'Data e pritshme: E papërcaktuar';
+          String dueDateText = 'Очекуван датум: Не е одреден';
           String? photoUrl;
 
           if (snapshot.hasData && snapshot.data!.exists) {
             final data = snapshot.data!.data() as Map<String, dynamic>;
-            name = data['fullName'] ?? data['displayName'] ?? 'Përdorues';
+            name = data['fullName'] ?? data['displayName'] ?? 'Корисник';
             currentWeek = data['currentWeek']?.toString() ?? '1';
             photoUrl = data['photoUrl'];
             if (data['dueDate'] != null) {
-              dueDateText = 'Data e pritshme: ${data['dueDate']}';
+              dueDateText = 'Очекуван датум: ${data['dueDate']}';
             }
           }
 
@@ -145,32 +170,57 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                 ),
                 Text(
-                  'Java $currentWeek • $dueDateText',
+                  'Недела $currentWeek • $dueDateText',
                   style: const TextStyle(color: Colors.grey),
                 ),
                 const SizedBox(height: 32),
-                _buildProfileMenuItem(context, Icons.favorite_outline, 'Të preferuarat', () {
+                _buildProfileMenuItem(context, Icons.favorite_outline, 'Омилени', () {
                   Navigator.pushNamed(context, '/favorites');
                 }),
-                _buildProfileMenuItem(context, Icons.notifications_none, 'Njoftimet', () {
+                _buildProfileMenuItem(context, Icons.notifications_none, 'Известувања', () {
                   Navigator.pushNamed(context, '/reminders');
                 }),
-                _buildProfileMenuItem(context, Icons.lock_outline, 'Privatësia', () {
+                _buildProfileMenuItem(context, Icons.lock_outline, 'Приватност', () {
                   Navigator.pushNamed(context, '/privacy');
                 }),
-                _buildProfileMenuItem(context, Icons.settings_outlined, 'Cilësimet', () {
+                _buildProfileMenuItem(context, Icons.settings_outlined, 'Поставки', () {
                   Navigator.pushNamed(context, '/settings');
                 }),
-                _buildProfileMenuItem(context, Icons.info_outline, 'Rreth aplikacionit', () {
+                _buildProfileMenuItem(context, Icons.info_outline, 'За апликацијата', () {
                   Navigator.pushNamed(context, '/about');
                 }),
-                const SizedBox(height: 16),
+                const SizedBox(height: 24),
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Контакт',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF4A4A4A)),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Card(
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    side: BorderSide(color: Colors.grey[200]!),
+                  ),
+                  child: ListTile(
+                    leading: Icon(Icons.email_outlined, color: Theme.of(context).colorScheme.primary),
+                    title: const Text('Email', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                    subtitle: const Text(
+                      'vildanerustemi@gmail.com',
+                      style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF4E342E)),
+                    ),
+                    onTap: _sendEmail,
+                  ),
+                ),
+                const SizedBox(height: 24),
                 const BannerAdWidget(),
                 const SizedBox(height: 16),
                 TextButton(
                   onPressed: _handleLogout,
                   child: const Text(
-                    'Dil nga llogaria',
+                    'Одјави се',
                     style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold),
                   ),
                 ),

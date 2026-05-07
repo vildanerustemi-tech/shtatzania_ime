@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:shtatzania_ime_new/services/auth_service.dart';
-import 'package:shtatzania_ime_new/services/firestore_service.dart';
-import 'package:shtatzania_ime_new/widgets/custom_button.dart';
-import 'package:shtatzania_ime_new/widgets/custom_text_field.dart';
+import 'package:moja_bremenost/services/auth_service.dart';
+import 'package:moja_bremenost/services/firestore_service.dart';
+import 'package:moja_bremenost/widgets/custom_button.dart';
+import 'package:moja_bremenost/widgets/custom_text_field.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:shtatzania_ime_new/main.dart';
+import 'package:moja_bremenost/main.dart';
 
 class CreatePostScreen extends StatefulWidget {
   const CreatePostScreen({super.key});
@@ -18,16 +18,16 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   final _contentController = TextEditingController();
   final _firestoreService = FirestoreService();
   final _authService = AuthService();
-  String _selectedCategory = 'Simptomat';
+  String _selectedCategory = 'Симптоми';
   bool _isLoading = false;
 
   final List<String> _categories = [
-    'Simptomat',
-    'Ushqimi',
-    'Takimet',
-    'Lëvizjet e bebes',
-    'Përgatitja për lindje',
-    'Mbështetje'
+    'Симптоми',
+    'Исхрана',
+    'Прегледи',
+    'Движења на бебето',
+    'Подготовка за породување',
+    'Поддршка'
   ];
 
   @override
@@ -42,7 +42,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
 
     if (title.isEmpty || content.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Ju lutem plotësoni titullin dhe përmbajtjen')),
+        const SnackBar(content: Text('Ве молиме пополнете го насловот и содржината')),
       );
       return;
     }
@@ -54,7 +54,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         final userDoc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
         final userData = userDoc.data();
         
-        final userName = userData?['fullName'] ?? userData?['displayName'] ?? 'Përdorues';
+        final userName = userData?['fullName'] ?? userData?['displayName'] ?? 'Корисник';
         final userPhotoUrl = userData?['photoUrl'];
 
         await _firestoreService.createPost(
@@ -72,14 +72,14 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         if (mounted) {
           Navigator.pop(context);
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Postimi u krijua me sukses!')),
+            const SnackBar(content: Text('Објавата е успешно креирана!')),
           );
         }
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gabim: ${e.toString()}')),
+          SnackBar(content: Text('Грешка: ${e.toString()}')),
         );
       }
     } finally {
@@ -91,7 +91,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Krijo Postim'),
+        title: const Text('Креирај објава'),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24.0),
@@ -99,7 +99,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Zgjidh Kategorinë',
+              'Избери категорија',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
@@ -123,7 +123,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
             const SizedBox(height: 24),
             CustomTextField(
               controller: _titleController,
-              label: 'Titulli',
+              label: 'Наслов',
               prefixIcon: Icons.title,
             ),
             const SizedBox(height: 20),
@@ -131,7 +131,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
               controller: _contentController,
               maxLines: 8,
               decoration: InputDecoration(
-                labelText: 'Çfarë keni në mendje?',
+                labelText: 'Што имате на ум?',
                 alignLabelWithHint: true,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(15),
@@ -145,7 +145,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
             ),
             const SizedBox(height: 32),
             CustomButton(
-              text: 'Posto',
+              text: 'Објави',
               isLoading: _isLoading,
               onPressed: _submitPost,
             ),

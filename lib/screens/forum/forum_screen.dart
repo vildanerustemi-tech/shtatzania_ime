@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:shtatzania_ime_new/models/forum_post.dart';
-import 'package:shtatzania_ime_new/screens/forum/comments_screen.dart';
-import 'package:shtatzania_ime_new/screens/forum/create_post_screen.dart';
-import 'package:shtatzania_ime_new/services/firestore_service.dart';
-import 'package:shtatzania_ime_new/services/auth_service.dart';
+import 'package:moja_bremenost/models/forum_post.dart';
+import 'package:moja_bremenost/screens/forum/comments_screen.dart';
+import 'package:moja_bremenost/screens/forum/create_post_screen.dart';
+import 'package:moja_bremenost/services/firestore_service.dart';
+import 'package:moja_bremenost/services/auth_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
-import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
-import 'package:shtatzania_ime_new/widgets/user_avatar.dart';
+import 'package:moja_bremenost/widgets/banner_ad_widget.dart';
+import 'package:moja_bremenost/widgets/user_avatar.dart';
 
 class ForumScreen extends StatefulWidget {
   const ForumScreen({super.key});
@@ -19,16 +19,16 @@ class ForumScreen extends StatefulWidget {
 class _ForumScreenState extends State<ForumScreen> {
   final FirestoreService _firestoreService = FirestoreService();
   final AuthService _authService = AuthService();
-  String _selectedCategory = 'Të gjitha';
+  String _selectedCategory = 'Сите';
 
   final List<String> _categories = [
-    'Të gjitha',
-    'Simptomat',
-    'Ushqimi',
-    'Takimet',
-    'Lëvizjet e bebes',
-    'Përgatitja për lindje',
-    'Mbështetje'
+    'Сите',
+    'Симптоми',
+    'Исхрана',
+    'Прегледи',
+    'Движења на бебето',
+    'Подготовка за породување',
+    'Поддршка'
   ];
 
   void _showEditPostDialog(ForumPost post) {
@@ -38,20 +38,20 @@ class _ForumScreenState extends State<ForumScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Ndrysho Postimin'),
+        title: const Text('Уреди објава'),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: titleController,
-                decoration: const InputDecoration(labelText: 'Titulli'),
+                decoration: const InputDecoration(labelText: 'Наслов'),
               ),
               const SizedBox(height: 16),
               TextField(
                 controller: contentController,
                 maxLines: 5,
-                decoration: const InputDecoration(labelText: 'Përmbajtja'),
+                decoration: const InputDecoration(labelText: 'Содржина'),
               ),
             ],
           ),
@@ -59,7 +59,7 @@ class _ForumScreenState extends State<ForumScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Anulo'),
+            child: const Text('Откажи'),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -73,7 +73,7 @@ class _ForumScreenState extends State<ForumScreen> {
               );
               if (mounted) Navigator.pop(context);
             },
-            child: const Text('Ruaj'),
+            child: const Text('Зачувај'),
           ),
         ],
       ),
@@ -84,19 +84,19 @@ class _ForumScreenState extends State<ForumScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('A je i sigurt?'),
-        content: const Text('A dëshiron ta fshish këtë postim?'),
+        title: const Text('Дали сте сигурни?'),
+        content: const Text('Дали сакате да ја избришете оваа објава?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Anulo'),
+            child: const Text('Откажи'),
           ),
           TextButton(
             onPressed: () async {
               await _firestoreService.deletePost(postId);
               if (mounted) Navigator.pop(context);
             },
-            child: const Text('Fshi', style: TextStyle(color: Colors.red)),
+            child: const Text('Избриши', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -107,7 +107,7 @@ class _ForumScreenState extends State<ForumScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Komuniteti'),
+        title: const Text('Заедница'),
       ),
       body: Column(
         children: [
@@ -121,7 +121,7 @@ class _ForumScreenState extends State<ForumScreen> {
                   .snapshots(),
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
-                  return const Center(child: Text('Ndodhi një gabim gjatë ngarkimit.'));
+                  return const Center(child: Text('Се појави грешка при вчитување'));
                 }
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
@@ -134,7 +134,7 @@ class _ForumScreenState extends State<ForumScreen> {
                     .map((doc) => ForumPost.fromFirestore(doc))
                     .toList();
 
-                if (_selectedCategory != 'Të gjitha') {
+                if (_selectedCategory != 'Сите') {
                   posts = posts.where((p) => p.category == _selectedCategory).toList();
                 }
 
@@ -168,7 +168,7 @@ class _ForumScreenState extends State<ForumScreen> {
         onPressed: () {
           if (_authService.currentUser == null) {
              ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Ju lutem hyni në llogari për të postuar')),
+              const SnackBar(content: Text('Ве молиме најавете се за да објавите')),
             );
             return;
           }
@@ -191,7 +191,7 @@ class _ForumScreenState extends State<ForumScreen> {
           Icon(Icons.forum_outlined, size: 80, color: Colors.grey[300]),
           const SizedBox(height: 16),
           Text(
-            'Nuk ka postime ende',
+            'Сè уште нема објави',
             style: TextStyle(fontSize: 18, color: Colors.grey[600]),
           ),
         ],
@@ -294,8 +294,8 @@ class _ForumScreenState extends State<ForumScreen> {
                         }
                       },
                       itemBuilder: (context) => [
-                        const PopupMenuItem(value: 'edit', child: Text('Ndrysho')),
-                        const PopupMenuItem(value: 'delete', child: Text('Fshi', style: TextStyle(color: Colors.red))),
+                        const PopupMenuItem(value: 'edit', child: Text('Уреди')),
+                        const PopupMenuItem(value: 'delete', child: Text('Избриши', style: TextStyle(color: Colors.red))),
                       ],
                       icon: const Icon(Icons.more_vert, size: 20, color: Colors.grey),
                     ),
@@ -328,7 +328,7 @@ class _ForumScreenState extends State<ForumScreen> {
                 Padding(
                   padding: const EdgeInsets.only(top: 4.0),
                   child: Text(
-                    '(e përditësuar)',
+                    '(Ажурирано)',
                     style: TextStyle(fontSize: 10, color: Colors.grey[500], fontStyle: FontStyle.italic),
                   ),
                 ),

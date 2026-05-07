@@ -27,7 +27,7 @@ class ForumComment {
       id: doc.id,
       postId: data['postId'] ?? '',
       userId: data['userId'] ?? data['authorId'] ?? '',
-      userName: data['userName'] ?? data['authorName'] ?? 'Përdorues',
+      userName: data['userName'] ?? data['authorName'] ?? 'Корисник',
       userPhotoUrl: data['userPhotoUrl'] ?? data['authorImageUrl'],
       content: data['content'] ?? data['comment'] ?? '',
       createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),

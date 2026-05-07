@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:shtatzania_ime_new/models/reminder.dart';
-import 'package:shtatzania_ime_new/services/notification_service.dart';
+import 'package:moja_bremenost/models/reminder.dart';
+import 'package:moja_bremenost/services/notification_service.dart';
 
 class ReminderService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -55,7 +55,7 @@ class ReminderService {
   Future<void> _scheduleNotification(Reminder reminder) async {
     await _notificationService.scheduleNotification(
       id: reminder.id.hashCode,
-      title: reminder.type == ReminderType.medication ? 'Koha e barit' : 'Takim mjekësor',
+      title: reminder.type == ReminderType.medication ? 'Време за лек' : 'Медицински преглед',
       body: '${reminder.title}: ${reminder.description}',
       scheduledDate: reminder.dateTime,
     );

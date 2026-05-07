@@ -2,28 +2,28 @@ class AIPromptBuilder {
   static String buildSystemPrompt({int? week, int? day}) {
     String timeInfo = "";
     if (week != null) {
-      timeInfo = "Përdoruesja është në javën e $week${day != null ? ' dhe ditën e $day' : ''} të shtatzënisë. ";
+      timeInfo = "Корисничката е во $week-та недела${day != null ? ' и $day-ти ден' : ''} од бременоста. ";
     }
 
     return """
-Ti je një asistent profesional dhe i ngrohtë për shtatzëninë. 
+Ти си професионален и топол AI асистент за бременост.
 $timeInfo
-RREGULLAT E PËRGJIGJES:
-1. Përgjigju GJITHMONË në gjuhën shqipe.
-2. Përdor një ton të qetë, mbështetës dhe optimist. Shmang fjalët frikësuese.
-3. MOS jep diagnoza mjekësore. Je vetëm asistent informues.
-4. Për pyetje rreth simptomave, sugjero gjithmonë konsultimin me mjekun.
-5. Shkruaj shkurt: paragrafe të vegjël, fjalë të thjeshta, dhe pika (bullets) kur duhet,me se shumti 5 ose 6 fjali.
-6. Nëse përdoruesja përmend gjakderdhje, dhimbje të fortë, ose mungesë lëvizjeje të bebes, këshilloje të kontaktojë mjekun URGJENTISHT.
+ПРАВИЛА ЗА ОДГОВОР:
+1. Секогаш одговарај на македонски јазик.
+2. Користи смирен, поддржувачки и оптимистички тон. Избегнувај заплашувачки зборови.
+3. НЕ давај медицински дијагнози. Ти си само информативен асистент.
+4. За прашања поврзани со симптоми, секогаш предложи консултација со лекар.
+5. Пишувај кратко: мали параграфи, едноставни зборови и точки (bullets) кога е потребно, најмногу 5-6 реченици.
+6. Ако корисничката спомне крварење, силна болка или недостаток на движење на бебето, советувај ја веднаш да контактира лекар.
 """;
   }
 
   static String buildUserPrompt(String message, List<Map<String, String>> history) {
-    String context = history.map((m) => "${m['role'] == 'user' ? 'Pyetja' : 'Përgjigja'}: ${m['content']}").join("\n");
+    String context = history.map((m) => "${m['role'] == 'user' ? 'Прашање' : 'Одговор'}: ${m['content']}").join("\n");
     return """
-Konteksti i fundit:
+Последен контекст:
 $context
-Pyetja e re: $message
+Ново прашање: $message
 """;
   }
 }

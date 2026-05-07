@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  static const Color primaryColor = Color(0xFFF8BBD0); // Soft Pink
-  static const Color accentColor = Color(0xFFE1BEE7); // Soft Purple
-  static const Color backgroundColor = Color(0xFFFFF9FB); // Cream/White
+  static const Color primaryColor = Color(0xFFE8A0BF);
+  static const Color accentColor = Color(0xFFF4C2D7);
+  static const Color backgroundColor = Color(0xFFFDF8F5);
   static const Color surfaceColor = Colors.white;
-  static const Color textPrimary = Color(0xFF4E342E); // Warm Brown/Neutral
+  static const Color textPrimary = Color(0xFF4E342E);
   static const Color textSecondary = Color(0xFF8D6E63);
 
   static ThemeData get lightTheme {
@@ -22,7 +22,7 @@ class AppTheme {
       ),
       scaffoldBackgroundColor: backgroundColor,
       appBarTheme: const AppBarTheme(
-        backgroundColor: backgroundColor,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
         titleTextStyle: TextStyle(
@@ -35,25 +35,44 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: primaryColor,
           foregroundColor: Colors.white,
-          minimumSize: const Size(double.infinity, 50),
+          minimumSize: const Size(double.infinity, 56),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(24),
           ),
-          elevation: 2,
+          elevation: 0,
+        ).copyWith(
+          elevation: ButtonStyleButton.allOrNull(0),
         ),
       ),
       cardTheme: CardThemeData(
         color: surfaceColor,
-        elevation: 2,
+        elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(28),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: surfaceColor,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24),
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24),
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24),
+          borderSide: const BorderSide(color: primaryColor, width: 1.5),
         ),
       ),
       textTheme: const TextTheme(
         displayLarge: TextStyle(color: textPrimary, fontWeight: FontWeight.bold),
-        titleLarge: TextStyle(color: textPrimary, fontWeight: FontWeight.w600),
-        bodyLarge: TextStyle(color: textPrimary),
-        bodyMedium: TextStyle(color: textSecondary),
+        titleLarge: TextStyle(color: textPrimary, fontWeight: FontWeight.bold),
+        bodyLarge: TextStyle(color: textPrimary, fontSize: 16),
+        bodyMedium: TextStyle(color: textSecondary, fontSize: 14),
       ),
     );
   }

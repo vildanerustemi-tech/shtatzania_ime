@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:shtatzania_ime_new/screens/home/home_screen.dart';
-import 'package:shtatzania_ime_new/screens/weeks/weekly_tracker_screen.dart';
-import 'package:shtatzania_ime_new/screens/ai/ai_assistant_screen.dart';
-import 'package:shtatzania_ime_new/screens/forum/forum_screen.dart';
-import 'package:shtatzania_ime_new/screens/profile/profile_screen.dart';
-import 'package:shtatzania_ime_new/main.dart';
+import 'package:moja_bremenost/screens/home/home_screen.dart';
+import 'package:moja_bremenost/screens/weeks/weekly_tracker_screen.dart';
+import 'package:moja_bremenost/screens/ai/ai_assistant_screen.dart';
+import 'package:moja_bremenost/screens/forum/forum_screen.dart';
+import 'package:moja_bremenost/screens/profile/profile_screen.dart';
+import 'package:moja_bremenost/main.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -66,27 +66,28 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             NavigationDestination(
               icon: Icon(Icons.home_outlined),
               selectedIcon: Icon(Icons.home),
-              label: 'Kreu',
+              label: 'Почетна',
             ),
-            NavigationDestination(
-              icon: Icon(Icons.calendar_view_week_outlined),
-              selectedIcon: Icon(Icons.calendar_view_week),
-              label: 'Javët',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.assistant_outlined),
-              selectedIcon: Icon(Icons.assistant),
-              label: 'AI',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.forum_outlined),
-              selectedIcon: Icon(Icons.forum),
-              label: 'Forum',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.person_outline),
-              selectedIcon: Icon(Icons.person),
-              label: 'Profili',
+          NavigationDestination(
+            icon: Icon(Icons.calendar_view_week_outlined),
+            selectedIcon: Icon(Icons.calendar_view_week),
+            label: 'Недели',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.assistant_outlined),
+            selectedIcon: Icon(Icons.assistant),
+            label: 'AI',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.forum_outlined),
+            selectedIcon: Icon(Icons.forum),
+            label: 'Форум',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Профил',
+
             ),
           ],
         ),

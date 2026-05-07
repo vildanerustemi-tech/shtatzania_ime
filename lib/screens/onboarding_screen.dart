@@ -13,18 +13,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   final List<OnboardingData> _pages = [
     OnboardingData(
-      title: 'Ndjekja Javore',
-      description: 'Ndiqni zhvillimin e foshnjës tuaj javë pas jave me informacione të detajuara.',
+      title: 'Неделно следење',
+      description: 'Следете го развојот на вашето бебе недела по недела со детални информации.',
       icon: Icons.calendar_view_week,
     ),
     OnboardingData(
-      title: 'Asistenti AI',
-      description: 'Merrni përgjigje të menjëhershme për pyetjet tuaja rreth shtatzanisë.',
+      title: 'AI Асистент',
+      description: 'Добијте брзи одговори на вашите прашања за бременоста.',
       icon: Icons.assistant,
     ),
     OnboardingData(
-      title: 'Komuniteti',
-      description: 'Ndani përvojat tuaja dhe lidhuni me nëna të tjera në forumet tona.',
+      title: 'Заедница',
+      description: 'Споделете ги вашите искуства и поврзете се со други мајки во нашите форуми.',
       icon: Icons.forum,
     ),
   ];
@@ -57,7 +57,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(
                       _pages.length,
-                      (index) => _buildDot(index),
+                          (index) => _buildDot(index),
                     ),
                   ),
                   const SizedBox(height: 32),
@@ -72,13 +72,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         );
                       }
                     },
-                    child: Text(_currentPage == _pages.length - 1 ? 'Fillo tani' : 'Vazhdo'),
+                    child: Text(_currentPage == _pages.length - 1 ? 'Започни сега' : 'Продолжи'),
                   ),
                   TextButton(
                     onPressed: () {
                       Navigator.pushReplacementNamed(context, '/login');
                     },
-                    child: const Text('Kalo'),
+                    child: const Text('Прескокни'),
                   ),
                 ],
               ),

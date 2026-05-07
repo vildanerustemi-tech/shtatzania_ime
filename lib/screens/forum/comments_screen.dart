@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:shtatzania_ime_new/models/forum_comment.dart';
-import 'package:shtatzania_ime_new/services/firestore_service.dart';
-import 'package:shtatzania_ime_new/services/auth_service.dart';
+import 'package:moja_bremenost/models/forum_comment.dart';
+import 'package:moja_bremenost/services/firestore_service.dart';
+import 'package:moja_bremenost/services/auth_service.dart';
 import 'package:intl/intl.dart';
-import 'package:shtatzania_ime_new/widgets/user_avatar.dart';
+import 'package:moja_bremenost/widgets/user_avatar.dart';
 
 class CommentsScreen extends StatefulWidget {
   final String postId;
@@ -29,7 +29,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
     final user = _authService.currentUser;
     if (user == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Ju lutem hyni në llogari për të komentuar')),
+        const SnackBar(content: Text('Ве молиме најавете се за да коментирате')),
       );
       return;
     }
@@ -39,7 +39,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
     try {
       final userDoc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
       final userData = userDoc.data();
-      final userName = userData?['fullName'] ?? userData?['displayName'] ?? 'Përdorues';
+      final userName = userData?['fullName'] ?? userData?['displayName'] ?? 'Корисник';
       final userPhotoUrl = userData?['photoUrl'];
 
       await _firestoreService.addComment(
@@ -57,7 +57,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gabim: ${e.toString()}')),
+          SnackBar(content: Text('Грешка: ${e.toString()}')),
         );
       }
     } finally {
@@ -70,16 +70,16 @@ class _CommentsScreenState extends State<CommentsScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Ndrysho Komentin'),
+        title: const Text('Уреди коментар'),
         content: TextField(
           controller: controller,
           maxLines: 3,
-          decoration: const InputDecoration(hintText: 'Shkruaj komentin këtu...'),
+          decoration: const InputDecoration(hintText: 'Напиши го коментарот тука...'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Anulo'),
+            child: const Text('Откажи'),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -87,7 +87,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
               await _firestoreService.updateComment(comment.id, controller.text.trim());
               if (mounted) Navigator.pop(context);
             },
-            child: const Text('Ruaj'),
+            child: const Text('Зачувај'),
           ),
         ],
       ),
@@ -98,19 +98,19 @@ class _CommentsScreenState extends State<CommentsScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('A je i sigurt?'),
-        content: const Text('A dëshiron ta fshish këtë koment?'),
+        title: const Text('Дали сте сигурни?'),
+        content: const Text('Дали сакате да го избришете овој коментар?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Anulo'),
+            child: const Text('Откажи'),
           ),
           TextButton(
             onPressed: () async {
               await _firestoreService.deleteComment(widget.postId, commentId);
               if (mounted) Navigator.pop(context);
             },
-            child: const Text('Fshi', style: TextStyle(color: Colors.red)),
+            child: const Text('Избриши', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -121,7 +121,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Komentet'),
+        title: const Text('Коментари'),
       ),
       body: Column(
         children: [
@@ -144,7 +144,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
                   .snapshots(),
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
-                  return const Center(child: Text('Ndodhi një gabim gjatë ngarkimit.'));
+                  return const Center(child: Text('Се појави грешка при вчитување.'));
                 }
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
@@ -158,7 +158,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
                       children: [
                         Icon(Icons.chat_bubble_outline, size: 60, color: Colors.grey[300]),
                         const SizedBox(height: 16),
-                        const Text('Nuk ka komente ende.', style: TextStyle(color: Colors.grey)),
+                        const Text('Сè уште нема коментари.', style: TextStyle(color: Colors.grey)),
                       ],
                     ),
                   );
@@ -228,8 +228,8 @@ class _CommentsScreenState extends State<CommentsScreen> {
                                     details.globalPosition.dy,
                                   ),
                                   items: [
-                                    const PopupMenuItem(value: 'edit', child: Text('Ndrysho')),
-                                    const PopupMenuItem(value: 'delete', child: Text('Fshi', style: TextStyle(color: Colors.red))),
+                                    const PopupMenuItem(value: 'edit', child: Text('Уреди')),
+                                    const PopupMenuItem(value: 'delete', child: Text('Избриши', style: TextStyle(color: Colors.red))),
                                   ],
                                 ).then((value) {
                                   if (value == 'edit') _showEditCommentDialog(comment);
@@ -249,7 +249,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
                         Padding(
                           padding: const EdgeInsets.only(top: 4.0),
                           child: Text(
-                            '(e përditësuar)',
+                            '(Ажурирано)',
                             style: TextStyle(fontSize: 9, color: Colors.grey[500], fontStyle: FontStyle.italic),
                           ),
                         ),
@@ -295,7 +295,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
             child: TextField(
               controller: _commentController,
               decoration: InputDecoration(
-                hintText: 'Shto një koment...',
+                hintText: 'Додај коментар...',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(25),
                   borderSide: BorderSide.none,
