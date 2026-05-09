@@ -5,11 +5,15 @@ allprojects {
     }
 }
 
-// Fixed: Set build directory to be local to this project to avoid sharing with other apps
-rootProject.layout.buildDirectory.set(file("${project.projectDir}/../build"))
+val newBuildDir: Directory =
+    rootProject.layout.buildDirectory
+        .dir("../../build")
+        .get()
+rootProject.layout.buildDirectory.value(newBuildDir)
 
 subprojects {
-    project.layout.buildDirectory.set(file("${rootProject.layout.buildDirectory.get()}/${project.name}"))
+    val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
+    project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
 
 subprojects {

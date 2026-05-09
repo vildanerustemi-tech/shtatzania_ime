@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:moja_bremenost/main.dart';
+import 'package:shtatzania_ime_new/main.dart';
 
 void main() {
   testWidgets('App smoke test', (WidgetTester tester) async {

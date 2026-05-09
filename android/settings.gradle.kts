@@ -1,5 +1,3 @@
-rootProject.name = "moja_bremenost"
-
 pluginManagement {
     val flutterSdkPath =
         run {

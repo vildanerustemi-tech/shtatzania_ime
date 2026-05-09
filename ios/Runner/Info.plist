@@ -2,14 +2,15 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 
 	<key>CFBundleDevelopmentRegion</key>
-	<string>mk</string>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
 
 	<key>CFBundleDisplayName</key>
-	<string>Моја Бременост</string>
+	<string>Shtatzania Ime New</string>
 
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
@@ -21,7 +22,7 @@
 	<string>6.0</string>
 
 	<key>CFBundleName</key>
-	<string>moja_bremenost</string>
+	<string>shtatzania_ime_new</string>
 
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
@@ -35,8 +36,37 @@
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 
+	<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
+	<false/>
+
+	<key>FirebaseScreenReportingEnabled</key>
+	<false/>
+
+	<key>GADApplicationIdentifier</key>
+	<string>ca-app-pub-2056549678369851~5682106082</string>
+
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+
+	<key>NSCameraUsageDescription</key>
+	<string>Kjo aplikacion kërkon qasje në kamerë për të bërë foto.</string>
+
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Kjo aplikacion kërkon qasje në mikrofon për regjistrimin e videove.</string>
+
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Kjo aplikacion kërkon qasje në galeri për të zgjedhur foto.</string>
+
+	<key>NSUserTrackingUsageDescription</key>
+	<string>Ky identifikues do të përdoret për t'ju shfaqur reklama të personalizuara.</string>
+
+	<key>SKAdNetworkItems</key>
+	<array>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>cstr6suwn9.skadnetwork</string>
+		</dict>
+	</array>
 
 	<key>UIApplicationSceneManifest</key>
 	<dict>
@@ -49,10 +79,13 @@
 				<dict>
 					<key>UISceneClassName</key>
 					<string>UIWindowScene</string>
+
 					<key>UISceneConfigurationName</key>
 					<string>flutter</string>
+
 					<key>UISceneDelegateClassName</key>
 					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+
 					<key>UISceneStoryboardFile</key>
 					<string>Main</string>
 				</dict>
@@ -84,27 +117,5 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 
-	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-2056549678369851~5563856474</string>
-
-	<key>NSUserTrackingUsageDescription</key>
-	<string>Овој идентификатор ќе се користи за прикажување персонализирани реклами.</string>
-
-	<key>NSCameraUsageDescription</key>
-	<string>Оваа апликација бара пристап до камерата за фотографирање.</string>
-
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Оваа апликација бара пристап до галеријата за избор на фотографии.</string>
-
-	<key>NSMicrophoneUsageDescription</key>
-	<string>Оваа апликација бара пристап до микрофонот за снимање видеа.</string>
-
-	<key>SKAdNetworkItems</key>
-	<array>
-		<dict>
-			<key>SKAdNetworkIdentifier</key>
-			<string>cstr6suwn9.skadnetwork</string>
-		</dict>
-	</array>
 </dict>
 </plist>

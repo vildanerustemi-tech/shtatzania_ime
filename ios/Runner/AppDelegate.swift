@@ -1,4 +1,3 @@
-swift
 import UIKit
 import Flutter
 import FirebaseCore
