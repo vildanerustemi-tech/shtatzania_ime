@@ -11,8 +11,6 @@ import 'package:shtatzania_ime_new/widgets/floating_baby_image.dart';
 import 'package:shtatzania_ime_new/data/baby_size_data.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
-import 'package:audioplayers/audioplayers.dart';
-import 'dart:async';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -22,47 +20,15 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  AudioPlayer? _player;
-  bool _audioPlayed = false;
-  Timer? _stopTimer;
 
   @override
   void initState() {
     super.initState();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _playWelcomeAudio();
-    });
-  }
-
-  Future<void> _playWelcomeAudio() async {
-    if (_audioPlayed) return;
-
-    try {
-      _audioPlayed = true;
-
-      _player = AudioPlayer();
-
-      // SIMPLE & SAFE (iOS + Android)
-      await _player!.setVolume(1.0);
-
-      await _player!.play(
-        AssetSource('audio/hi_mommy.mp3'),
-      );
-
-      _stopTimer = Timer(const Duration(seconds: 8), () {
-        _player?.stop();
-      });
-
-    } catch (e) {
-      debugPrint("Audio error: $e");
-    }
+    // removed audio to restore stable version
   }
 
   @override
   void dispose() {
-    _stopTimer?.cancel();
-    _player?.dispose();
     super.dispose();
   }
 
@@ -106,7 +72,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 }
 
                 if (lmpDate == null) {
-                  return _buildSetupView(context);
+                  return const Center(
+                    child: Text('Vendos datën e LMP'),
+                  );
                 }
 
                 final calculation =
@@ -137,7 +105,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             _buildCurrentWeekCard(context, calculation, weekData),
                             const SizedBox(height: 16),
                             CountdownCard(dueDate: calculation.dueDate),
-                            const SizedBox(height: 32),
+                            const SizedBox(height: 24),
                             const BannerAdWidget(),
                             const SizedBox(height: 120),
                           ],
@@ -151,12 +119,6 @@ class _HomeScreenState extends State<HomeScreen> {
           },
         ),
       ),
-    );
-  }
-
-  Widget _buildSetupView(BuildContext context) {
-    return const Center(
-      child: Text('Vendos datën e LMP'),
     );
   }
 
@@ -174,11 +136,15 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Java ${calc.week}',
-              style: const TextStyle(color: Colors.white, fontSize: 28)),
-          const SizedBox(height: 10),
-          Text('Dita ${calc.day}',
-              style: const TextStyle(color: Colors.white70)),
+          Text(
+            'Java ${calc.week}',
+            style: const TextStyle(color: Colors.white, fontSize: 28),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Dita ${calc.day}',
+            style: const TextStyle(color: Colors.white70),
+          ),
         ],
       ),
     );
