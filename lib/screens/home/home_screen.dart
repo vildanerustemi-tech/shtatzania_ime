@@ -13,6 +13,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'dart:async';
+import 'dart:io' show Platform;
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -21,24 +22,46 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
-  static bool _audioPlayed = false;
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   AudioPlayer? _player;
   Timer? _stopTimer;
+  bool _hasPlayedInThisSession = false;
 
   @override
   void initState() {
     super.initState();
-    if (!_audioPlayed) {
+    WidgetsBinding.instance.addObserver(this);
+
+    // Luaj audion vetëm nëse nuk është luajtur në këtë sesion
+    if (!_hasPlayedInThisSession) {
       _playWelcomeAudio();
-      _audioPlayed = true;
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // Audio NUK luan kur kthehesh nga sfondi
     }
   }
 
   Future<void> _playWelcomeAudio() async {
+    _hasPlayedInThisSession = true;
+
     try {
+      if (_player != null) {
+        await _player?.dispose();
+      }
+
       _player = AudioPlayer();
-      await _player?.play(AssetSource('audio/welcome_audio.mp3'));
+
+      // Vendos volumin në maksimum
+      await _player?.setVolume(1.0);
+
+      // Përdor AudioPlayer me source të saktë
+      await _player?.play(
+        AssetSource('audio/welcome_audio.mp3'),
+      );
 
       // Stop audio automatically after 8 seconds
       _stopTimer = Timer(const Duration(seconds: 8), () {
@@ -48,12 +71,24 @@ class _HomeScreenState extends State<HomeScreen> {
       });
     } catch (e) {
       debugPrint("Welcome audio playback failed: $e");
+      // Nëse dështon, provo një herë tjetër pas 2 sekondash
+      Future.delayed(const Duration(seconds: 2), () {
+        if (mounted && _player != null) {
+          try {
+            _player?.play(AssetSource('audio/welcome_audio.mp3'));
+          } catch (e) {
+            debugPrint("Retry audio failed: $e");
+          }
+        }
+      });
     }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _stopTimer?.cancel();
+    _player?.stop();
     _player?.dispose();
     super.dispose();
   }
@@ -244,7 +279,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildCurrentWeekCard(BuildContext context, PregnancyResult calc, WeekData data) {
     return Stack(
-      clipBehavior: Clip.antiAlias, // Ensures baby doesn't overflow rounded card
+      clipBehavior: Clip.antiAlias,
       children: [
         Container(
           width: double.infinity,
@@ -318,8 +353,8 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         Positioned(
-          right: 5, // Moved inward from -10
-          top: 15,  // Moved lower from -20
+          right: 5,
+          top: 15,
           child: FloatingBabyImage(week: data.week),
         ),
       ],
@@ -380,7 +415,7 @@ class _HomeScreenState extends State<HomeScreen> {
             'Komuniteti',
             Icons.forum_rounded,
             const Color(0xFFFF9F43),
-                () => Navigator.pushNamed(context, '/forum'), // Ensure this route is handled or used in navigation
+                () => Navigator.pushNamed(context, '/forum'),
           ),
         ),
       ],
