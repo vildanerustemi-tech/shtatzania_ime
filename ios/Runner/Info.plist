@@ -49,19 +49,23 @@
 	<true/>
 
 	<key>NSCameraUsageDescription</key>
-	<string>Kjo aplikacion kërkon qasje në kamerë për të bërë foto.</string>
+	<string>Ky aplikacion kërkon qasje në kamerë për të bërë foto.</string>
 
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Kjo aplikacion kërkon qasje në mikrofon për regjistrimin e videove.</string>
+	<string>Ky aplikacion kërkon qasje në mikrofon për regjistrimin e videove.</string>
 
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Kjo aplikacion kërkon qasje në galeri për të zgjedhur foto.</string>
+	<string>Ky aplikacion kërkon qasje në galeri për të zgjedhur foto.</string>
 
 	<key>NSUserTrackingUsageDescription</key>
 	<string>Ky identifikues do të përdoret për t'ju shfaqur reklama të personalizuara.</string>
 
 	<key>SKAdNetworkItems</key>
 	<array>
+	<key>UIBackgroundModes</key>
+    <array>
+      <string>audio</string>
+    </array>
 		<dict>
 			<key>SKAdNetworkIdentifier</key>
 			<string>cstr6suwn9.skadnetwork</string>
