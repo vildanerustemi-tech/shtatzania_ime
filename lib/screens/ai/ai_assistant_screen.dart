@@ -34,15 +34,9 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
   ];
 
   void _scrollToBottom() {
-    Future.delayed(const Duration(milliseconds: 100), () {
-      if (_scrollController.hasClients) {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 400),
-          curve: Curves.easeOut,
-        );
-      }
-    });
+    if (!_scrollController.hasClients) return;
+
+    _scrollController.jumpTo(_scrollController.position.minScrollExtent);
   }
 
   Future<void> _handleSend([String? text]) async {
@@ -133,6 +127,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
 
                     return ListView.builder(
                       controller: _scrollController,
+                      reverse: true,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       itemCount: docs.length + (_isLoading ? 1 : 0),
                       itemBuilder: (context, index) {
