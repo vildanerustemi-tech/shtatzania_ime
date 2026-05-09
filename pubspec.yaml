@@ -2,7 +2,7 @@ name: shtatzania_ime_new
 description: "A new Flutter project."
 publish_to: 'none'
 
-version: 1.0.1+26
+version: 1.0.1+27
 
 environment:
   sdk: ^3.11.4
@@ -32,6 +32,7 @@ dependencies:
   path_provider: ^2.1.5
   url_launcher: ^6.3.1
   audioplayers: ^6.6.0
+  app_tracking_transparency: ^2.0.4
 
 dev_dependencies:
   flutter_test:

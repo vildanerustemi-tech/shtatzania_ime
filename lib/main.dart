@@ -34,6 +34,7 @@ import 'package:shtatzania_ime_new/screens/tools/baby_names_screen.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shtatzania_ime_new/services/analytics_service.dart';
 import 'package:shtatzania_ime_new/services/auth_wrapper.dart';
+import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 
 final analyticsService = AnalyticsService();
 
@@ -62,7 +63,12 @@ class _PregnancyAppState extends State<PregnancyApp> {
     try {
       await Firebase.initializeApp();
       await NotificationService().init();
+      Future<void> initATT() async {
+        await Future.delayed(const Duration(seconds: 1));
+        await AppTrackingTransparency.requestTrackingAuthorization();
+      }
       await AdService().init();
+
       analyticsService.logAppOpen();
     } catch (e) {
       debugPrint("App init error: $e");

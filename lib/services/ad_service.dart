@@ -7,67 +7,84 @@ class AdService {
   AdService._internal();
 
   InterstitialAd? _interstitialAd;
-  int _interstitialLoadAttempts = 0;
+  int _loadAttempts = 0;
   int _actionCount = 0;
-  static const int maxFailedLoadAttempts = 3;
-  static const int interstitialFrequency = 4; // Show after every 4 meaningful actions
 
+  static const int maxFailedLoadAttempts = 3;
+  static const int interstitialFrequency = 4;
+
+  // =========================
+  // ANDROID AD UNIT IDS
+  // =========================
+  static const String _androidBanner = 'ca-app-pub-2056549678369851/3956501033';
+  static const String _androidInterstitial = 'ca-app-pub-2056549678369851/1330337692';
+  static const String _androidNative = 'ca-app-pub-2056549678369851/9150884329';
+
+  // =========================
+  // IOS AD UNIT IDS
+  // =========================
+  static const String _iosBanner = 'ca-app-pub-2056549678369851/3722991304';
+  static const String _iosInterstitial = 'ca-app-pub-2056549678369851/1742861070';
+  static const String _iosNative = 'ca-app-pub-2056549678369851/7974273682';
+
+  // =========================
+  // PLATFORM SAFE GETTERS
+  // =========================
+  static String get bannerAdUnitId {
+    if (Platform.isAndroid) return _androidBanner;
+    if (Platform.isIOS) return _iosBanner;
+    return '';
+  }
+
+  static String get interstitialAdUnitId {
+    if (Platform.isAndroid) return _androidInterstitial;
+    if (Platform.isIOS) return _iosInterstitial;
+    return '';
+  }
+
+  static String get nativeAdUnitId {
+    if (Platform.isAndroid) return _androidNative;
+    if (Platform.isIOS) return _iosNative;
+    return '';
+  }
+
+  // =========================
+  // INIT ADS
+  // =========================
   Future<void> init() async {
     await MobileAds.instance.initialize();
     _loadInterstitialAd();
   }
 
-  // Real Ad Unit IDs for Production
-  static String get bannerAdUnitId {
-    if (Platform.isAndroid) {
-      return 'ca-app-pub-2056549678369851/3956501033';
-    } else if (Platform.isIOS) {
-      return 'ca-app-pub-2056549678369851/3956501033';
-    }
-    return '';
-  }
-
-  static String get interstitialAdUnitId {
-    if (Platform.isAndroid) {
-      return 'ca-app-pub-2056549678369851/1330337692';
-    } else if (Platform.isIOS) {
-      return 'ca-app-pub-2056549678369851/1330337692';
-    }
-    return '';
-  }
-
-  static String get nativeAdUnitId {
-    if (Platform.isAndroid) {
-      return 'ca-app-pub-2056549678369851/9150884329';
-    } else if (Platform.isIOS) {
-      return 'ca-app-pub-2056549678369851/9150884329';
-    }
-    return '';
-  }
-
+  // =========================
+  // INTERSTITIAL
+  // =========================
   void _loadInterstitialAd() {
     InterstitialAd.load(
       adUnitId: interstitialAdUnitId,
       request: const AdRequest(),
       adLoadCallback: InterstitialAdLoadCallback(
-        onAdLoaded: (InterstitialAd ad) {
+        onAdLoaded: (ad) {
           _interstitialAd = ad;
-          _interstitialLoadAttempts = 0;
-          _interstitialAd!.fullScreenContentCallback = FullScreenContentCallback(
-            onAdDismissedFullScreenContent: (InterstitialAd ad) {
-              ad.dispose();
-              _loadInterstitialAd();
-            },
-            onAdFailedToShowFullScreenContent: (InterstitialAd ad, AdError error) {
-              ad.dispose();
-              _loadInterstitialAd();
-            },
-          );
+          _loadAttempts = 0;
+
+          _interstitialAd!.fullScreenContentCallback =
+              FullScreenContentCallback(
+                onAdDismissedFullScreenContent: (ad) {
+                  ad.dispose();
+                  _loadInterstitialAd();
+                },
+                onAdFailedToShowFullScreenContent: (ad, error) {
+                  ad.dispose();
+                  _loadInterstitialAd();
+                },
+              );
         },
-        onAdFailedToLoad: (LoadAdError error) {
-          _interstitialLoadAttempts++;
+        onAdFailedToLoad: (error) {
+          _loadAttempts++;
           _interstitialAd = null;
-          if (_interstitialLoadAttempts <= maxFailedLoadAttempts) {
+
+          if (_loadAttempts < maxFailedLoadAttempts) {
             _loadInterstitialAd();
           }
         },
@@ -75,11 +92,13 @@ class AdService {
     );
   }
 
-  void showInterstitialAd({bool force = false}) {
+  void showInterstitial({bool force = false}) {
     _actionCount++;
+
     if (force || _actionCount >= interstitialFrequency) {
       if (_interstitialAd != null) {
         _interstitialAd!.show();
+        _interstitialAd = null;
         _actionCount = 0;
       } else {
         _loadInterstitialAd();
@@ -87,16 +106,24 @@ class AdService {
     }
   }
 
-  // Reusable method to trigger interstitial based on logic
-  void showInterstitialIfReady() {
-    showInterstitialAd();
+  /// Alias for showInterstitial to maintain backward compatibility with CalculatorScreen
+  void showInterstitialAd({bool force = false}) {
+    showInterstitial(force: force);
   }
 
-  void disposeAds() {
+  /// Alias for showInterstitial to maintain compatibility with Tools screens
+  void showInterstitialIfReady() {
+    showInterstitial();
+  }
+
+  void dispose() {
     _interstitialAd?.dispose();
     _interstitialAd = null;
   }
 
+  // =========================
+  // BANNER
+  // =========================
   static BannerAd loadBanner({
     required Function(Ad) onAdLoaded,
     required Function(Ad, LoadAdError) onAdFailedToLoad,
@@ -113,33 +140,19 @@ class AdService {
         },
       ),
     );
+
     banner.load();
     return banner;
   }
 
-  static BannerAd createBannerAd({
+  // =========================
+  // NATIVE
+  // =========================
+  static NativeAd loadNative({
     required Function(Ad) onAdLoaded,
     required Function(Ad, LoadAdError) onAdFailedToLoad,
   }) {
-    return BannerAd(
-      adUnitId: bannerAdUnitId,
-      size: AdSize.banner,
-      request: const AdRequest(),
-      listener: BannerAdListener(
-        onAdLoaded: onAdLoaded,
-        onAdFailedToLoad: (ad, error) {
-          ad.dispose();
-          onAdFailedToLoad(ad, error);
-        },
-      ),
-    );
-  }
-
-  static NativeAd createNativeAd({
-    required Function(Ad) onAdLoaded,
-    required Function(Ad, LoadAdError) onAdFailedToLoad,
-  }) {
-    return NativeAd(
+    final native = NativeAd(
       adUnitId: nativeAdUnitId,
       factoryId: 'listTile',
       request: const AdRequest(),
@@ -151,5 +164,8 @@ class AdService {
         },
       ),
     );
+
+    native.load();
+    return native;
   }
 }
