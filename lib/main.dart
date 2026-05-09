@@ -35,11 +35,22 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shtatzania_ime_new/services/analytics_service.dart';
 import 'package:shtatzania_ime_new/services/auth_wrapper.dart';
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
+import 'package:audioplayers/audioplayers.dart';
+import 'dart:io';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 final analyticsService = AnalyticsService();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  
+  // Load environment variables
+  try {
+    await dotenv.load(fileName: ".env");
+  } catch (e) {
+    debugPrint("Warning: .env file not found. Ensure it is created and added to assets.");
+  }
+
   runApp(const PregnancyApp());
 }
 
@@ -62,13 +73,34 @@ class _PregnancyAppState extends State<PregnancyApp> {
   Future<void> _initializeServices() async {
     try {
       await Firebase.initializeApp();
+      
+      // Initialize Audio Context for iOS & Android
+      // Fixed for audioplayers 6.x: Use AVAudioSessionOptions instead of AVAudioSessionCategoryOptions
+      await AudioPlayer.global.setAudioContext(AudioContext(
+        iOS: AudioContextIOS(
+          category: AVAudioSessionCategory.playback,
+          options: const {
+            AVAudioSessionOptions.mixWithOthers,
+            AVAudioSessionOptions.defaultToSpeaker,
+          },
+        ),
+        android: AudioContextAndroid(
+          isSpeakerphoneOn: true,
+          stayAwake: true,
+          contentType: AndroidContentType.music,
+          usageType: AndroidUsageType.assistanceSonification,
+          audioFocus: AndroidAudioFocus.gain,
+        ),
+      ));
+
       await NotificationService().init();
-      Future<void> initATT() async {
+      
+      if (Platform.isIOS) {
         await Future.delayed(const Duration(seconds: 1));
         await AppTrackingTransparency.requestTrackingAuthorization();
       }
+      
       await AdService().init();
-
       analyticsService.logAppOpen();
     } catch (e) {
       debugPrint("App init error: $e");

@@ -2,7 +2,7 @@ name: shtatzania_ime_new
 description: "A new Flutter project."
 publish_to: 'none'
 
-version: 1.0.1+28
+version: 1.0.1+29
 
 environment:
   sdk: ^3.11.4
@@ -50,6 +50,7 @@ flutter_launcher_icons:
 flutter:
   uses-material-design: true
   assets:
+    - .env
     - assets/images/
     - assets/fruits/
     - assets/icon/3d/

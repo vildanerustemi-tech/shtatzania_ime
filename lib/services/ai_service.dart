@@ -1,9 +1,10 @@
 import 'package:google_generative_ai/google_generative_ai.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class AIService {
   static bool firstTime = true;
 
-  final String _apiKey = "AIzaSyAE6oVeWW_2U_MYr7cFw-DqxbzG2-wG7nM";
+  String get _apiKey => dotenv.env['GEMINI_API_KEY'] ?? "";
 
   Future<String> getResponse(
     String message, {
@@ -12,13 +13,17 @@ class AIService {
     List<Map<String, String>> history = const [],
   }) async {
     try {
+      if (_apiKey.isEmpty) {
+        return 'Gabim: API Key nuk u gjet. Ju lutem kontrolloni konfigurimin.';
+      }
+
       final cleanMessage = message.trim();
       if (cleanMessage.isEmpty) {
         return 'Ju lutem shkruani një pyetje.';
       }
 
       final model = GenerativeModel(
-        model: 'gemini-2.5-flash',
+        model: 'gemini-1.5-flash',
         apiKey: _apiKey,
       );
 
