@@ -55,7 +55,6 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
     setState(() => _isLoading = true);
 
     try {
-      // 1. Save User Message to Firestore
       await _db
           .collection('users')
           .doc(user.uid)
@@ -68,14 +67,12 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
 
       _scrollToBottom();
 
-      // 2. Get AI Response
       final response = await _aiService.getResponse(
         messageText,
         week: widget.week,
         day: widget.day,
       );
 
-      // 3. Save AI Response to Firestore
       await _db
           .collection('users')
           .doc(user.uid)
@@ -168,20 +165,14 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
 
                 return ListView.builder(
                   controller: _scrollController,
-                  reverse: true,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   itemCount: docs.length + (_isLoading ? 1 : 0),
                   itemBuilder: (context, index) {
-                    if (_isLoading && index == 0) {
+                    if (_isLoading && index == docs.length) {
                       return const TypingBubble();
                     }
 
-                    final docIndex = _isLoading ? index - 1 : index;
-                    if (docIndex < 0 || docIndex >= docs.length) {
-                      return const SizedBox.shrink();
-                    }
-
-                    final data = docs[docIndex].data() as Map<String, dynamic>;
+                    final data = docs[index].data() as Map<String, dynamic>;
                     return ChatBubble(
                       text: data['text'] ?? '',
                       isMe: data['role'] == 'user',
