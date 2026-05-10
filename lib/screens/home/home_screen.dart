@@ -60,7 +60,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
       // Përdor AudioPlayer me source të saktë
       await _player?.play(
-        AssetSource('audio/welcome_audio.mp3'),
+        AssetSource('audio/hi_mommy.mp3'),
       );
 
       // Stop audio automatically after 8 seconds
@@ -75,7 +75,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       Future.delayed(const Duration(seconds: 2), () {
         if (mounted && _player != null) {
           try {
-            _player?.play(AssetSource('audio/welcome_audio.mp3'));
+            _player?.play(AssetSource('audio/hi_mommy.mp3'));
           } catch (e) {
             debugPrint("Retry audio failed: $e");
           }

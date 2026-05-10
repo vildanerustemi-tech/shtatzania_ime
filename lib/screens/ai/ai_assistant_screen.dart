@@ -6,7 +6,7 @@ import 'package:shtatzania_ime_new/services/firestore_service.dart';
 import 'package:shtatzania_ime_new/widgets/chat_bubble.dart';
 import 'package:shtatzania_ime_new/widgets/typing_bubble.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
-
+import 'package:shtatzania_ime_new/services/firestore_service.dart';
 class AIAssistantScreen extends StatefulWidget {
   final int? week;
   final int? day;

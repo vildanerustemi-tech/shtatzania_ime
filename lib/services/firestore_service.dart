@@ -1,208 +1,301 @@
+import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:intl/intl.dart';
+import 'package:shtatzania_ime_new/services/ai_service.dart';
+import 'package:shtatzania_ime_new/services/auth_service.dart';
+import 'package:shtatzania_ime_new/services/firestore_service.dart';
+import 'package:shtatzania_ime_new/widgets/chat_bubble.dart';
+import 'package:shtatzania_ime_new/widgets/typing_bubble.dart';
+import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
 
-class FirestoreService {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+class AIAssistantScreen extends StatefulWidget {
+  final int? week;
+  final int? day;
 
-  // Generic method to add data to any collection
-  Future<void> addData(String collection, Map<String, dynamic> data) async {
-    await _db.collection(collection).add(data);
-  }
+  const AIAssistantScreen({super.key, this.week, this.day});
 
-  // Generic method to get data from a collection
-  Stream<QuerySnapshot> getCollectionStream(String collection) {
-    return _db.collection(collection).snapshots();
-  }
+  @override
+  State<AIAssistantScreen> createState() => _AIAssistantScreenState();
+}
 
-  // User Specific Data Streams
-  Stream<DocumentSnapshot> getUserStream(String uid) {
-    return _db.collection('users').doc(uid).snapshots();
-  }
+class _AIAssistantScreenState extends State<AIAssistantScreen> {
+  final TextEditingController _controller = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
+  final AIService _aiService = AIService();
+  final AuthService _authService = AuthService();
+  final FirestoreService _firestoreService = FirestoreService();
 
-  // AI Chat History
-  Future<void> saveAIChatMessage({
-    required String userId,
-    required String role,
-    required String text,
-  }) async {
-    await _db
-        .collection('users')
-        .doc(userId)
-        .collection('ai_chats')
-        .add({
-      'role': role,
-      'text': text,
-      'createdAt': FieldValue.serverTimestamp(),
+  bool _isLoading = false;
+
+  final List<String> _suggestions = [
+    "Çfarë duhet të ha?",
+    "A mund të ushtrohem?",
+    "Zhvillimi i bebes këtë javë",
+    "Si të fle më mirë?"
+  ];
+
+  void _scrollToBottom() {
+    if (!_scrollController.hasClients) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      }
     });
   }
 
-  Stream<QuerySnapshot> getAIChatHistory(String userId) {
-    return _db
-        .collection('users')
-        .doc(userId)
-        .collection('ai_chats')
-        .orderBy('createdAt', descending: false)
-        .snapshots();
-  }
+  Future<void> _handleSend([String? text]) async {
+    final messageText = text ?? _controller.text.trim();
+    final user = _authService.currentUser;
+    if (messageText.isEmpty || _isLoading || user == null) return;
 
-  Future<void> clearAIChatHistory(String userId) async {
-    final snapshots = await _db
-        .collection('users')
-        .doc(userId)
-        .collection('ai_chats')
-        .get();
-    for (var doc in snapshots.docs) {
-      await doc.reference.delete();
+    if (text == null) _controller.clear();
+
+    setState(() => _isLoading = true);
+
+    try {
+      // 1. Save User Message to Firestore
+      await _firestoreService.saveAIChatMessage(
+        userId: user.uid,
+        role: 'user',
+        text: messageText,
+      );
+
+      _scrollToBottom();
+
+      // 2. Get AI Response
+      final response = await _aiService.getResponse(
+        messageText,
+        week: widget.week,
+        day: widget.day,
+      );
+
+      // 3. Save AI Response to Firestore
+      await _firestoreService.saveAIChatMessage(
+        userId: user.uid,
+        role: 'assistant',
+        text: response,
+      );
+    } catch (e) {
+      debugPrint("Chat Logic Error: $e");
+      // Save error message
+      await _firestoreService.saveAIChatMessage(
+        userId: user.uid,
+        role: 'assistant',
+        text: "Ndodhi një gabim. Ju lutem provoni përsëri.",
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+        _scrollToBottom();
+      }
     }
   }
 
-  // Update User LMP - FIXED: Now saves dueDate and currentWeek
-  Future<void> updateUserLMP(String userId, DateTime lmpDate, DateTime dueDate, int currentWeek) async {
-    await _db.collection('users').doc(userId).set({
-      'lmpDate': Timestamp.fromDate(lmpDate),
-      'dueDate': DateFormat('dd/MM/yyyy').format(dueDate),
-      'currentWeek': currentWeek,
-      'lastActive': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
+  @override
+  Widget build(BuildContext context) {
+    final user = _authService.currentUser;
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFFFF9FB),
+      appBar: AppBar(
+        title: const Text('Asistenti AI', style: TextStyle(fontWeight: FontWeight.bold)),
+        centerTitle: true,
+        backgroundColor: Colors.white,
+        foregroundColor: Theme.of(context).colorScheme.primary,
+        elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.delete_sweep_outlined),
+            onPressed: () => _showClearDialog(user?.uid),
+          )
+        ],
+      ),
+      body: Column(
+        children: [
+          const BannerAdWidget(),
+          Expanded(
+            child: user == null
+                ? const Center(child: Text("Ju lutem hyni në llogari"))
+                : StreamBuilder<QuerySnapshot>(
+              stream: _firestoreService.getAIChatHistory(user.uid),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                if (snapshot.hasError) {
+                  return Center(child: Text('Gabim: ${snapshot.error}'));
+                }
+
+                final docs = snapshot.data?.docs ?? [];
+
+                if (docs.isEmpty && !_isLoading) {
+                  return _buildWelcomeView();
+                }
+
+                return ListView.builder(
+                  controller: _scrollController,
+                  reverse: true,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  itemCount: docs.length + (_isLoading ? 1 : 0),
+                  itemBuilder: (context, index) {
+                    // Nëse jemi në fund dhe po ngarkohet, trego typing bubble
+                    if (_isLoading && index == 0) {
+                      return const TypingBubble();
+                    }
+
+                    // Rregullo indeksin për shkak të reverse
+                    final docIndex = _isLoading ? index - 1 : index;
+                    if (docIndex < 0 || docIndex >= docs.length) {
+                      return const SizedBox.shrink();
+                    }
+
+                    final data = docs[docIndex].data() as Map<String, dynamic>;
+                    return ChatBubble(
+                      text: data['text'] ?? '',
+                      isMe: data['role'] == 'user',
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+          if (!_isLoading) _buildSuggestions(),
+          _buildInputArea(),
+        ],
+      ),
+    );
   }
 
-  // Forum methods
-  Future<void> createPost({
-    required String userId,
-    required String userName,
-    String? userPhotoUrl,
-    required String title,
-    required String content,
-    required String category,
-  }) async {
-    await _db.collection('forum_posts').add({
-      'userId': userId,
-      'userName': userName,
-      'userPhotoUrl': userPhotoUrl,
-      'title': title,
-      'content': content,
-      'category': category,
-      'likes': 0,
-      'commentCount': 0,
-      'createdAt': FieldValue.serverTimestamp(),
-    });
+  Widget _buildWelcomeView() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.assistant, size: 64, color: Theme.of(context).colorScheme.primary.withOpacity(0.2)),
+            const SizedBox(height: 16),
+            const Text(
+              'Përshëndetje! Jam asistenti juaj AI.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Mund të më pyesni për çdo gjë rreth shtatzënisë suaj.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.grey),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
-  Future<void> updatePost(String postId, String title, String content) async {
-    await _db.collection('forum_posts').doc(postId).set({
-      'title': title,
-      'content': content,
-      'updatedAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
+  void _showClearDialog(String? uid) {
+    if (uid == null) return;
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Fshi Historinë?'),
+        content: const Text('Dëshironi të fshini të gjithë bisedën me asistentin?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Anulo')),
+          TextButton(
+              onPressed: () {
+                _firestoreService.clearAIChatHistory(uid);
+                Navigator.pop(context);
+              },
+              child: const Text('Fshi', style: TextStyle(color: Colors.red))
+          ),
+        ],
+      ),
+    );
   }
 
-  Future<void> deletePost(String postId) async {
-    await _db.collection('forum_posts').doc(postId).delete();
-    // Also delete associated comments
-    final comments = await _db.collection('forum_comments').where('postId', isEqualTo: postId).get();
-    for (var doc in comments.docs) {
-      await doc.reference.delete();
-    }
+  Widget _buildSuggestions() {
+    return Container(
+      height: 44,
+      margin: const EdgeInsets.only(bottom: 12),
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        itemCount: _suggestions.length,
+        itemBuilder: (context, index) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: ActionChip(
+              label: Text(_suggestions[index], style: const TextStyle(fontSize: 13)),
+              backgroundColor: Colors.white,
+              onPressed: () => _handleSend(_suggestions[index]),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              side: BorderSide(color: Theme.of(context).colorScheme.primary.withOpacity(0.15)),
+              elevation: 0,
+            ),
+          );
+        },
+      ),
+    );
   }
 
-  Future<void> addComment({
-    required String postId,
-    required String userId,
-    required String userName,
-    String? userPhotoUrl,
-    required String content,
-  }) async {
-    await _db.collection('forum_comments').add({
-      'postId': postId,
-      'userId': userId,
-      'userName': userName,
-      'userPhotoUrl': userPhotoUrl,
-      'content': content,
-      'createdAt': FieldValue.serverTimestamp(),
-    });
-    
-    final postRef = _db.collection('forum_posts').doc(postId);
-    await postRef.set({
-      'commentCount': FieldValue.increment(1),
-    }, SetOptions(merge: true));
+  Widget _buildInputArea() {
+    return Container(
+      padding: EdgeInsets.only(
+          left: 16,
+          right: 16,
+          top: 12,
+          bottom: MediaQuery.of(context).padding.bottom + 12
+      ),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, -4),
+          )
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: _controller,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                hintText: 'Pyet asistentin...',
+                filled: true,
+                fillColor: Colors.grey[50],
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(25),
+                  borderSide: BorderSide.none,
+                ),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              ),
+              onSubmitted: (_) => _handleSend(),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            decoration: BoxDecoration(
+              color: _isLoading ? Colors.grey[200] : Theme.of(context).colorScheme.primary.withOpacity(0.1),
+              shape: BoxShape.circle,
+            ),
+            child: IconButton(
+              icon: Icon(
+                Icons.send_rounded,
+                color: _isLoading ? Colors.grey : Theme.of(context).colorScheme.primary,
+                size: 22,
+              ),
+              onPressed: _isLoading ? null : () => _handleSend(),
+            ),
+          ),
+        ],
+      ),
+    );
   }
-
-  Future<void> updateComment(String commentId, String content) async {
-    await _db.collection('forum_comments').doc(commentId).set({
-      'content': content,
-      'updatedAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
-  }
-
-  Future<void> deleteComment(String postId, String commentId) async {
-    await _db.collection('forum_comments').doc(commentId).delete();
-    
-    final postRef = _db.collection('forum_posts').doc(postId);
-    await postRef.set({
-      'commentCount': FieldValue.increment(-1),
-    }, SetOptions(merge: true));
-  }
-
-  // Favorites
-  Future<void> toggleFavorite(String userId, String itemId, Map<String, dynamic> itemData) async {
-    final userRef = _db.collection('users').doc(userId);
-    await userRef.set({'lastActive': FieldValue.serverTimestamp()}, SetOptions(merge: true));
-
-    final docRef = userRef.collection('favorites').doc(itemId);
-    final doc = await docRef.get();
-    if (doc.exists) {
-      await docRef.delete();
-    } else {
-      await docRef.set({
-        ...itemData,
-        'savedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
-    }
-  }
-
-  // Tracking Methods
-  Stream<QuerySnapshot> getTrackingStream(String userId, String subcollection) {
-    return _db
-        .collection('users')
-        .doc(userId)
-        .collection(subcollection)
-        .orderBy('timestamp', descending: true)
-        .snapshots();
-  }
-
-  Future<void> deleteTrackingEntry(String userId, String subcollection, String docId) async {
-    await _db.collection('users').doc(userId).collection(subcollection).doc(docId).delete();
-  }
-
-  Future<void> _addToUserSubcollection(String userId, String subcollection, Map<String, dynamic> data) async {
-    final userRef = _db.collection('users').doc(userId);
-    await userRef.set({'lastActive': FieldValue.serverTimestamp()}, SetOptions(merge: true));
-
-    await userRef.collection(subcollection).add({
-      ...data,
-      'timestamp': FieldValue.serverTimestamp(),
-    });
-  }
-
-  Future<void> addWeightLog(String userId, double weight) => 
-      _addToUserSubcollection(userId, 'weight_logs', {'value': weight});
-
-  Future<void> addGlucoseLog(String userId, double value, String unit) => 
-      _addToUserSubcollection(userId, 'glucose_logs', {'value': value, 'unit': unit});
-
-  Future<void> addBloodPressureLog(String userId, int systolic, int diastolic) => 
-      _addToUserSubcollection(userId, 'blood_pressure_logs', {'systolic': systolic, 'diastolic': diastolic});
-
-  Future<void> addPregnancyPhoto(String userId, String imageUrl, String note, int week) => 
-      _addToUserSubcollection(userId, 'pregnancy_photos', {
-        'imageUrl': imageUrl, 
-        'note': note,
-        'week': week,
-      });
-
-  Future<void> addMedicationReminder(String userId, Map<String, dynamic> reminder) => 
-      _addToUserSubcollection(userId, 'medication_reminders', reminder);
-
-  Future<void> addAppointmentReminder(String userId, Map<String, dynamic> appointment) => 
-      _addToUserSubcollection(userId, 'appointment_reminders', appointment);
 }
