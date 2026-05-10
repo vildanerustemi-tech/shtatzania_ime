@@ -3,7 +3,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 import 'package:shtatzania_ime_new/services/auth_service.dart';
-import 'package:shtatzania_ime_new/services/firestore_service.dart';
 import 'package:shtatzania_ime_new/widgets/custom_button.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
 
@@ -15,7 +14,7 @@ class GlucoseTrackingScreen extends StatefulWidget {
 }
 
 class _GlucoseTrackingScreenState extends State<GlucoseTrackingScreen> {
-  final FirestoreService _firestoreService = FirestoreService();
+  final _db = FirebaseFirestore.instance;
   final AuthService _authService = AuthService();
   final _valueController = TextEditingController();
   String _selectedUnit = 'mg/dL';
@@ -26,10 +25,29 @@ class _GlucoseTrackingScreenState extends State<GlucoseTrackingScreen> {
 
     final userId = _authService.currentUser?.uid;
     if (userId != null) {
-      await _firestoreService.addGlucoseLog(userId, value, _selectedUnit);
+      final userRef = _db.collection('users').doc(userId);
+      await userRef.set({'lastActive': FieldValue.serverTimestamp()}, SetOptions(merge: true));
+      await userRef.collection('glucose_logs').add({
+        'value': value,
+        'unit': _selectedUnit,
+        'timestamp': FieldValue.serverTimestamp(),
+      });
       _valueController.clear();
       if (mounted) Navigator.pop(context);
     }
+  }
+
+  Stream<QuerySnapshot> _getTrackingStream(String userId) {
+    return _db
+        .collection('users')
+        .doc(userId)
+        .collection('glucose_logs')
+        .orderBy('timestamp', descending: true)
+        .snapshots();
+  }
+
+  Future<void> _deleteEntry(String userId, String docId) async {
+    await _db.collection('users').doc(userId).collection('glucose_logs').doc(docId).delete();
   }
 
   @override
@@ -39,7 +57,7 @@ class _GlucoseTrackingScreenState extends State<GlucoseTrackingScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Ndjekja e Glukozës')),
       body: StreamBuilder<QuerySnapshot>(
-        stream: _firestoreService.getTrackingStream(userId, 'glucose_logs'),
+        stream: _getTrackingStream(userId),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
@@ -56,12 +74,12 @@ class _GlucoseTrackingScreenState extends State<GlucoseTrackingScreen> {
                   const SizedBox(height: 24),
                   SizedBox(height: 200, child: _buildChart(docs)),
                   const SizedBox(height: 24),
-                  const BannerAdWidget(), // Added Ad
+                  const BannerAdWidget(),
                   const SizedBox(height: 24),
                 ],
                 const Text('Historia', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
                 const SizedBox(height: 16),
-                if (docs.isEmpty) 
+                if (docs.isEmpty)
                   const Center(child: Text('Nuk ka shënime ende.', style: TextStyle(color: Colors.grey)))
                 else
                   ListView.builder(
@@ -79,7 +97,7 @@ class _GlucoseTrackingScreenState extends State<GlucoseTrackingScreen> {
                           subtitle: Text(DateFormat('dd/MM/yyyy HH:mm').format(date)),
                           trailing: IconButton(
                             icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
-                            onPressed: () => _firestoreService.deleteTrackingEntry(userId, 'glucose_logs', docs[index].id),
+                            onPressed: () => _deleteEntry(userId, docs[index].id),
                           ),
                         ),
                       );

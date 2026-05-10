@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shtatzania_ime_new/services/ai_service.dart';
 import 'package:shtatzania_ime_new/services/auth_service.dart';
-import 'package:shtatzania_ime_new/services/firestore_service.dart';
 import 'package:shtatzania_ime_new/widgets/chat_bubble.dart';
 import 'package:shtatzania_ime_new/widgets/typing_bubble.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
@@ -22,7 +21,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
   final ScrollController _scrollController = ScrollController();
   final AIService _aiService = AIService();
   final AuthService _authService = AuthService();
-  final FirestoreService _firestoreService = FirestoreService();
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
 
   bool _isLoading = false;
 
@@ -57,11 +56,15 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
 
     try {
       // 1. Save User Message to Firestore
-      await _firestoreService.saveAIChatMessage(
-        userId: user.uid,
-        role: 'user',
-        text: messageText,
-      );
+      await _db
+          .collection('users')
+          .doc(user.uid)
+          .collection('ai_chats')
+          .add({
+        'role': 'user',
+        'text': messageText,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
 
       _scrollToBottom();
 
@@ -73,24 +76,51 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
       );
 
       // 3. Save AI Response to Firestore
-      await _firestoreService.saveAIChatMessage(
-        userId: user.uid,
-        role: 'assistant',
-        text: response,
-      );
+      await _db
+          .collection('users')
+          .doc(user.uid)
+          .collection('ai_chats')
+          .add({
+        'role': 'assistant',
+        'text': response,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
     } catch (e) {
       debugPrint("Chat Logic Error: $e");
-      // Save error message
-      await _firestoreService.saveAIChatMessage(
-        userId: user.uid,
-        role: 'assistant',
-        text: "Ndodhi një gabim. Ju lutem provoni përsëri.",
-      );
+      await _db
+          .collection('users')
+          .doc(user.uid)
+          .collection('ai_chats')
+          .add({
+        'role': 'assistant',
+        'text': "Ndodhi një gabim. Ju lutem provoni përsëri.",
+        'createdAt': FieldValue.serverTimestamp(),
+      });
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
         _scrollToBottom();
       }
+    }
+  }
+
+  Stream<QuerySnapshot> _getChatHistory(String userId) {
+    return _db
+        .collection('users')
+        .doc(userId)
+        .collection('ai_chats')
+        .orderBy('createdAt', descending: false)
+        .snapshots();
+  }
+
+  Future<void> _clearHistory(String userId) async {
+    final snapshots = await _db
+        .collection('users')
+        .doc(userId)
+        .collection('ai_chats')
+        .get();
+    for (var doc in snapshots.docs) {
+      await doc.reference.delete();
     }
   }
 
@@ -120,7 +150,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
             child: user == null
                 ? const Center(child: Text("Ju lutem hyni në llogari"))
                 : StreamBuilder<QuerySnapshot>(
-              stream: _firestoreService.getAIChatHistory(user.uid),
+              stream: _getChatHistory(user.uid),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
                   return const Center(child: CircularProgressIndicator());
@@ -142,12 +172,10 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   itemCount: docs.length + (_isLoading ? 1 : 0),
                   itemBuilder: (context, index) {
-                    // Nëse jemi në fund dhe po ngarkohet, trego typing bubble
                     if (_isLoading && index == 0) {
                       return const TypingBubble();
                     }
 
-                    // Rregullo indeksin për shkak të reverse
                     final docIndex = _isLoading ? index - 1 : index;
                     if (docIndex < 0 || docIndex >= docs.length) {
                       return const SizedBox.shrink();
@@ -207,7 +235,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Anulo')),
           TextButton(
               onPressed: () {
-                _firestoreService.clearAIChatHistory(uid);
+                _clearHistory(uid);
                 Navigator.pop(context);
               },
               child: const Text('Fshi', style: TextStyle(color: Colors.red))

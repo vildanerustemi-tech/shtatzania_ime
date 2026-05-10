@@ -2,7 +2,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shtatzania_ime_new/services/auth_service.dart';
-import 'package:shtatzania_ime_new/services/firestore_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 
@@ -15,7 +14,7 @@ class PhotoGalleryScreen extends StatefulWidget {
 
 class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
   final ImagePicker _picker = ImagePicker();
-  final FirestoreService _firestoreService = FirestoreService();
+  final _db = FirebaseFirestore.instance;
   final AuthService _authService = AuthService();
 
   Future<void> _addPhoto(ImageSource source) async {
@@ -27,7 +26,7 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
 
   void _showAddDetailsDialog(File imageFile) {
     final noteController = TextEditingController();
-    int week = 12; // In a real app, calculate this based on user's LMP
+    int week = 12;
 
     showModalBottomSheet(
       context: context,
@@ -54,9 +53,14 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
               onPressed: () async {
                 final userId = _authService.currentUser?.uid;
                 if (userId != null) {
-                  // Note: In production, upload file to Firebase Storage first and get URL.
-                  // For this requirement, we'll save the path string.
-                  await _firestoreService.addPregnancyPhoto(userId, imageFile.path, noteController.text, week);
+                  final userRef = _db.collection('users').doc(userId);
+                  await userRef.set({'lastActive': FieldValue.serverTimestamp()}, SetOptions(merge: true));
+                  await userRef.collection('pregnancy_photos').add({
+                    'imageUrl': imageFile.path,
+                    'note': noteController.text,
+                    'week': week,
+                    'timestamp': FieldValue.serverTimestamp(),
+                  });
                   if (mounted) Navigator.pop(context);
                 }
               },
@@ -69,6 +73,19 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
     );
   }
 
+  Stream<QuerySnapshot> _getTrackingStream(String userId) {
+    return _db
+        .collection('users')
+        .doc(userId)
+        .collection('pregnancy_photos')
+        .orderBy('timestamp', descending: true)
+        .snapshots();
+  }
+
+  Future<void> _deleteEntry(String userId, String docId) async {
+    await _db.collection('users').doc(userId).collection('pregnancy_photos').doc(docId).delete();
+  }
+
   @override
   Widget build(BuildContext context) {
     final userId = _authService.currentUser?.uid ?? '';
@@ -78,7 +95,7 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
         title: const Text('Foto Shtatzënie'),
       ),
       body: StreamBuilder<QuerySnapshot>(
-        stream: _firestoreService.getTrackingStream(userId, 'pregnancy_photos'),
+        stream: _getTrackingStream(userId),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
@@ -167,9 +184,9 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: isLocal 
-                  ? Image.file(File(path), width: double.infinity, fit: BoxFit.cover, errorBuilder: (_,__,___) => const Center(child: Icon(Icons.broken_image, color: Colors.grey)))
-                  : Image.network(path, width: double.infinity, fit: BoxFit.cover),
+                child: isLocal
+                    ? Image.file(File(path), width: double.infinity, fit: BoxFit.cover, errorBuilder: (_,__,___) => const Center(child: Icon(Icons.broken_image, color: Colors.grey)))
+                    : Image.network(path, width: double.infinity, fit: BoxFit.cover),
               ),
               Padding(
                 padding: const EdgeInsets.all(8.0),
@@ -188,7 +205,7 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
             top: 0,
             child: IconButton(
               icon: const Icon(Icons.delete, color: Colors.white70, size: 20),
-              onPressed: () => _firestoreService.deleteTrackingEntry(_authService.currentUser!.uid, 'pregnancy_photos', id),
+              onPressed: () => _deleteEntry(_authService.currentUser!.uid, id),
             ),
           ),
         ],

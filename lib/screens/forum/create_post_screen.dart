@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:shtatzania_ime_new/services/auth_service.dart';
-import 'package:shtatzania_ime_new/services/firestore_service.dart';
 import 'package:shtatzania_ime_new/widgets/custom_button.dart';
 import 'package:shtatzania_ime_new/widgets/custom_text_field.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -16,7 +15,7 @@ class CreatePostScreen extends StatefulWidget {
 class _CreatePostScreenState extends State<CreatePostScreen> {
   final _titleController = TextEditingController();
   final _contentController = TextEditingController();
-  final _firestoreService = FirestoreService();
+  final _db = FirebaseFirestore.instance;
   final _authService = AuthService();
   String _selectedCategory = 'Simptomat';
   bool _isLoading = false;
@@ -51,22 +50,24 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     try {
       final user = _authService.currentUser;
       if (user != null) {
-        final userDoc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+        final userDoc = await _db.collection('users').doc(user.uid).get();
         final userData = userDoc.data();
-        
+
         final userName = userData?['fullName'] ?? userData?['displayName'] ?? 'Përdorues';
         final userPhotoUrl = userData?['photoUrl'];
 
-        await _firestoreService.createPost(
-          userId: user.uid,
-          userName: userName,
-          userPhotoUrl: userPhotoUrl,
-          title: title,
-          content: content,
-          category: _selectedCategory,
-        );
-        
-        // Track Forum Post Creation
+        await _db.collection('forum_posts').add({
+          'userId': user.uid,
+          'userName': userName,
+          'userPhotoUrl': userPhotoUrl,
+          'title': title,
+          'content': content,
+          'category': _selectedCategory,
+          'likes': 0,
+          'commentCount': 0,
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+
         analyticsService.logForumPostCreated(_selectedCategory);
 
         if (mounted) {
@@ -111,8 +112,8 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                 selected: _selectedCategory == cat,
                 selectedColor: Theme.of(context).colorScheme.primary.withOpacity(0.2),
                 labelStyle: TextStyle(
-                  color: _selectedCategory == cat 
-                      ? Theme.of(context).colorScheme.primary 
+                  color: _selectedCategory == cat
+                      ? Theme.of(context).colorScheme.primary
                       : Colors.black87,
                 ),
                 onSelected: (selected) {

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:shtatzania_ime_new/models/forum_post.dart';
 import 'package:shtatzania_ime_new/screens/forum/comments_screen.dart';
 import 'package:shtatzania_ime_new/screens/forum/create_post_screen.dart';
-import 'package:shtatzania_ime_new/services/firestore_service.dart';
 import 'package:shtatzania_ime_new/services/auth_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
@@ -17,7 +16,7 @@ class ForumScreen extends StatefulWidget {
 }
 
 class _ForumScreenState extends State<ForumScreen> {
-  final FirestoreService _firestoreService = FirestoreService();
+  final _db = FirebaseFirestore.instance;
   final AuthService _authService = AuthService();
   String _selectedCategory = 'Të gjitha';
 
@@ -66,11 +65,11 @@ class _ForumScreenState extends State<ForumScreen> {
               if (titleController.text.trim().isEmpty || contentController.text.trim().isEmpty) {
                 return;
               }
-              await _firestoreService.updatePost(
-                post.id,
-                titleController.text.trim(),
-                contentController.text.trim(),
-              );
+              await _db.collection('forum_posts').doc(post.id).set({
+                'title': titleController.text.trim(),
+                'content': contentController.text.trim(),
+                'updatedAt': FieldValue.serverTimestamp(),
+              }, SetOptions(merge: true));
               if (mounted) Navigator.pop(context);
             },
             child: const Text('Ruaj'),
@@ -93,7 +92,11 @@ class _ForumScreenState extends State<ForumScreen> {
           ),
           TextButton(
             onPressed: () async {
-              await _firestoreService.deletePost(postId);
+              await _db.collection('forum_posts').doc(postId).delete();
+              final comments = await _db.collection('forum_comments').where('postId', isEqualTo: postId).get();
+              for (var doc in comments.docs) {
+                await doc.reference.delete();
+              }
               if (mounted) Navigator.pop(context);
             },
             child: const Text('Fshi', style: TextStyle(color: Colors.red)),
@@ -115,7 +118,7 @@ class _ForumScreenState extends State<ForumScreen> {
           _buildCategories(),
           Expanded(
             child: StreamBuilder<QuerySnapshot>(
-              stream: FirebaseFirestore.instance
+              stream: _db
                   .collection('forum_posts')
                   .orderBy('createdAt', descending: true)
                   .snapshots(),
@@ -152,10 +155,10 @@ class _ForumScreenState extends State<ForumScreen> {
                         child: BannerAdWidget(),
                       );
                     }
-                    
+
                     final postIndex = index - (index ~/ (adInterval + 1));
                     if (postIndex >= posts.length) return null;
-                    
+
                     return _buildPostCard(context, posts[postIndex]);
                   },
                 );
@@ -167,7 +170,7 @@ class _ForumScreenState extends State<ForumScreen> {
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           if (_authService.currentUser == null) {
-             ScaffoldMessenger.of(context).showSnackBar(
+            ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Ju lutem hyni në llogari për të postuar')),
             );
             return;
@@ -248,10 +251,10 @@ class _ForumScreenState extends State<ForumScreen> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => CommentsScreen(
-                postId: post.id,
-                postTitle: post.title,
-              )
+                builder: (context) => CommentsScreen(
+                  postId: post.id,
+                  postTitle: post.title,
+                )
             ),
           );
         },

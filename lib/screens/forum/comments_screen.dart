@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shtatzania_ime_new/models/forum_comment.dart';
-import 'package:shtatzania_ime_new/services/firestore_service.dart';
 import 'package:shtatzania_ime_new/services/auth_service.dart';
 import 'package:intl/intl.dart';
 import 'package:shtatzania_ime_new/widgets/user_avatar.dart';
@@ -18,7 +17,7 @@ class CommentsScreen extends StatefulWidget {
 
 class _CommentsScreenState extends State<CommentsScreen> {
   final TextEditingController _commentController = TextEditingController();
-  final FirestoreService _firestoreService = FirestoreService();
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
   final AuthService _authService = AuthService();
   bool _isSubmitting = false;
 
@@ -37,18 +36,25 @@ class _CommentsScreenState extends State<CommentsScreen> {
     setState(() => _isSubmitting = true);
 
     try {
-      final userDoc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+      final userDoc = await _db.collection('users').doc(user.uid).get();
       final userData = userDoc.data();
       final userName = userData?['fullName'] ?? userData?['displayName'] ?? 'Përdorues';
       final userPhotoUrl = userData?['photoUrl'];
 
-      await _firestoreService.addComment(
-        postId: widget.postId,
-        userId: user.uid,
-        userName: userName,
-        userPhotoUrl: userPhotoUrl,
-        content: text,
-      );
+      await _db.collection('forum_comments').add({
+        'postId': widget.postId,
+        'userId': user.uid,
+        'userName': userName,
+        'userPhotoUrl': userPhotoUrl,
+        'content': text,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+
+      // Update comment count
+      final postRef = _db.collection('forum_posts').doc(widget.postId);
+      await postRef.set({
+        'commentCount': FieldValue.increment(1),
+      }, SetOptions(merge: true));
 
       _commentController.clear();
       if (mounted) {
@@ -84,7 +90,10 @@ class _CommentsScreenState extends State<CommentsScreen> {
           ElevatedButton(
             onPressed: () async {
               if (controller.text.trim().isEmpty) return;
-              await _firestoreService.updateComment(comment.id, controller.text.trim());
+              await _db.collection('forum_comments').doc(comment.id).set({
+                'content': controller.text.trim(),
+                'updatedAt': FieldValue.serverTimestamp(),
+              }, SetOptions(merge: true));
               if (mounted) Navigator.pop(context);
             },
             child: const Text('Ruaj'),
@@ -107,7 +116,11 @@ class _CommentsScreenState extends State<CommentsScreen> {
           ),
           TextButton(
             onPressed: () async {
-              await _firestoreService.deleteComment(widget.postId, commentId);
+              await _db.collection('forum_comments').doc(commentId).delete();
+              final postRef = _db.collection('forum_posts').doc(widget.postId);
+              await postRef.set({
+                'commentCount': FieldValue.increment(-1),
+              }, SetOptions(merge: true));
               if (mounted) Navigator.pop(context);
             },
             child: const Text('Fshi', style: TextStyle(color: Colors.red)),
@@ -137,7 +150,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
           const Divider(height: 1),
           Expanded(
             child: StreamBuilder<QuerySnapshot>(
-              stream: FirebaseFirestore.instance
+              stream: _db
                   .collection('forum_comments')
                   .where('postId', isEqualTo: widget.postId)
                   .orderBy('createdAt', descending: false)
@@ -149,7 +162,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
                 }
-                
+
                 final docs = snapshot.data?.docs ?? [];
                 if (docs.isEmpty) {
                   return Center(
@@ -310,18 +323,18 @@ class _CommentsScreenState extends State<CommentsScreen> {
           const SizedBox(width: 8),
           _isSubmitting
               ? const SizedBox(
-                  width: 40,
-                  height: 40,
-                  child: Padding(
-                    padding: EdgeInsets.all(10.0),
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                )
+            width: 40,
+            height: 40,
+            child: Padding(
+              padding: EdgeInsets.all(10.0),
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          )
               : IconButton(
-                  icon: const Icon(Icons.send),
-                  onPressed: _submitComment,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
+            icon: const Icon(Icons.send),
+            onPressed: _submitComment,
+            color: Theme.of(context).colorScheme.primary,
+          ),
         ],
       ),
     );
