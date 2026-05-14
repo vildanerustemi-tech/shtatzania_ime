@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shtatzania_ime_new/theme/app_theme.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -14,35 +15,42 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final List<OnboardingData> _pages = [
     OnboardingData(
       title: 'Ndjekja Javore',
-      description: 'Ndiqni zhvillimin e foshnjës tuaj javë pas jave me informacione të detajuara.',
-      icon: Icons.calendar_view_week,
+      description: 'Ndiqni zhvillimin e foshnjës tuaj javë pas jave me informacione të detajuara dhe këshilla të vlefshme.',
+      icon: Icons.calendar_today_rounded,
+      color: AppTheme.primaryColor,
     ),
     OnboardingData(
       title: 'Asistenti AI',
-      description: 'Merrni përgjigje të menjëhershme për pyetjet tuaja rreth shtatzanisë.',
-      icon: Icons.assistant,
+      description: 'Merrni përgjigje të menjëhershme për pyetjet tuaja rreth shtatzanisë në çdo kohë të ditës.',
+      icon: Icons.auto_awesome_rounded,
+      color: const Color(0xFF918AEC),
     ),
     OnboardingData(
       title: 'Komuniteti',
-      description: 'Ndani përvojat tuaja dhe lidhuni me nëna të tjera në forumet tona.',
-      icon: Icons.forum,
+      description: 'Ndani përvojat tuaja dhe lidhuni me nëna të tjera në një ambient të sigurt dhe mbështetës.',
+      icon: Icons.people_alt_rounded,
+      color: const Color(0xFFFBA85C),
     ),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppTheme.backgroundColor,
       body: SafeArea(
         child: Column(
           children: [
+            Align(
+              alignment: Alignment.topRight,
+              child: TextButton(
+                onPressed: () => Navigator.pushReplacementNamed(context, '/login'),
+                child: const Text('Kalo', style: TextStyle(color: AppTheme.textSecondary, fontWeight: FontWeight.w600)),
+              ),
+            ),
             Expanded(
               child: PageView.builder(
                 controller: _pageController,
-                onPageChanged: (int page) {
-                  setState(() {
-                    _currentPage = page;
-                  });
-                },
+                onPageChanged: (int page) => setState(() => _currentPage = page),
                 itemCount: _pages.length,
                 itemBuilder: (context, index) {
                   return OnboardingPage(data: _pages[index]);
@@ -50,7 +58,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(32.0),
+              padding: const EdgeInsets.all(40.0),
               child: Column(
                 children: [
                   Row(
@@ -60,25 +68,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       (index) => _buildDot(index),
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 48),
                   ElevatedButton(
                     onPressed: () {
                       if (_currentPage == _pages.length - 1) {
                         Navigator.pushReplacementNamed(context, '/login');
                       } else {
                         _pageController.nextPage(
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeInOut,
+                          duration: const Duration(milliseconds: 400),
+                          curve: Curves.easeInOutCubic,
                         );
                       }
                     },
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      shadowColor: Colors.transparent,
+                    ),
                     child: Text(_currentPage == _pages.length - 1 ? 'Fillo tani' : 'Vazhdo'),
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      Navigator.pushReplacementNamed(context, '/login');
-                    },
-                    child: const Text('Kalo'),
                   ),
                 ],
               ),
@@ -91,14 +97,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _buildDot(int index) {
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
+      duration: const Duration(milliseconds: 300),
       margin: const EdgeInsets.only(right: 8),
       height: 8,
       width: _currentPage == index ? 24 : 8,
       decoration: BoxDecoration(
         color: _currentPage == index 
-            ? Theme.of(context).colorScheme.primary 
-            : Theme.of(context).colorScheme.primary.withOpacity(0.3),
+            ? AppTheme.primaryColor 
+            : AppTheme.primaryColor.withOpacity(0.2),
         borderRadius: BorderRadius.circular(4),
       ),
     );
@@ -109,11 +115,13 @@ class OnboardingData {
   final String title;
   final String description;
   final IconData icon;
+  final Color color;
 
   OnboardingData({
     required this.title,
     required this.description,
     required this.icon,
+    required this.color,
   });
 }
 
@@ -125,36 +133,34 @@ class OnboardingPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(40.0),
+      padding: const EdgeInsets.symmetric(horizontal: 40.0),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
             padding: const EdgeInsets.all(40),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+              color: data.color.withOpacity(0.08),
               shape: BoxShape.circle,
             ),
             child: Icon(
               data.icon,
-              size: 100,
-              color: Theme.of(context).colorScheme.primary,
+              size: 80,
+              color: data.color,
             ),
           ),
-          const SizedBox(height: 48),
+          const SizedBox(height: 64),
           Text(
             data.title,
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
+            style: Theme.of(context).textTheme.displayLarge?.copyWith(fontSize: 28),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 16),
           Text(
             data.description,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                  color: AppTheme.textSecondary,
+                  height: 1.6,
                 ),
             textAlign: TextAlign.center,
           ),

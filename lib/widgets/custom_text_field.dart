@@ -21,11 +21,12 @@ class CustomTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 20,
+            color: const Color(0xFF4A3A3A).withOpacity(0.03),
+            blurRadius: 15,
             offset: const Offset(0, 4),
           ),
         ],
@@ -34,27 +35,39 @@ class CustomTextField extends StatelessWidget {
         controller: controller,
         obscureText: obscureText,
         keyboardType: keyboardType,
-        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+        style: const TextStyle(
+          fontSize: 16, 
+          fontWeight: FontWeight.w500,
+          color: AppTheme.textPrimary,
+        ),
         decoration: InputDecoration(
           labelText: label,
-          labelStyle: TextStyle(color: AppTheme.textSecondary.withOpacity(0.7)),
+          labelStyle: TextStyle(
+            color: AppTheme.textSecondary.withOpacity(0.6),
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+          ),
           prefixIcon: Icon(prefixIcon, color: AppTheme.primaryColor, size: 22),
           filled: true,
-          fillColor: Colors.white,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+          fillColor: Colors.transparent,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(20),
             borderSide: BorderSide.none,
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(20),
             borderSide: BorderSide.none,
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(20),
             borderSide: const BorderSide(color: AppTheme.primaryColor, width: 1.5),
           ),
-          floatingLabelStyle: const TextStyle(color: AppTheme.primaryColor, fontWeight: FontWeight.w600),
+          floatingLabelStyle: const TextStyle(
+            color: AppTheme.primaryColor, 
+            fontWeight: FontWeight.w700,
+            fontSize: 14,
+          ),
         ),
       ),
     );

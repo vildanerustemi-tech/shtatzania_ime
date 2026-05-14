@@ -5,6 +5,7 @@ import 'package:shtatzania_ime_new/services/auth_service.dart';
 import 'package:shtatzania_ime_new/widgets/chat_bubble.dart';
 import 'package:shtatzania_ime_new/widgets/typing_bubble.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
+import 'package:shtatzania_ime_new/theme/app_theme.dart';
 
 class AIAssistantScreen extends StatefulWidget {
   final int? week;
@@ -28,7 +29,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
   final List<String> _suggestions = [
     "Çfarë duhet të ha?",
     "A mund të ushtrohem?",
-    "Zhvillimi i bebes këtë javë",
+    "Zhvillimi i bebes",
     "Si të fle më mirë?"
   ];
 
@@ -84,15 +85,11 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
       });
     } catch (e) {
       debugPrint("Chat Logic Error: $e");
-      await _db
-          .collection('users')
-          .doc(user.uid)
-          .collection('ai_chats')
-          .add({
-        'role': 'assistant',
-        'text': "Ndodhi një gabim. Ju lutem provoni përsëri.",
-        'createdAt': FieldValue.serverTimestamp(),
-      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Ndodhi një gabim. Provoni përsëri.')),
+        );
+      }
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -126,64 +123,77 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
     final user = _authService.currentUser;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF9FB),
+      backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        title: const Text('Asistenti AI', style: TextStyle(fontWeight: FontWeight.bold)),
-        centerTitle: true,
-        backgroundColor: Colors.white,
-        foregroundColor: Theme.of(context).colorScheme.primary,
-        elevation: 0,
+        title: const Text('Asistenti AI'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.delete_sweep_outlined),
+            icon: const Icon(Icons.delete_sweep_outlined, color: AppTheme.textSecondary),
             onPressed: () => _showClearDialog(user?.uid),
-          )
+          ),
+          const SizedBox(width: 8),
         ],
       ),
       body: Column(
         children: [
+          _buildMedicalDisclaimerBanner(),
           const BannerAdWidget(),
           Expanded(
             child: user == null
                 ? const Center(child: Text("Ju lutem hyni në llogari"))
                 : StreamBuilder<QuerySnapshot>(
-              stream: _getChatHistory(user.uid),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
-                  return const Center(child: CircularProgressIndicator());
-                }
+                    stream: _getChatHistory(user.uid),
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
 
-                if (snapshot.hasError) {
-                  return Center(child: Text('Gabim: ${snapshot.error}'));
-                }
+                      final docs = snapshot.data?.docs ?? [];
 
-                final docs = snapshot.data?.docs ?? [];
+                      if (docs.isEmpty && !_isLoading) {
+                        return _buildWelcomeView();
+                      }
 
-                if (docs.isEmpty && !_isLoading) {
-                  return _buildWelcomeView();
-                }
+                      return ListView.builder(
+                        controller: _scrollController,
+                        padding: const EdgeInsets.only(top: 20, bottom: 20),
+                        itemCount: docs.length + (_isLoading ? 1 : 0),
+                        itemBuilder: (context, index) {
+                          if (_isLoading && index == docs.length) {
+                            return const TypingBubble();
+                          }
 
-                return ListView.builder(
-                  controller: _scrollController,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  itemCount: docs.length + (_isLoading ? 1 : 0),
-                  itemBuilder: (context, index) {
-                    if (_isLoading && index == docs.length) {
-                      return const TypingBubble();
-                    }
+                          final data = docs[index].data() as Map<String, dynamic>;
+                          return ChatBubble(
+                            text: data['text'] ?? '',
+                            isMe: data['role'] == 'user',
+                          );
+                        },
+                      );
+                    },
+                  ),
+          ),
+          _buildBottomArea(),
+        ],
+      ),
+    );
+  }
 
-                    final data = docs[index].data() as Map<String, dynamic>;
-                    return ChatBubble(
-                      text: data['text'] ?? '',
-                      isMe: data['role'] == 'user',
-                    );
-                  },
-                );
-              },
+  Widget _buildMedicalDisclaimerBanner() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      color: Colors.amber.withOpacity(0.05),
+      child: Row(
+        children: [
+          Icon(Icons.info_outline_rounded, size: 14, color: AppTheme.textSecondary.withOpacity(0.7)),
+          const SizedBox(width: 8),
+          const Expanded(
+            child: Text(
+              'Përgjigjet e AI janë informuese. Ky app nuk ofron diagnoza ose trajtime mjekësore.',
+              style: TextStyle(fontSize: 10, color: AppTheme.textSecondary, fontWeight: FontWeight.w500),
             ),
           ),
-          if (!_isLoading) _buildSuggestions(),
-          _buildInputArea(),
         ],
       ),
     );
@@ -192,22 +202,29 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
   Widget _buildWelcomeView() {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32.0),
+        padding: const EdgeInsets.all(40.0),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.assistant, size: 64, color: Theme.of(context).colorScheme.primary.withOpacity(0.2)),
-            const SizedBox(height: 16),
-            const Text(
-              'Përshëndetje! Jam asistenti juaj AI.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+            Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: AppTheme.primaryColor.withOpacity(0.08),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.auto_awesome_rounded, size: 48, color: AppTheme.primaryColor),
             ),
-            const SizedBox(height: 8),
-            const Text(
-              'Mund të më pyesni për çdo gjë rreth shtatzënisë suaj.',
+            const SizedBox(height: 24),
+            Text(
+              'Si mund t\'ju ndihmoj sot?',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey),
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Jam këtu për t\'ju shoqëruar dhe dhënë informacione të dobishme gjatë shtatzënisë suaj.',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium,
             ),
           ],
         ),
@@ -220,16 +237,88 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: const Text('Fshi Historinë?'),
         content: const Text('Dëshironi të fshini të gjithë bisedën me asistentin?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Anulo')),
           TextButton(
-              onPressed: () {
-                _clearHistory(uid);
-                Navigator.pop(context);
-              },
-              child: const Text('Fshi', style: TextStyle(color: Colors.red))
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Anulo', style: TextStyle(color: AppTheme.textSecondary)),
+          ),
+          TextButton(
+            onPressed: () {
+              _clearHistory(uid);
+              Navigator.pop(context);
+            },
+            child: const Text('Fshi', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBottomArea() {
+    return Container(
+      padding: EdgeInsets.only(
+        top: 12,
+        bottom: MediaQuery.of(context).padding.bottom + 16,
+        left: 20,
+        right: 20,
+      ),
+      decoration: BoxDecoration(
+        color: AppTheme.backgroundColor,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 10,
+            offset: const Offset(0, -5),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!_isLoading) _buildSuggestions(),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(28),
+                    boxShadow: [AppTheme.softShadow],
+                  ),
+                  child: TextField(
+                    controller: _controller,
+                    textCapitalization: TextCapitalization.sentences,
+                    style: const TextStyle(fontSize: 15),
+                    decoration: const InputDecoration(
+                      hintText: 'Shkruaj një mesazh...',
+                      contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                    ),
+                    onSubmitted: (_) => _handleSend(),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              GestureDetector(
+                onTap: _isLoading ? null : () => _handleSend(),
+                child: Container(
+                  height: 52,
+                  width: 52,
+                  decoration: BoxDecoration(
+                    color: _isLoading ? Colors.grey[300] : AppTheme.primaryColor,
+                    shape: BoxShape.circle,
+                    boxShadow: _isLoading ? [] : [AppTheme.primaryShadow],
+                  ),
+                  child: const Icon(Icons.send_rounded, color: Colors.white, size: 22),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -237,83 +326,23 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
   }
 
   Widget _buildSuggestions() {
-    return Container(
-      height: 44,
-      margin: const EdgeInsets.only(bottom: 12),
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        itemCount: _suggestions.length,
-        itemBuilder: (context, index) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: ActionChip(
-              label: Text(_suggestions[index], style: const TextStyle(fontSize: 13)),
-              backgroundColor: Colors.white,
-              onPressed: () => _handleSend(_suggestions[index]),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-              side: BorderSide(color: Theme.of(context).colorScheme.primary.withOpacity(0.15)),
-              elevation: 0,
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildInputArea() {
-    return Container(
-      padding: EdgeInsets.only(
-          left: 16,
-          right: 16,
-          top: 12,
-          bottom: MediaQuery.of(context).padding.bottom + 12
-      ),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, -4),
-          )
-        ],
-      ),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
       child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: _controller,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                hintText: 'Pyet asistentin...',
-                filled: true,
-                fillColor: Colors.grey[50],
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(25),
-                  borderSide: BorderSide.none,
-                ),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-              ),
-              onSubmitted: (_) => _handleSend(),
-            ),
+        children: _suggestions.map((text) => Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: ActionChip(
+            label: Text(text, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+            backgroundColor: Colors.white,
+            labelStyle: const TextStyle(color: AppTheme.textPrimary),
+            onPressed: () => _handleSend(text),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            side: BorderSide(color: AppTheme.primaryColor.withOpacity(0.1)),
+            elevation: 0,
+            padding: const EdgeInsets.symmetric(horizontal: 4),
           ),
-          const SizedBox(width: 8),
-          Container(
-            decoration: BoxDecoration(
-              color: _isLoading ? Colors.grey[200] : Theme.of(context).colorScheme.primary.withOpacity(0.1),
-              shape: BoxShape.circle,
-            ),
-            child: IconButton(
-              icon: Icon(
-                Icons.send_rounded,
-                color: _isLoading ? Colors.grey : Theme.of(context).colorScheme.primary,
-                size: 22,
-              ),
-              onPressed: _isLoading ? null : () => _handleSend(),
-            ),
-          ),
-        ],
+        )).toList(),
       ),
     );
   }

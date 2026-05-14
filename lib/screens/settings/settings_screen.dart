@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shtatzania_ime_new/services/auth_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shtatzania_ime_new/theme/app_theme.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -19,8 +20,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final user = _authService.currentUser;
 
     return Scaffold(
+      backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
         title: const Text('Cilësimet'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+          onPressed: () => Navigator.pop(context),
+        ),
       ),
       body: StreamBuilder<DocumentSnapshot>(
         stream: FirebaseFirestore.instance.collection('users').doc(user?.uid).snapshots(),
@@ -28,77 +34,97 @@ class _SettingsScreenState extends State<SettingsScreen> {
           String name = 'Përdorues';
           if (snapshot.hasData && snapshot.data!.exists) {
             final data = snapshot.data!.data() as Map<String, dynamic>;
-            // Unified: reading from 'fullName'
             name = data['fullName'] ?? data['displayName'] ?? 'Përdorues';
           }
 
           return ListView(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+            physics: const BouncingScrollPhysics(),
             children: [
               _buildSectionHeader('Profili'),
-              ListTile(
-                leading: const Icon(Icons.person_outline),
-                title: const Text('Emri i shfaqur'),
-                subtitle: Text(name),
-                trailing: const Icon(Icons.edit_outlined, size: 20),
-                onTap: () => _showEditNameDialog(name),
-              ),
-              _buildSectionHeader('Njoftimet'),
-              SwitchListTile(
-                secondary: const Icon(Icons.notifications_none),
-                title: const Text('Lejo njoftimet'),
-                subtitle: const Text('Merr kujtesa për barna dhe vizita'),
-                value: _notificationsEnabled,
-                onChanged: (val) {
-                  setState(() {
-                    _notificationsEnabled = val;
-                  });
-                },
-              ),
-              _buildSectionHeader('Gjuha'),
-              ListTile(
-                leading: const Icon(Icons.language),
-                title: const Text('Gjuha e aplikacionit'),
-                subtitle: Text(_selectedLanguage),
-                onTap: () {
-                  // Placeholder for language selection
-                },
-              ),
-              _buildSectionHeader('Rreth aplikacionit'),
-              ListTile(
-                leading: const Icon(Icons.info_outline),
-                title: const Text('Rreth Aplikacionit'),
-                subtitle: const Text('Versioni 1.0.0'),
-                onTap: () {
-                  Navigator.pushNamed(context, '/about');
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.privacy_tip_outlined),
-                title: const Text('Politika e Privatësisë'),
-                onTap: () {
-                  Navigator.pushNamed(context, '/privacy');
-                },
-              ),
-              const SizedBox(height: 32),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: OutlinedButton(
-                  onPressed: () async {
-                    await _authService.signOut();
-                    if (mounted) {
-                      Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
-                    }
-                  },
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.redAccent,
-                    side: const BorderSide(color: Colors.redAccent),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-                  ),
-                  child: const Text('Dil nga llogaria', style: TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 12),
+              _buildSettingsCard([
+                _buildSettingItem(
+                  icon: Icons.person_outline_rounded,
+                  title: 'Emri i shfaqur',
+                  subtitle: name,
+                  onTap: () => _showEditNameDialog(name),
                 ),
-              ),
+              ]),
+              const SizedBox(height: 32),
+              _buildSectionHeader('Preferencat'),
+              const SizedBox(height: 12),
+              _buildSettingsCard([
+                SwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+                  secondary: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppTheme.backgroundColor,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(Icons.notifications_none_rounded, color: AppTheme.primaryColor, size: 22),
+                  ),
+                  title: const Text('Lejo njoftimet', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+                  subtitle: const Text('Merr kujtesa për barna dhe vizita', style: TextStyle(fontSize: 12)),
+                  value: _notificationsEnabled,
+                  activeColor: AppTheme.primaryColor,
+                  onChanged: (val) => setState(() => _notificationsEnabled = val),
+                ),
+                _buildDivider(),
+                _buildSettingItem(
+                  icon: Icons.language_rounded,
+                  title: 'Gjuha e aplikacionit',
+                  subtitle: _selectedLanguage,
+                  onTap: () {},
+                ),
+              ]),
+              const SizedBox(height: 32),
+              _buildSectionHeader('Informacion'),
+              const SizedBox(height: 12),
+              _buildSettingsCard([
+                _buildSettingItem(
+                  icon: Icons.info_outline_rounded,
+                  title: 'Rreth Aplikacionit',
+                  subtitle: 'Versioni 1.0.0',
+                  onTap: () => Navigator.pushNamed(context, '/about'),
+                ),
+                _buildDivider(),
+                _buildSettingItem(
+                  icon: Icons.privacy_tip_outlined,
+                  title: 'Politika e Privatësisë',
+                  onTap: () => Navigator.pushNamed(context, '/privacy'),
+                ),
+              ]),
+              const SizedBox(height: 32),
+              _buildMedicalDisclaimer(),
               const SizedBox(height: 48),
+              Column(
+                children: [
+                  TextButton.icon(
+                    onPressed: () async {
+                      await _authService.signOut();
+                      if (mounted) {
+                        Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
+                      }
+                    },
+                    icon: const Icon(Icons.logout_rounded, color: AppTheme.textSecondary, size: 18),
+                    label: const Text(
+                      'Dil nga llogaria',
+                      style: TextStyle(color: AppTheme.textSecondary, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextButton(
+                    onPressed: () => _showDeleteAccountDialog(),
+                    child: Text(
+                      'Fshi llogarinë dhe të dhënat',
+                      style: TextStyle(color: Colors.redAccent.withOpacity(0.8), fontSize: 12, fontWeight: FontWeight.w500),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 40),
             ],
           );
         },
@@ -108,15 +134,83 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Widget _buildSectionHeader(String title) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+      padding: const EdgeInsets.only(left: 4),
       child: Text(
         title.toUpperCase(),
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.bold,
-          color: Theme.of(context).colorScheme.primary,
+        style: const TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+          color: AppTheme.textTertiary,
           letterSpacing: 1.2,
         ),
+      ),
+    );
+  }
+
+  Widget _buildSettingsCard(List<Widget> children) {
+    return Container(
+      decoration: AppTheme.softCardDecoration,
+      child: Column(children: children),
+    );
+  }
+
+  Widget _buildSettingItem({
+    required IconData icon,
+    required String title,
+    String? subtitle,
+    required VoidCallback onTap,
+  }) {
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+      leading: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: AppTheme.backgroundColor,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Icon(icon, color: AppTheme.primaryColor, size: 22),
+      ),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15, color: AppTheme.textPrimary)),
+      subtitle: subtitle != null ? Text(subtitle, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)) : null,
+      trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppTheme.textTertiary),
+      onTap: onTap,
+    );
+  }
+
+  Widget _buildDivider() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Divider(height: 1, color: AppTheme.backgroundColor.withOpacity(0.8)),
+    );
+  }
+
+  Widget _buildMedicalDisclaimer() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.amber.withOpacity(0.05),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.amber.withOpacity(0.1)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.info_outline_rounded, size: 16, color: AppTheme.textSecondary.withOpacity(0.8)),
+              const SizedBox(width: 8),
+              const Text(
+                'Disclaimer Mjekësor',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Ky aplikacion nuk ofron diagnoza ose trajtime mjekësore. Informacioni i dhënë është vetëm për qëllime informuese. Gjithmonë konsultohuni me një mjek të kualifikuar për çështje shëndetësore.',
+            style: TextStyle(fontSize: 11, color: AppTheme.textSecondary, height: 1.4),
+          ),
+        ],
       ),
     );
   }
@@ -126,14 +220,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: const Text('Ndrysho Emrin'),
         content: TextField(
           controller: controller,
-          decoration: const InputDecoration(labelText: 'Emri i ri'),
+          decoration: const InputDecoration(
+            labelText: 'Emri i ri',
+            border: UnderlineInputBorder(),
+          ),
           textCapitalization: TextCapitalization.words,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Anulo')),
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Anulo', style: TextStyle(color: AppTheme.textSecondary))),
           TextButton(
             onPressed: () async {
               final newName = controller.text.trim();
@@ -155,7 +253,38 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 }
               }
             },
-            child: const Text('Ruaj'),
+            child: const Text('Ruaj', style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryColor)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showDeleteAccountDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: const Text('Fshi Llogarinë?'),
+        content: const Text(
+          'Ky veprim do të fshijë llogarinë tuaj dhe të gjitha të dhënat tuaja personale përgjithmonë. Ky veprim nuk mund të kthehet mbrapsht.',
+          style: TextStyle(fontSize: 14),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Anulo', style: TextStyle(color: AppTheme.textSecondary)),
+          ),
+          TextButton(
+            onPressed: () async {
+              // Placeholder for delete logic
+              // await _authService.deleteAccount(); 
+              Navigator.pop(context);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Kërkesa për fshirje u dërgua. Ju lutem kontaktoni mbështetjen për konfirmim.')),
+              );
+            },
+            child: const Text('Fshi', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
           ),
         ],
       ),

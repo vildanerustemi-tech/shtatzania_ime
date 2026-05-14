@@ -19,13 +19,13 @@ class WeeklyTrackerScreen extends StatelessWidget {
         surfaceTintColor: Colors.transparent,
       ),
       body: ListView.builder(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         physics: const BouncingScrollPhysics(),
         itemCount: PregnancyData.weeks.length + (PregnancyData.weeks.length ~/ 5),
         itemBuilder: (context, index) {
           if (index != 0 && index % 6 == 5) {
             return const Padding(
-              padding: EdgeInsets.only(bottom: 20.0),
+              padding: EdgeInsets.only(bottom: 24.0),
               child: BannerAdWidget(),
             );
           }
@@ -49,17 +49,7 @@ class WeeklyTrackerScreen extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(26),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 22,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
+      decoration: AppTheme.softCardDecoration,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -71,55 +61,55 @@ class WeeklyTrackerScreen extends StatelessWidget {
               ),
             );
           },
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: BorderRadius.circular(24),
           child: Padding(
             padding: const EdgeInsets.all(20.0),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
                     Container(
-                      width: 56,
-                      height: 56,
+                      width: 60,
+                      height: 60,
                       decoration: BoxDecoration(
-                        color: AppTheme.primaryColor.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(18),
+                        gradient: LinearGradient(
+                          colors: [
+                            AppTheme.primaryColor.withOpacity(0.15),
+                            AppTheme.primaryColor.withOpacity(0.05),
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(20),
                       ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: Center(
-                          child: Text(
-                            '$week',
-                            style: const TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w900,
-                              color: AppTheme.primaryColor,
-                            ),
+                      child: Center(
+                        child: Text(
+                          '$week',
+                          style: const TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w900,
+                            color: AppTheme.primaryColor,
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 16),
+                    const SizedBox(width: 20),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'Java $week',
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              color: AppTheme.textPrimary,
-                              letterSpacing: -0.5,
-                            ),
+                            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 18),
                           ),
+                          const SizedBox(height: 2),
                           Text(
                             'Trimestri $trimester',
-                            style: const TextStyle(
-                              color: AppTheme.textSecondary,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
+                            style: TextStyle(
+                              color: AppTheme.textSecondary.withOpacity(0.7),
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.5,
                             ),
                           ),
                         ],
@@ -131,38 +121,45 @@ class WeeklyTrackerScreen extends StatelessWidget {
                         color: AppTheme.backgroundColor,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.chevron_right_rounded, color: AppTheme.primaryColor, size: 20),
+                      child: const Icon(Icons.arrow_forward_ios_rounded, color: AppTheme.primaryColor, size: 14),
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
-                    color: AppTheme.primaryColor.withOpacity(0.04),
-                    borderRadius: BorderRadius.circular(20),
+                    color: AppTheme.backgroundColor.withOpacity(0.4),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: Colors.white, width: 1),
                   ),
                   child: Row(
                     children: [
-                      Image.asset(
-                        'assets/fruits/week_$displayWeek.png',
-                        width: 50,
-                        height: 50,
-                        fit: BoxFit.contain,
-                        errorBuilder: (context, error, stackTrace) => const Icon(
-                          Icons.child_care_rounded,
-                          size: 30,
-                          color: AppTheme.primaryColor,
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Image.asset(
+                          'assets/fruits/week_$displayWeek.png',
+                          width: 32,
+                          height: 32,
+                          errorBuilder: (context, error, stackTrace) => const Icon(
+                            Icons.child_care_rounded,
+                            size: 20,
+                            color: AppTheme.primaryColor,
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 16),
+                      const SizedBox(width: 14),
                       Expanded(
                         child: Text(
                           'Bebi është sa një ${babySizeNames[displayWeek] ?? ""}',
-                          style: const TextStyle(
-                            fontSize: 15,
+                          style: TextStyle(
+                            fontSize: 14,
                             fontWeight: FontWeight.w600,
-                            color: AppTheme.textPrimary,
+                            color: AppTheme.textPrimary.withOpacity(0.8),
                           ),
                         ),
                       ),

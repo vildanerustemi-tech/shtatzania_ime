@@ -11,127 +11,140 @@ class ToolsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFDF8F5),
-      appBar: AppBar(
-        title: const Text(
-          'Të gjitha mjetet',
-          style: TextStyle(
-            color: AppTheme.textPrimary,
-            fontWeight: FontWeight.w800,
-            fontSize: 22,
-            letterSpacing: -0.5,
+      backgroundColor: AppTheme.backgroundColor,
+      body: CustomScrollView(
+        physics: const BouncingScrollPhysics(),
+        slivers: [
+          SliverAppBar(
+            expandedHeight: 100.0,
+            floating: false,
+            pinned: true,
+            backgroundColor: AppTheme.backgroundColor,
+            surfaceTintColor: AppTheme.backgroundColor,
+            elevation: 0,
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppTheme.textPrimary, size: 20),
+              onPressed: () => Navigator.pop(context),
+            ),
+            flexibleSpace: FlexibleSpaceBar(
+              title: Text(
+                'Të gjitha mjetet',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.textPrimary,
+                ),
+              ),
+              centerTitle: false,
+              titlePadding: const EdgeInsets.only(left: 56, bottom: 16),
+            ),
           ),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppTheme.textPrimary),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: GridView.count(
-              padding: const EdgeInsets.all(20.0),
-              physics: const BouncingScrollPhysics(),
-              crossAxisCount: 2,
-              mainAxisSpacing: 20,
-              crossAxisSpacing: 20,
-              childAspectRatio: 0.9,
+          SliverToBoxAdapter(
+            child: Column(
               children: [
-                ToolFullCard(
+                const BannerAdWidget(),
+                const SizedBox(height: 8),
+              ],
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 100),
+            sliver: SliverGrid.count(
+              crossAxisCount: 2,
+              mainAxisSpacing: 16,
+              crossAxisSpacing: 16,
+              childAspectRatio: 0.85,
+              children: [
+                _ToolCard(
                   title: 'Bebi',
                   iconPath: 'assets/icon/3d/baby.png',
                   onTap: () => Navigator.pushNamed(context, '/baby'),
                 ),
-                ToolFullCard(
+                _ToolCard(
                   title: 'Muzikë',
                   iconPath: 'assets/icon/3d/music.png',
                   onTap: () => Navigator.pushNamed(context, '/music'),
                 ),
-                ToolFullCard(
+                _ToolCard(
                   title: 'Vitaminat',
                   iconPath: 'assets/icon/3d/vitamins.png',
                   onTap: () => Navigator.pushNamed(context, '/vitamins'),
                 ),
-                ToolFullCard(
+                _ToolCard(
                   title: 'Ushtrime',
                   iconPath: 'assets/icon/3d/exercise.png',
                   onTap: () => Navigator.pushNamed(context, '/exercises'),
                 ),
-                ToolFullCard(
+                _ToolCard(
                   title: 'Checklist',
                   iconPath: 'assets/icon/3d/checklist.png',
                   onTap: () => Navigator.pushNamed(context, '/checklist'),
                 ),
-                ToolFullCard(
+                _ToolCard(
                   title: 'Ushqimi',
                   iconPath: 'assets/icon/3d/food.png',
                   onTap: () => Navigator.pushNamed(context, '/nutrition'),
                 ),
-                ToolFullCard(
+                _ToolCard(
                   title: 'Simptomat',
                   iconPath: 'assets/icon/3d/symptoms.png',
                   onTap: () => Navigator.pushNamed(context, '/symptoms'),
                 ),
-                ToolFullCard(
+                _ToolCard(
                   title: 'Kontrollat',
-                  iconPath: 'assets/icon/3d/checkups.png', // Reusing reminder icon for checkups
+                  iconPath: 'assets/icon/3d/checkups.png',
                   onTap: () => Navigator.pushNamed(context, '/checkups'),
                 ),
-                ToolFullCard(
+                _ToolCard(
                   title: 'Emra Bebe',
                   iconPath: 'assets/icon/3d/baby_names.png',
                   onTap: () => Navigator.pushNamed(context, '/baby-names'),
                 ),
-                ToolFullCard(
+                _ToolCard(
                   title: 'Kujtesat',
                   iconPath: 'assets/icon/3d/reminder.png',
                   onTap: () => Navigator.pushNamed(context, '/reminders'),
                 ),
-                ToolFullCard(
+                _ToolCard(
                   title: 'Shkelmimet',
                   iconPath: 'assets/icon/3d/kick_counter.png',
                   onTap: () => Navigator.pushNamed(context, '/kick-counter'),
                 ),
-                ToolFullCard(
+                _ToolCard(
                   title: 'Glukoza',
                   iconPath: 'assets/icon/3d/glucose.png',
                   onTap: () => Navigator.pushNamed(context, '/glucose'),
                 ),
-                ToolFullCard(
+                _ToolCard(
                   title: 'Pesha',
                   iconPath: 'assets/icon/3d/weight.png',
                   onTap: () => Navigator.pushNamed(context, '/weight'),
                 ),
-                ToolFullCard(
+                _ToolCard(
                   title: 'Ovulimi',
                   iconPath: 'assets/icon/3d/ovulation.png',
                   onTap: () => Navigator.pushNamed(context, '/ovulation'),
                 ),
-                ToolFullCard(
+                _ToolCard(
                   title: 'Kalkulator',
                   iconPath: 'assets/icon/3d/calculator_pregnancy.png',
                   onTap: () => Navigator.pushNamed(context, '/calculator'),
                 ),
-                ToolFullCard(
+                _ToolCard(
                   title: 'Pyet AI',
                   iconPath: 'assets/icon/3d/ai_assistant.png',
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AIAssistantScreen())),
                 ),
-                ToolFullCard(
+                _ToolCard(
                   title: 'Forumi',
                   iconPath: 'assets/icon/3d/forum.png',
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ForumScreen())),
                 ),
-                ToolFullCard(
+                _ToolCard(
                   title: 'Tensioni',
                   iconPath: 'assets/icon/3d/blood_pressure.png',
                   onTap: () => Navigator.pushNamed(context, '/bp'),
                 ),
-                ToolFullCard(
+                _ToolCard(
                   title: 'Fotot',
                   iconPath: 'assets/icon/3d/camera.png',
                   onTap: () => Navigator.pushNamed(context, '/photos'),
@@ -139,139 +152,59 @@ class ToolsScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SafeArea(child: BannerAdWidget()),
         ],
       ),
     );
   }
 }
 
-class ToolFullCard extends StatefulWidget {
+class _ToolCard extends StatelessWidget {
   final String title;
   final String iconPath;
   final VoidCallback onTap;
 
-  const ToolFullCard({
-    super.key,
+  const _ToolCard({
     required this.title,
     required this.iconPath,
     required this.onTap,
   });
 
   @override
-  State<ToolFullCard> createState() => _ToolFullCardState();
-}
-
-class _ToolFullCardState extends State<ToolFullCard> with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scaleAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 100),
-    );
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.95).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTapDown: (_) => _controller.forward(),
-      onTapUp: (_) {
-        _controller.reverse();
-        widget.onTap();
-      },
-      onTapCancel: () => _controller.reverse(),
-      child: ScaleTransition(
-        scale: _scaleAnimation,
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.06),
-                blurRadius: 15,
-                offset: const Offset(0, 8),
+      onTap: onTap,
+      child: Container(
+        decoration: AppTheme.softCardDecoration,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(20.0),
+                child: Image.asset(
+                  iconPath,
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) => const Icon(
+                    Icons.grid_view_rounded,
+                    size: 40,
+                    color: AppTheme.primaryColor,
+                  ),
+                ),
               ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(24),
-            child: Stack(
-              children: [
-                // Glass Background
-                BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.8),
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: Colors.white.withOpacity(0.5), width: 1),
-                    ),
-                  ),
-                ),
-                // Icon Image - Filling the area
-                Positioned.fill(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Hero(
-                      tag: widget.title,
-                      child: Image.asset(
-                        widget.iconPath,
-                        fit: BoxFit.contain,
-                        errorBuilder: (context, error, stackTrace) => const Icon(
-                          Icons.category_rounded,
-                          size: 40,
-                          color: AppTheme.primaryColor,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                // Tool Name Overlay at Bottom
-                Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.white.withOpacity(0.0),
-                          Colors.white.withOpacity(0.7),
-                          Colors.white,
-                        ],
-                      ),
-                    ),
-                    child: Text(
-                      widget.title,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.textPrimary,
-                        letterSpacing: -0.2,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
             ),
-          ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 20.0, left: 8, right: 8),
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.textPrimary,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

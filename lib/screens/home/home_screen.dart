@@ -13,7 +13,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'dart:async';
-import 'dart:io' show Platform;
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -31,56 +30,23 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-
-    // Luaj audion vetëm nëse nuk është luajtur në këtë sesion
     if (!_hasPlayedInThisSession) {
       _playWelcomeAudio();
     }
   }
 
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      // Audio NUK luan kur kthehesh nga sfondi
-    }
-  }
-
   Future<void> _playWelcomeAudio() async {
     _hasPlayedInThisSession = true;
-
     try {
-      if (_player != null) {
-        await _player?.dispose();
-      }
-
+      if (_player != null) await _player?.dispose();
       _player = AudioPlayer();
-
-      // Vendos volumin në maksimum
       await _player?.setVolume(1.0);
-
-      // Përdor AudioPlayer me source të saktë
-      await _player?.play(
-        AssetSource('audio/hi_mommy.mp3'),
-      );
-
-      // Stop audio automatically after 8 seconds
+      await _player?.play(AssetSource('audio/hi_mommy.mp3'));
       _stopTimer = Timer(const Duration(seconds: 8), () {
-        if (mounted) {
-          _player?.stop();
-        }
+        if (mounted) _player?.stop();
       });
     } catch (e) {
       debugPrint("Welcome audio playback failed: $e");
-      // Nëse dështon, provo një herë tjetër pas 2 sekondash
-      Future.delayed(const Duration(seconds: 2), () {
-        if (mounted && _player != null) {
-          try {
-            _player?.play(AssetSource('audio/hi_mommy.mp3'));
-          } catch (e) {
-            debugPrint("Retry audio failed: $e");
-          }
-        }
-      });
     }
   }
 
@@ -92,6 +58,55 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _player?.dispose();
     super.dispose();
   }
+  // 🔥 PREMIUM BUTTON
+  Widget _buildAllToolsButton(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.95, end: 1.0),
+      duration: const Duration(milliseconds: 900),
+      curve: Curves.easeOut,
+      builder: (context, value, child) {
+        return Transform.scale(scale: value, child: child);
+      },
+      child: GestureDetector(
+        onTap: () => Navigator.pushNamed(context, '/tools'),
+        child: Container(
+          width: double.infinity,
+          height: 78,
+          margin: const EdgeInsets.only(top: 10),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [AppTheme.primaryColor, Color(0xFFF8C6D9)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(26),
+            boxShadow: [
+              BoxShadow(
+                color: AppTheme.primaryColor.withOpacity(0.30),
+                blurRadius: 22,
+                offset: const Offset(0, 12),
+              ),
+            ],
+          ),
+          child: const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.grid_view_rounded, color: Colors.white, size: 28),
+              SizedBox(width: 14),
+              Text(
+                'Të gjitha mjetet',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 19,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -99,137 +114,157 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
-      body: SafeArea(
-        top: false,
-        child: StreamBuilder<User?>(
-          stream: authService.authStateChanges,
-          builder: (context, authSnapshot) {
-            if (authSnapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
+      body: StreamBuilder<User?>(
+        stream: authService.authStateChanges,
+        builder: (context, authSnapshot) {
+          if (authSnapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
 
-            final user = authSnapshot.data;
-            if (user == null) {
-              return const Center(child: Text('Ju lutem kyçuni përsëri'));
-            }
+          final user = authSnapshot.data;
+          if (user == null) {
+            return const Center(child: Text('Ju lutem kyçuni përsëri'));
+          }
 
-            return StreamBuilder<DocumentSnapshot>(
-              stream: FirebaseFirestore.instance
-                  .collection('users')
-                  .doc(user.uid)
-                  .snapshots(),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
+          return StreamBuilder<DocumentSnapshot>(
+            stream: FirebaseFirestore.instance
+                .collection('users')
+                .doc(user.uid)
+                .snapshots(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+
+              DateTime? lmpDate;
+              String userName = 'Nënë';
+              if (snapshot.hasData && snapshot.data!.exists) {
+                final data = snapshot.data!.data() as Map<String, dynamic>;
+                if (data['lmpDate'] != null) {
+                  lmpDate = (data['lmpDate'] as Timestamp).toDate();
                 }
+                userName = data['fullName'] ?? data['displayName'] ?? 'Nënë';
+              }
 
-                DateTime? lmpDate;
-                if (snapshot.hasData && snapshot.data!.exists) {
-                  final data = snapshot.data!.data() as Map<String, dynamic>;
-                  if (data['lmpDate'] != null) {
-                    lmpDate = (data['lmpDate'] as Timestamp).toDate();
-                  }
-                }
+              if (lmpDate == null) {
+                return _buildSetupView(context);
+              }
 
-                if (lmpDate == null) {
-                  return _buildSetupView(context);
-                }
+              final calculation = PregnancyCalculator.calculate(lmpDate);
+              final weekData = PregnancyData.weeks[calculation.week - 1];
 
-                final calculation = PregnancyCalculator.calculate(lmpDate);
-                final weekData = PregnancyData.weeks[calculation.week - 1];
-
-                return CustomScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  slivers: [
-                    SliverAppBar(
-                      expandedHeight: 120.0,
-                      floating: false,
-                      pinned: true,
-                      backgroundColor: AppTheme.backgroundColor,
-                      surfaceTintColor: Colors.transparent,
-                      flexibleSpace: FlexibleSpaceBar(
-                        title: const Text(
-                          'Shtatzania Ime',
-                          style: TextStyle(
-                            color: AppTheme.textPrimary,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.5,
+              return CustomScrollView(
+                physics: const BouncingScrollPhysics(),
+                slivers: [
+                  SliverAppBar(
+                    toolbarHeight: 60,
+                    pinned: true,
+                    backgroundColor: AppTheme.backgroundColor,
+                    surfaceTintColor: AppTheme.backgroundColor,
+                    elevation: 0,
+                    automaticallyImplyLeading: false,
+                    centerTitle: false,
+                    title: const Text(
+                      'SHTATZANIA IME',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w900,
+                        color: AppTheme.primaryColor,
+                        letterSpacing: 2.0,
+                      ),
+                    ),
+                    actions: [
+                      _buildHeaderAction(context, Icons.notifications_none_rounded, '/reminders'),
+                      _buildHeaderAction(context, Icons.favorite_border_rounded, '/favorites'),
+                      const SizedBox(width: 20),
+                    ],
+                  ),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildGreeting(context, userName),
+                          const SizedBox(height: 12),
+                          _buildCurrentWeekCard(context, calculation, weekData),
+                          const SizedBox(height: 16),
+                          CountdownCard(dueDate: calculation.dueDate),
+                          const SizedBox(height: 32),
+                          _buildSectionHeader(
+                            context,
+                            'Mjetet e Shpejta',
+                            onTap: () => Navigator.pushNamed(context, '/tools'),
                           ),
-                        ),
-                        centerTitle: false,
-                        titlePadding: const EdgeInsets.only(left: 20, bottom: 20),
-                      ),
-                      actions: [
-                        _buildHeaderAction(context, Icons.notifications_none_rounded, '/reminders'),
-                        _buildHeaderAction(context, Icons.favorite_border_rounded, '/favorites'),
-                        const SizedBox(width: 8),
-                      ],
-                    ),
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const SizedBox(height: 10),
-                            _buildCurrentWeekCard(context, calculation, weekData),
-                            const SizedBox(height: 16),
-                            CountdownCard(dueDate: calculation.dueDate),
-                            const SizedBox(height: 32),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                _buildSectionTitle(context, 'Mjetet kryesore'),
-                                TextButton(
-                                  onPressed: () => Navigator.pushNamed(context, '/tools'),
-                                  child: const Text('Të gjitha →', style: TextStyle(color: AppTheme.primaryColor, fontWeight: FontWeight.bold)),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            _buildQuickActions(context),
-                            const SizedBox(height: 24),
-                            const _AllToolsButton(),
-                            const SizedBox(height: 32),
-                            _buildAIAndForumCards(context),
-                            const SizedBox(height: 32),
-                            const BannerAdWidget(),
-                            const SizedBox(height: 32),
-                            _buildSectionTitle(context, 'Zhvillimi i Bebes'),
-                            const SizedBox(height: 20),
-                            _buildBabyGrowthCard(context, weekData),
-                            const SizedBox(height: 120),
-                          ],
-                        ),
+                          const SizedBox(height: 16),
+                          _buildQuickActions(context),
+                          const SizedBox(height: 24),
+                          _buildAIAndForumCards(context),
+                          const SizedBox(height: 24),
+                          const BannerAdWidget(),
+                          const SizedBox(height: 32),
+                          _buildSectionHeader(context, 'Zhvillimi i Bebes'),
+                          const SizedBox(height: 16),
+                          _buildBabyGrowthCard(context, weekData),
+                          const SizedBox(height: 100),
+                        ],
                       ),
                     ),
-                  ],
-                );
-              },
-            );
-          },
-        ),
+                  ),
+                ],
+              );
+            },
+          );
+        },
       ),
+    );
+  }
+
+  Widget _buildGreeting(BuildContext context, String name) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Mirë se erdhe,',
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+            color: AppTheme.textSecondary.withOpacity(0.8),
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.2,
+          ),
+        ),
+        Text(
+          '$name!',
+          style: Theme.of(context).textTheme.displayLarge?.copyWith(
+            fontSize: 32,
+            fontWeight: FontWeight.w900,
+            color: AppTheme.textPrimary,
+            letterSpacing: -1.0,
+            height: 1.1,
+          ),
+        ),
+      ],
     );
   }
 
   Widget _buildHeaderAction(BuildContext context, IconData icon, String route) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+      margin: const EdgeInsets.only(left: 10),
       decoration: BoxDecoration(
         color: Colors.white,
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 12,
+            color: AppTheme.textPrimary.withOpacity(0.05),
+            blurRadius: 10,
             offset: const Offset(0, 4),
-          ),
+          )
         ],
       ),
       child: IconButton(
-        icon: Icon(icon, color: AppTheme.textPrimary, size: 24),
+        icon: Icon(icon, color: AppTheme.textPrimary, size: 20),
         onPressed: () => Navigator.pushNamed(context, route),
+        constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+        padding: EdgeInsets.zero,
       ),
     );
   }
@@ -242,34 +277,29 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(32),
               decoration: BoxDecoration(
-                color: AppTheme.primaryColor.withOpacity(0.1),
+                color: AppTheme.primaryColor.withOpacity(0.08),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.calendar_today_rounded, size: 64, color: AppTheme.primaryColor),
+              child: const Icon(Icons.calendar_month_rounded, size: 64, color: AppTheme.primaryColor),
             ),
             const SizedBox(height: 32),
-            const Text(
-              'Mirësevini në udhëtimin tuaj!',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
+            Text(
+              'Mirësevini!',
+              style: Theme.of(context).textTheme.displayLarge?.copyWith(fontSize: 28),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Për të ndjekur shtatzaninë tuaj, ju lutem vendosni datën e fundit të menstruacioneve.',
+            Text(
+              'Për të filluar ndjekjen, ju lutem vendosni datën e fundit të menstruacioneve.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppTheme.textSecondary, fontSize: 16, height: 1.5),
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppTheme.textSecondary),
             ),
-            const SizedBox(height: 40),
+            const SizedBox(height: 48),
             ElevatedButton(
               onPressed: () => Navigator.pushNamed(context, '/calculator'),
-              style: ElevatedButton.styleFrom(
-                minimumSize: const Size(220, 56),
-                backgroundColor: AppTheme.primaryColor,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-              ),
-              child: const Text('Vendos datën e LMP', style: TextStyle(fontWeight: FontWeight.bold)),
+              child: const Text('Vendos datën e LMP'),
             ),
           ],
         ),
@@ -278,98 +308,110 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Widget _buildCurrentWeekCard(BuildContext context, PregnancyResult calc, WeekData data) {
-    return Stack(
-      clipBehavior: Clip.antiAlias,
-      children: [
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(28),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [AppTheme.primaryColor, AppTheme.accentColor],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(32),
-            boxShadow: [
-              BoxShadow(
-                color: AppTheme.primaryColor.withOpacity(0.3),
-                blurRadius: 28,
-                offset: const Offset(0, 12),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Java ${calc.week}',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 34,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -1,
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [AppTheme.primaryColor, Color(0xFFF8C6D9)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(32),
+        boxShadow: [
+          BoxShadow(
+            color: AppTheme.primaryColor.withOpacity(0.25),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          )
+        ],
+      ),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(30),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Java ${calc.week}',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 42,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -1.5,
+                    height: 1,
+                  ),
                 ),
-              ),
-              Text(
-                'Dita ${calc.day}',
-                style: TextStyle(
-                  color: Colors.white.withOpacity(0.9),
-                  fontSize: 18,
-                  fontWeight: FontWeight.w500,
+                const SizedBox(height: 4),
+                Text(
+                  'Dita ${calc.day}',
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.9),
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 28),
-              Container(
-                height: 10,
-                width: MediaQuery.of(context).size.width * 0.45,
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(5),
-                ),
-                child: FractionallySizedBox(
-                  widthFactor: (calc.week / 40).clamp(0.0, 1.0),
-                  alignment: Alignment.centerLeft,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(5),
+                const SizedBox(height: 24),
+                Container(
+                  height: 8,
+                  width: 120,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: FractionallySizedBox(
+                    widthFactor: (calc.week / 40).clamp(0.0, 1.0),
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Icon(Icons.event_note_rounded, color: Colors.white.withOpacity(0.8), size: 16),
-                  const SizedBox(width: 8),
-                  Text(
-                    '${calc.dueDate.day}/${calc.dueDate.month}/${calc.dueDate.year}',
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14),
-                  ),
-                ],
-              ),
-            ],
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Icon(Icons.calendar_today_rounded, color: Colors.white.withOpacity(0.8), size: 14),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Lindja: ${calc.dueDate.day}/${calc.dueDate.month}/${calc.dueDate.year}',
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-        ),
-        Positioned(
-          right: 5,
-          top: 15,
-          child: FloatingBabyImage(week: data.week),
-        ),
-      ],
+          Positioned(
+            right: -8,
+            bottom: 0,
+            child: Opacity(
+              opacity: 1.0,
+              child: FloatingBabyImage(week: data.week),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _buildSectionTitle(BuildContext context, String title) {
-    return Text(
-      title,
-      style: const TextStyle(
-        fontSize: 20,
-        fontWeight: FontWeight.w800,
-        color: AppTheme.textPrimary,
-        letterSpacing: -0.5,
-      ),
+  Widget _buildSectionHeader(BuildContext context, String title, {VoidCallback? onTap}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 19, fontWeight: FontWeight.w800)),
+        if (onTap != null)
+          TextButton(
+            onPressed: onTap,
+            child: const Text(
+              'Të gjitha →',
+              style: TextStyle(color: AppTheme.primaryColor, fontWeight: FontWeight.w700, fontSize: 13),
+            ),
+          ),
+      ],
     );
   }
 
@@ -382,15 +424,60 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       crossAxisSpacing: 16,
       childAspectRatio: 0.82,
       children: [
-        _buildActionItem(context, 'Kamera', '/photos'),
-        _buildActionItem(context, 'Pesha', '/weight'),
-        _buildActionItem(context, 'Glukoza', '/glucose'),
-        _buildActionItem(context, 'Tensioni', '/bp'),
-        _buildActionItem(context, 'Kujtesa', '/reminders'),
-        _buildActionItem(context, 'Kalkulator', '/calculator'),
-        _buildActionItem(context, 'Shkelmimet', '/kick-counter'),
-        _buildActionItem(context, 'Ovulimi', '/ovulation'),
+        _buildActionItem(context, 'Kamera', '/photos', 'camera'),
+        _buildActionItem(context, 'Pesha', '/weight', 'weight'),
+        _buildActionItem(context, 'Tensioni', '/bp', 'blood_pressure'),
+        _buildActionItem(context, 'Kujtesa', '/reminders', 'reminder'),
+        _buildActionItem(context, 'Kalkulator', '/calculator', 'calculator_pregnancy'),
+        _buildActionItem(context, 'Shkelmimet', '/kick-counter', 'kick_counter'),
+        _buildActionItem(context, 'Ovulimi', '/ovulation', 'ovulation'),
+        _buildActionItem(context, 'Glukoza', '/glucose', 'glucose'),
       ],
+    );
+  }
+
+  Widget _buildActionItem(BuildContext context, String label, String route, String iconName) {
+    return GestureDetector(
+      onTap: () => Navigator.pushNamed(context, route),
+      child: Column(
+        children: [
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(22),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.04),
+                    blurRadius: 12,
+                    offset: const Offset(0, 6),
+                  )
+                ],
+              ),
+              child: Center(
+                child: Image.asset(
+                  'assets/icon/3d/$iconName.png',
+                  height: 38,
+                  width: 38,
+                  errorBuilder: (context, error, stackTrace) => const Icon(Icons.apps, color: AppTheme.primaryColor),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: AppTheme.textPrimary,
+              fontWeight: FontWeight.w700,
+              fontSize: 11,
+            ),
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
     );
   }
 
@@ -402,8 +489,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             context,
             'Pyet AI',
             'Asistenti juaj AI',
-            Icons.assistant_rounded,
-            const Color(0xFF6C63FF),
+            Icons.auto_awesome_rounded,
+            const Color(0xFF918AEC),
                 () => Navigator.pushNamed(context, '/ai-chat'),
           ),
         ),
@@ -413,8 +500,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             context,
             'Forumi',
             'Komuniteti',
-            Icons.forum_rounded,
-            const Color(0xFFFF9F43),
+            Icons.people_alt_rounded,
+            const Color(0xFFFBA85C),
                 () => Navigator.pushNamed(context, '/forum'),
           ),
         ),
@@ -427,111 +514,41 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(20),
-        decoration: AppTheme.soft3DCardDecoration,
+        decoration: AppTheme.softCardDecoration.copyWith(
+            boxShadow: [
+              BoxShadow(
+                color: color.withOpacity(0.08),
+                blurRadius: 15,
+                offset: const Offset(0, 8),
+              )
+            ]
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: color.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(12),
+                color: color.withOpacity(0.12),
+                borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(icon, color: color, size: 24),
+              child: Icon(icon, color: color, size: 22),
             ),
             const SizedBox(height: 16),
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppTheme.textPrimary)),
+            Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, fontSize: 16)),
             const SizedBox(height: 4),
-            Text(subtitle, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary, fontWeight: FontWeight.w500)),
+            Text(subtitle, style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: AppTheme.textSecondary.withOpacity(0.8))),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildActionItem(BuildContext context, String label, String route) {
-    return Column(
-      children: [
-        Expanded(
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(22),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
-                  blurRadius: 22,
-                  offset: const Offset(0, 10),
-                ),
-                BoxShadow(
-                  color: Colors.white.withOpacity(0.8),
-                  blurRadius: 10,
-                  offset: const Offset(-3, -3),
-                ),
-              ],
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () => Navigator.pushNamed(context, route),
-                borderRadius: BorderRadius.circular(22),
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12.0),
-                    child: Image.asset(
-                      'assets/icon/3d/${_getIconName(label)}.png',
-                      height: 48,
-                      width: 48,
-                      fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) => const Icon(Icons.miscellaneous_services, color: AppTheme.primaryColor),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          label,
-          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ],
-    );
-  }
-
-  String _getIconName(String label) {
-    switch (label) {
-      case 'Kamera': return 'camera';
-      case 'Pesha': return 'weight';
-      case 'Glukoza': return 'glucose';
-      case 'Tensioni': return 'blood_pressure';
-      case 'Kujtesa': return 'reminder';
-      case 'Kalkulator': return 'calculator_pregnancy';
-      case 'Shkelmimet': return 'kick_counter';
-      case 'Ovulimi': return 'ovulation';
-      default: return 'app_icon';
-    }
-  }
-
   Widget _buildBabyGrowthCard(BuildContext context, WeekData data) {
     final int displayWeek = data.week.clamp(1, 40);
 
     return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
+      decoration: AppTheme.softCardDecoration,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -541,7 +558,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               MaterialPageRoute(builder: (context) => WeekDetailScreen(weekData: data)),
             );
           },
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(24),
           child: Padding(
             padding: const EdgeInsets.all(24.0),
             child: Column(
@@ -556,10 +573,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       ),
                       child: Image.asset(
                         'assets/fruits/week_$displayWeek.png',
-                        width: 60,
-                        height: 60,
-                        fit: BoxFit.contain,
-                        errorBuilder: (context, error, stackTrace) => const Icon(Icons.child_care_rounded, size: 40, color: AppTheme.primaryColor),
+                        width: 56,
+                        height: 56,
+                        errorBuilder: (context, error, stackTrace) => const Icon(Icons.child_care, size: 40, color: AppTheme.primaryColor),
                       ),
                     ),
                     const SizedBox(width: 20),
@@ -569,40 +585,32 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         children: [
                           Text(
                             'Java ${data.week}',
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.primaryColor),
+                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppTheme.primaryColor),
                           ),
                           Text(
                             'Bebi është sa një ${babySizeNames[displayWeek] ?? ""}',
-                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
+                            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 17, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
                           ),
                         ],
                       ),
                     ),
+                    const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppTheme.textTertiary),
                   ],
                 ),
-                const SizedBox(height: 20),
-                const Divider(height: 1),
-                const SizedBox(height: 20),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    _buildInfoItem(Icons.monitor_weight_outlined, 'Pesha', '~${data.babyWeight}'),
-                    _buildInfoItem(Icons.straighten_rounded, 'Gjatësia', '~${data.babyLength}'),
-                  ],
-                ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
                 Container(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 20),
                   decoration: BoxDecoration(
-                    color: AppTheme.primaryColor.withOpacity(0.05),
-                    borderRadius: BorderRadius.circular(16),
+                    color: AppTheme.backgroundColor.withOpacity(0.7),
+                    borderRadius: BorderRadius.circular(22),
                   ),
-                  child: const Center(
-                    child: Text(
-                      'Lexo detajet e javës →',
-                      style: TextStyle(color: AppTheme.primaryColor, fontWeight: FontWeight.w700),
-                    ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      _buildInfoItem(Icons.monitor_weight_outlined, 'Pesha', '~${data.babyWeight}'),
+                      Container(width: 1.5, height: 25, color: AppTheme.textTertiary.withOpacity(0.2)),
+                      _buildInfoItem(Icons.straighten_rounded, 'Gjatësia', '~${data.babyLength}'),
+                    ],
                   ),
                 ),
               ],
@@ -616,133 +624,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Widget _buildInfoItem(IconData icon, String label, String value) {
     return Column(
       children: [
-        Icon(icon, size: 20, color: AppTheme.textSecondary.withOpacity(0.6)),
-        const SizedBox(height: 4),
-        Text(label, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-        Text(value, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
-      ],
-    );
-  }
-}
-
-class _AllToolsButton extends StatefulWidget {
-  const _AllToolsButton();
-
-  @override
-  State<_AllToolsButton> createState() => _AllToolsButtonState();
-}
-
-class _AllToolsButtonState extends State<_AllToolsButton> with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scaleAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 200),
-    );
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.97).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: (_) => _controller.forward(),
-      onTapUp: (_) {
-        _controller.reverse();
-        Navigator.pushNamed(context, '/tools');
-      },
-      onTapCancel: () => _controller.reverse(),
-      child: ScaleTransition(
-        scale: _scaleAnimation,
-        child: Container(
-          padding: const EdgeInsets.all(2),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
-            gradient: const LinearGradient(
-              colors: [AppTheme.primaryColor, Color(0xFFF4C2D7), AppTheme.primaryColor],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: AppTheme.primaryColor.withOpacity(0.3),
-                blurRadius: 20,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 24),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(26),
-              gradient: LinearGradient(
-                colors: [
-                  AppTheme.primaryColor,
-                  AppTheme.primaryColor.withBlue(210).withRed(240),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.25),
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: const Icon(Icons.grid_view_rounded, color: Colors.white, size: 26),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Të gjitha mjetet',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 0.2,
-                        ),
-                      ),
-                      Text(
-                        'Zbuloni më shumë mjete ndihmëse',
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: const BoxDecoration(
-                    color: Colors.white24,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 14),
-                ),
-              ],
-            ),
-          ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14, color: AppTheme.textSecondary.withOpacity(0.6)),
+            const SizedBox(width: 6),
+            Text(label, style: TextStyle(fontSize: 11, color: AppTheme.textSecondary.withOpacity(0.8), fontWeight: FontWeight.w600)),
+          ],
         ),
-      ),
+        const SizedBox(height: 4),
+        Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+      ],
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:shtatzania_ime_new/data/pregnancy_data.dart';
 import 'package:shtatzania_ime_new/data/baby_size_data.dart';
 import 'package:shtatzania_ime_new/main.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
+import 'package:shtatzania_ime_new/theme/app_theme.dart';
 
 class WeekDetailScreen extends StatefulWidget {
   final WeekData weekData;
@@ -48,59 +49,72 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppTheme.backgroundColor,
       body: CustomScrollView(
+        physics: const BouncingScrollPhysics(),
         slivers: [
           SliverAppBar(
-            expandedHeight: 400.0,
+            expandedHeight: 380.0,
             pinned: true,
+            stretch: true,
+            backgroundColor: AppTheme.backgroundColor,
+            surfaceTintColor: AppTheme.backgroundColor,
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+              onPressed: () => Navigator.pop(context),
+            ),
             flexibleSpace: FlexibleSpaceBar(
               title: Text(
                 'Java $_currentWeek',
                 style: const TextStyle(
-                  shadows: [Shadow(color: Colors.black26, blurRadius: 10)],
-                  fontWeight: FontWeight.bold,
+                  color: AppTheme.textPrimary,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 18,
                 ),
               ),
+              centerTitle: true,
               background: _buildPremiumImageSection(),
             ),
           ),
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.all(20.0),
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 100),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildStatRow(_currentWeekData),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 32),
                   _buildSectionCard(
                     context,
-                    'Përmbledhje',
+                    'Zhvillimi i Bebes',
                     _currentWeekData.babyDevelopment,
-                    Icons.auto_awesome,
+                    Icons.auto_awesome_rounded,
+                    AppTheme.primaryColor,
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 24),
                   const BannerAdWidget(),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 24),
                   _buildFullTextCard(context, _currentWeekData.fullText),
                   if (_currentWeekData.motherChanges.isNotEmpty) ...[
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 24),
                     _buildSectionCard(
                       context,
                       'Ndryshimet te Nëna',
                       _currentWeekData.motherChanges,
-                      Icons.person,
+                      Icons.person_outline_rounded,
+                      const Color(0xFF918AEC),
                     ),
                   ],
                   if (_currentWeekData.tip.isNotEmpty) ...[
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 24),
                     _buildSectionCard(
                       context,
                       'Këshilla e Javës',
                       _currentWeekData.tip,
-                      Icons.lightbulb,
+                      Icons.lightbulb_outline_rounded,
+                      const Color(0xFFFBA85C),
                     ),
                   ],
-                  const SizedBox(height: 100),
                 ],
               ),
             ),
@@ -114,45 +128,37 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
     return GestureDetector(
       onHorizontalDragEnd: (details) {
         if (details.primaryVelocity! > 0) {
-          // Swipe Right -> Previous Week
           _updateWeek(_currentWeek - 1);
         } else if (details.primaryVelocity! < 0) {
-          // Swipe Left -> Next Week
           _updateWeek(_currentWeek + 1);
         }
       },
       child: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFFFFF1F5), // Soft pink
-              Colors.white,
+              AppTheme.primaryColor.withOpacity(0.1),
+              AppTheme.backgroundColor,
             ],
           ),
         ),
         child: AnimatedSwitcher(
           duration: const Duration(milliseconds: 500),
-          transitionBuilder: (Widget child, Animation<double> animation) {
-            return FadeTransition(
-              opacity: animation,
-              child: ScaleTransition(scale: animation, child: child),
-            );
-          },
           child: Container(
             key: ValueKey<int>(_currentWeek),
-            padding: const EdgeInsets.only(top: 60, bottom: 40),
+            padding: const EdgeInsets.only(top: 100, bottom: 60, left: 40, right: 40),
             child: Center(
-              child: Image.asset(
-                WeekImageMapper.getPregnancyImage(_currentWeek),
-                fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) {
-                  return Image.asset(
-                    'assets/images/default.png',
-                    fit: BoxFit.contain,
-                  );
-                },
+              child: Hero(
+                tag: 'week_image_$_currentWeek',
+                child: Image.asset(
+                  WeekImageMapper.getPregnancyImage(_currentWeek),
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Image.asset('assets/images/default.png', fit: BoxFit.contain);
+                  },
+                ),
               ),
             ),
           ),
@@ -165,30 +171,37 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
     final week = data.week;
     return Row(
       children: [
-        // Left side: 3 cards stacked vertically
         Expanded(
-          flex: 2,
+          flex: 4,
           child: Column(
             children: [
-              _buildStatItem('Madhësia', babySizeNames[week] ?? data.babySize),
-              const SizedBox(height: 10),
-              _buildStatItem('Pesha', data.babyWeight.isEmpty ? 'N/A' : data.babyWeight),
-              const SizedBox(height: 10),
-              _buildStatItem('Gjatësia', data.babyLength.isEmpty ? 'N/A' : data.babyLength),
+              _buildStatItem('Madhësia', babySizeNames[week] ?? data.babySize, Icons.straighten_rounded),
+              const SizedBox(height: 12),
+              _buildStatItem('Pesha', data.babyWeight.isEmpty ? '---' : data.babyWeight, Icons.monitor_weight_outlined),
+              const SizedBox(height: 12),
+              _buildStatItem('Gjatësia', data.babyLength.isEmpty ? '---' : data.babyLength, Icons.height_rounded),
             ],
           ),
         ),
-        const SizedBox(width: 12),
-        // Right side: 1 single large fruit image
+        const SizedBox(width: 16),
         Expanded(
-          flex: 3,
-          child: Center(
-            child: Image.asset(
-              'assets/fruits/week_$week.png',
-              width: 160,
-              height: 160,
-              fit: BoxFit.contain,
-              errorBuilder: (context, error, stackTrace) => const Icon(Icons.child_care, size: 80, color: Colors.grey),
+          flex: 5,
+          child: Container(
+            height: 190,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(28),
+              boxShadow: [AppTheme.softShadow],
+            ),
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(20.0),
+                child: Image.asset(
+                  'assets/fruits/week_$week.png',
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) => const Icon(Icons.child_care_rounded, size: 60, color: AppTheme.primaryColor),
+                ),
+              ),
             ),
           ),
         ),
@@ -196,72 +209,77 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
     );
   }
 
-  Widget _buildStatItem(String label, String value) {
+  Widget _buildStatItem(String label, String value, IconData icon) {
     return Container(
-      width: double.infinity,
-      child: Card(
-        elevation: 0,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
         color: Colors.white,
-        margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(15),
-          side: BorderSide(color: Colors.grey.withOpacity(0.1)),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 8.0),
-          child: Column(
-            children: [
-              Text(label, style: const TextStyle(color: Colors.grey, fontSize: 10)),
-              const SizedBox(height: 4),
-              Text(
-                value,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
-              ),
-            ],
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [AppTheme.softShadow],
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 16, color: AppTheme.primaryColor.withOpacity(0.6)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: TextStyle(color: AppTheme.textSecondary.withOpacity(0.7), fontSize: 10, fontWeight: FontWeight.w600)),
+                Text(
+                  value,
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
 
-  Widget _buildSectionCard(BuildContext context, String title, String content, IconData icon) {
-    return Card(
-      elevation: 0,
-      color: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: Colors.grey.withOpacity(0.1)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(icon, color: Theme.of(context).colorScheme.primary, size: 20),
-                const SizedBox(width: 12),
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
+  Widget _buildSectionCard(BuildContext context, String title, String content, IconData icon, Color color) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: AppTheme.softCardDecoration,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: color.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(10),
                 ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              content,
-              style: TextStyle(
-                fontSize: 15,
-                color: Colors.grey[800],
-                height: 1.6,
+                child: Icon(icon, color: color, size: 18),
               ),
+              const SizedBox(width: 12),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text(
+            content,
+            style: const TextStyle(
+              fontSize: 15,
+              color: AppTheme.textSecondary,
+              height: 1.6,
+              fontWeight: FontWeight.w500,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -269,61 +287,80 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
   Widget _buildFullTextCard(BuildContext context, String fullText) {
     if (fullText.isEmpty) return const SizedBox.shrink();
     
-    return Card(
-      elevation: 0,
-      color: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: Colors.grey.withOpacity(0.1)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+    return Container(
+      width: double.infinity,
+      decoration: AppTheme.softCardDecoration,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+            child: Row(
               children: [
-                Icon(Icons.description_outlined, color: Theme.of(context).colorScheme.primary, size: 20),
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppTheme.primaryColor.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(Icons.description_outlined, color: AppTheme.primaryColor, size: 18),
+                ),
                 const SizedBox(width: 12),
                 const Text(
-                  'Informacion i Detajuar',
+                  'Detaje shtesë',
                   style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.textPrimary,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            Text(
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            child: Text(
               fullText,
               maxLines: _isExpanded ? null : 4,
               overflow: _isExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 15,
-                color: Colors.grey[800],
+                color: AppTheme.textSecondary,
                 height: 1.6,
+                fontWeight: FontWeight.w500,
               ),
             ),
-            const SizedBox(height: 8),
-            Center(
-              child: TextButton(
-                onPressed: () {
-                  setState(() {
-                    _isExpanded = !_isExpanded;
-                  });
-                },
-                child: Text(
-                  _isExpanded ? 'Lexo më pak' : 'Lexo më shumë',
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.bold,
+          ),
+          InkWell(
+            onTap: () => setState(() => _isExpanded = !_isExpanded),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: AppTheme.backgroundColor, width: 1)),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    _isExpanded ? 'Lexo më pak' : 'Lexo më shumë',
+                    style: const TextStyle(
+                      color: AppTheme.primaryColor,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                    ),
                   ),
-                ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    _isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
+                    color: AppTheme.primaryColor,
+                    size: 20,
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

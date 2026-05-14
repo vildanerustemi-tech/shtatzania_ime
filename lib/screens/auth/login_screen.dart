@@ -14,29 +14,18 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-
   bool _isLoading = false;
 
   String _getAlbanianErrorMessage(String code) {
     switch (code) {
-      case 'user-not-found':
-        return 'Nuk u gjet asnjë llogari me këtë email.';
-      case 'wrong-password':
-        return 'Fjalëkalimi është i pasaktë.';
-      case 'invalid-email':
-        return 'Email-i nuk është i vlefshëm.';
-      case 'user-disabled':
-        return 'Kjo llogari është çaktivizuar.';
-      case 'invalid-credential':
-        return 'Email ose fjalëkalim i gabuar.';
-      case 'operation-not-allowed':
-        return 'Login me email/password nuk është aktivizuar në Firebase.';
-      case 'network-request-failed':
-        return 'Kontrollo internetin.';
-      case 'too-many-requests':
-        return 'Shumë tentativa. Provo më vonë.';
-      default:
-        return 'Gabim login: $code';
+      case 'user-not-found': return 'Nuk u gjet asnjë llogari me këtë email.';
+      case 'wrong-password': return 'Fjalëkalimi është i pasaktë.';
+      case 'invalid-email': return 'Email-i nuk është i vlefshëm.';
+      case 'user-disabled': return 'Kjo llogari është çaktivizuar.';
+      case 'invalid-credential': return 'Email ose fjalëkalim i gabuar.';
+      case 'network-request-failed': return 'Kontrollo internetin.';
+      case 'too-many-requests': return 'Shumë tentativa. Provo më vonë.';
+      default: return 'Gabim: $code';
     }
   }
 
@@ -52,39 +41,17 @@ class _LoginScreenState extends State<LoginScreen> {
     }
 
     setState(() => _isLoading = true);
-
     try {
       await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: email,
         password: password,
       );
-
       if (!mounted) return;
-
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        '/main',
-            (route) => false,
-      );
+      Navigator.pushNamedAndRemoveUntil(context, '/main', (route) => false);
     } on FirebaseAuthException catch (e) {
-      debugPrint('LOGIN AUTH ERROR CODE: ${e.code}');
-      debugPrint('LOGIN AUTH ERROR MESSAGE: ${e.message}');
-
       if (!mounted) return;
-
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(_getAlbanianErrorMessage(e.code)),
-        ),
-      );
-    } catch (e, stack) {
-      debugPrint('LOGIN UNKNOWN ERROR: $e');
-      debugPrint(stack.toString());
-
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gabim i papritur: $e')),
+        SnackBar(content: Text(_getAlbanianErrorMessage(e.code))),
       );
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -101,64 +68,32 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppTheme.backgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
+          padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 40),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Premium Signup Section at the TOP
-              GestureDetector(
-                onTap: () => Navigator.pushNamed(context, '/signup'),
+              Center(
                 child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-                  decoration: AppTheme.soft3DCardDecoration.copyWith(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
                     color: AppTheme.primaryColor.withOpacity(0.08),
-                    border: Border.all(
-                      color: AppTheme.primaryColor.withOpacity(0.2),
-                      width: 1.5,
-                    ),
+                    shape: BoxShape.circle,
                   ),
-                  child: Column(
-                    children: [
-                      Text(
-                        'Nuk ke llogari?',
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: AppTheme.textSecondary,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Regjistrohu tani',
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          color: AppTheme.primaryColor,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: -0.5,
-                        ),
-                      ),
-                    ],
-                  ),
+                  child: const Icon(Icons.favorite_rounded, size: 48, color: AppTheme.primaryColor),
                 ),
               ),
               const SizedBox(height: 48),
               Text(
-                'Mirësevini!',
-                style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
+                'Mirësevini përsëri!',
+                style: Theme.of(context).textTheme.displayLarge?.copyWith(fontSize: 28),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               Text(
-                'Hyni në llogarinë tuaj për të vazhduar.',
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withOpacity(0.6),
-                ),
+                'Vazhdoni udhëtimin tuaj duke hyrë në llogari.',
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppTheme.textSecondary),
               ),
               const SizedBox(height: 48),
               CustomTextField(
@@ -177,9 +112,11 @@ class _LoginScreenState extends State<LoginScreen> {
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
-                  onPressed: () =>
-                      Navigator.pushNamed(context, '/forgot-password'),
-                  child: const Text('Keni harruar fjalëkalimin?'),
+                  onPressed: () => Navigator.pushNamed(context, '/forgot-password'),
+                  child: const Text(
+                    'Keni harruar fjalëkalimin?',
+                    style: TextStyle(color: AppTheme.primaryColor, fontWeight: FontWeight.w600, fontSize: 13),
+                  ),
                 ),
               ),
               const SizedBox(height: 32),
@@ -189,15 +126,18 @@ class _LoginScreenState extends State<LoginScreen> {
                 onPressed: _handleLogin,
               ),
               const SizedBox(height: 40),
-              // Optional bottom version for UX consistency
-              Center(
-                child: Text(
-                  'Ke llogari? Kyçu',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppTheme.textSecondary.withOpacity(0.7),
-                    fontWeight: FontWeight.w600,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text('Nuk keni llogari?', style: TextStyle(color: AppTheme.textSecondary)),
+                  TextButton(
+                    onPressed: () => Navigator.pushNamed(context, '/signup'),
+                    child: const Text(
+                      'Regjistrohu',
+                      style: TextStyle(color: AppTheme.primaryColor, fontWeight: FontWeight.w800),
+                    ),
                   ),
-                ),
+                ],
               ),
             ],
           ),

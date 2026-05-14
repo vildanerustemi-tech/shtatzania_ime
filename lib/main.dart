@@ -44,11 +44,10 @@ final analyticsService = AnalyticsService();
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
-  // Load environment variables
   try {
     await dotenv.load(fileName: ".env");
   } catch (e) {
-    debugPrint("Warning: .env file not found. Ensure it is created and added to assets.");
+    debugPrint("Warning: .env file not found.");
   }
 
   runApp(const PregnancyApp());
@@ -74,23 +73,7 @@ class _PregnancyAppState extends State<PregnancyApp> {
     try {
       await Firebase.initializeApp();
 
-      // Initialize Audio Context for iOS & Android
-      // Fixed for audioplayers 6.x: Use AVAudioSessionOptions instead of AVAudioSessionCategoryOptions
-      final AudioPlayer player = AudioPlayer();
 
-
-      Future<void> playAudio() async {
-        await player.play(AssetSource('audio/welcome_audio.mp3'));
-      };
-      android:
-      AudioContextAndroid(
-        isSpeakerphoneOn: true,
-        stayAwake: true,
-        contentType: AndroidContentType.music,
-        usageType: AndroidUsageType.assistanceSonification,
-        audioFocus: AndroidAudioFocus.gain,
-      );
-    ;
 
       await NotificationService().init();
       
