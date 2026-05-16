@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shtatzania_ime_new/services/ai_service.dart';
 import 'package:shtatzania_ime_new/services/auth_service.dart';
 import 'package:shtatzania_ime_new/widgets/chat_bubble.dart';
 import 'package:shtatzania_ime_new/widgets/typing_bubble.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
+import 'package:shtatzania_ime_new/widgets/ai_disclaimer_popup.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
 
 class AIAssistantScreen extends StatefulWidget {
@@ -32,6 +34,41 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
     "Zhvillimi i bebes",
     "Si të fle më mirë?"
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _checkDisclaimer();
+  }
+
+  Future<void> _checkDisclaimer() async {
+    final prefs = await SharedPreferences.getInstance();
+    final hasAccepted = prefs.getBool('ai_disclaimer_accepted') ?? false;
+
+    if (!hasAccepted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _showAiDisclaimer();
+      });
+    }
+  }
+
+  void _showAiDisclaimer() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AiDisclaimerPopup(
+        onAccept: () async {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setBool('ai_disclaimer_accepted', true);
+          if (mounted) Navigator.pop(context);
+        },
+        onDecline: () {
+          Navigator.pop(context); // Close popup
+          Navigator.pop(context); // Go back from AI screen
+        },
+      ),
+    );
+  }
 
   void _scrollToBottom() {
     if (!_scrollController.hasClients) return;

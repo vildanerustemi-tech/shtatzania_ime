@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shtatzania_ime_new/models/forum_comment.dart';
 import 'package:shtatzania_ime_new/services/auth_service.dart';
+import 'package:shtatzania_ime_new/services/forum_safety_service.dart';
+import 'package:shtatzania_ime_new/widgets/forum_safety_widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:shtatzania_ime_new/widgets/user_avatar.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
@@ -20,7 +22,23 @@ class _CommentsScreenState extends State<CommentsScreen> {
   final TextEditingController _commentController = TextEditingController();
   final FirebaseFirestore _db = FirebaseFirestore.instance;
   final AuthService _authService = AuthService();
+  final ForumSafetyService _safetyService = ForumSafetyService();
+  
   bool _isSubmitting = false;
+  List<String> _blockedUsers = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBlockedUsers();
+  }
+
+  void _loadBlockedUsers() async {
+    final blocked = await _safetyService.getBlockedUsers();
+    if (mounted) {
+      setState(() => _blockedUsers = blocked);
+    }
+  }
 
   void _submitComment() async {
     final text = _commentController.text.trim();
@@ -68,6 +86,45 @@ class _CommentsScreenState extends State<CommentsScreen> {
       }
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
+
+  void _showReportDialog(String commentId, String reportedUserId) {
+    showDialog(
+      context: context,
+      builder: (context) => ReportContentDialog(
+        onReport: (reason) async {
+          await _safetyService.reportContent(
+            contentId: commentId,
+            contentType: 'comment',
+            reason: reason,
+            reportedUserId: reportedUserId,
+          );
+          if (mounted) {
+            Navigator.pop(context);
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Raportimi u dërgua me sukses.')),
+            );
+          }
+        },
+      ),
+    );
+  }
+
+  void _blockUser(String userIdToBlock, String userNameToBlock) async {
+    await _safetyService.blockUser(
+      blockedUserId: userIdToBlock,
+      blockedUserName: userNameToBlock,
+    );
+
+    _loadBlockedUsers();
+
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Ky përdorues është bllokuar.'),
+        ),
+      );
     }
   }
 
@@ -188,7 +245,13 @@ class _CommentsScreenState extends State<CommentsScreen> {
                 }
 
                 final docs = snapshot.data?.docs ?? [];
-                if (docs.isEmpty) {
+                
+                final comments = docs
+                    .map((doc) => ForumComment.fromFirestore(doc))
+                    .where((comment) => !_blockedUsers.contains(comment.userId))
+                    .toList();
+
+                if (comments.isEmpty) {
                   return Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -207,8 +270,6 @@ class _CommentsScreenState extends State<CommentsScreen> {
                     ),
                   );
                 }
-
-                final comments = docs.map((doc) => ForumComment.fromFirestore(doc)).toList();
 
                 return ListView.builder(
                   padding: const EdgeInsets.fromLTRB(24, 24, 24, 100),
@@ -266,29 +327,35 @@ class _CommentsScreenState extends State<CommentsScreen> {
                             comment.userName,
                             style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: AppTheme.textPrimary),
                           ),
-                          if (isOwner)
-                            GestureDetector(
-                              onTapDown: (details) {
-                                showMenu(
-                                  context: context,
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                                  position: RelativeRect.fromLTRB(
-                                    details.globalPosition.dx,
-                                    details.globalPosition.dy,
-                                    details.globalPosition.dx,
-                                    details.globalPosition.dy,
-                                  ),
-                                  items: [
-                                    const PopupMenuItem(value: 'edit', child: Text('Ndrysho')),
-                                    const PopupMenuItem(value: 'delete', child: Text('Fshi', style: TextStyle(color: Colors.redAccent))),
-                                  ],
-                                ).then((value) {
-                                  if (value == 'edit') _showEditCommentDialog(comment);
-                                  if (value == 'delete') _showDeleteCommentConfirmation(comment.id);
-                                });
-                              },
-                              child: const Icon(Icons.more_horiz_rounded, size: 18, color: AppTheme.textTertiary),
-                            ),
+                          GestureDetector(
+                            onTapDown: (details) {
+                              showMenu(
+                                context: context,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                position: RelativeRect.fromLTRB(
+                                  details.globalPosition.dx,
+                                  details.globalPosition.dy,
+                                  details.globalPosition.dx,
+                                  details.globalPosition.dy,
+                                ),
+                                items: isOwner ? [
+                                  const PopupMenuItem(value: 'edit', child: Text('Ndrysho')),
+                                  const PopupMenuItem(value: 'delete', child: Text('Fshi', style: TextStyle(color: Colors.redAccent))),
+                                ] : [
+                                  const PopupMenuItem(value: 'report', child: Text('Raporto Përmbajtjen')),
+                                  const PopupMenuItem(value: 'block', child: Text('Blloko Përdoruesin', style: TextStyle(color: Colors.redAccent))),
+                                ],
+                              ).then((value) {
+                                if (value == 'edit') _showEditCommentDialog(comment);
+                                if (value == 'delete') _showDeleteCommentConfirmation(comment.id);
+                                if (value == 'report') _showReportDialog(comment.id, comment.userId);
+                                if (value == 'block') {
+                                  _blockUser(comment.userId, comment.userName);
+                                }
+                              });
+                            },
+                            child: const Icon(Icons.more_horiz_rounded, size: 18, color: AppTheme.textTertiary),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 6),

@@ -2,76 +2,62 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
-
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
-
 	<key>CFBundleDisplayName</key>
 	<string>Shtatzania Ime New</string>
-
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
-
 	<key>CFBundleIdentifier</key>
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
-
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
-
 	<key>CFBundleName</key>
 	<string>shtatzania_ime_new</string>
-
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
-
 	<key>CFBundleShortVersionString</key>
 	<string>$(FLUTTER_BUILD_NAME)</string>
-
 	<key>CFBundleSignature</key>
 	<string>????</string>
-
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
-
 	<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
 	<false/>
-
 	<key>FirebaseScreenReportingEnabled</key>
 	<false/>
-
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-2056549678369851~5682106082</string>
-
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>mailto</string>
+		<string>whatsapp</string>
+		<string>https</string>
+		<string>http</string>
+	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>Ky aplikacion kërkon qasje në kamerë për të bërë foto.</string>
-
+	<string>Shtatzania Ime uses the camera to allow users to capture and save pregnancy photos and memories within the app.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Ky aplikacion kërkon qasje në mikrofon për regjistrimin e videove.</string>
-
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Ky aplikacion kërkon qasje në galeri për të zgjedhur foto.</string>
-
 	<key>NSUserTrackingUsageDescription</key>
 	<string>Ky identifikues do të përdoret për t'ju shfaqur reklama të personalizuara.</string>
-
 	<key>SKAdNetworkItems</key>
 	<array>
-	<key>UIBackgroundModes</key>
-    <array>
-      <string>audio</string>
-    </array>
 		<dict>
 			<key>SKAdNetworkIdentifier</key>
 			<string>cstr6suwn9.skadnetwork</string>
 		</dict>
 	</array>
-
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -83,36 +69,28 @@
 				<dict>
 					<key>UISceneClassName</key>
 					<string>UIWindowScene</string>
-
 					<key>UISceneConfigurationName</key>
 					<string>flutter</string>
-
 					<key>UISceneDelegateClassName</key>
 					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
-
 					<key>UISceneStoryboardFile</key>
 					<string>Main</string>
 				</dict>
 			</array>
 		</dict>
 	</dict>
-
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
-
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
-
 	<key>UIMainStoryboardFile</key>
 	<string>Main</string>
-
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
@@ -120,6 +98,5 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-
 </dict>
 </plist>

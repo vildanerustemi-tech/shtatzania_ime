@@ -3,7 +3,6 @@ import 'package:shtatzania_ime_new/services/auth_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
 import 'package:shtatzania_ime_new/widgets/user_avatar.dart';
-import 'package:shtatzania_ime_new/widgets/contact_card.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
@@ -143,8 +142,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       _buildProfileHeader(context, name, photoUrl, currentWeek, dueDateText),
                       const SizedBox(height: 40),
                       _buildMenuSection(context),
-                      const SizedBox(height: 32),
-                      const ContactCard(),
                       const SizedBox(height: 32),
                       const BannerAdWidget(),
                       const SizedBox(height: 32),

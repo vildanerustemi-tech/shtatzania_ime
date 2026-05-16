@@ -76,17 +76,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   icon: Icons.language_rounded,
                   title: 'Gjuha e aplikacionit',
                   subtitle: _selectedLanguage,
-                  onTap: () {},
+                  onTap: () => _showLanguageInfoDialog(),
                 ),
               ]),
               const SizedBox(height: 32),
-              _buildSectionHeader('Informacion'),
+              _buildSectionHeader('Informacion & Mbështetje'),
               const SizedBox(height: 12),
               _buildSettingsCard([
                 _buildSettingItem(
+                  icon: Icons.support_agent_rounded,
+                  title: 'Kontakt & Mbështetje',
+                  subtitle: 'Na kontaktoni për ndihmë',
+                  onTap: () => Navigator.pushNamed(context, '/contact'),
+                ),
+                _buildDivider(),
+                _buildSettingItem(
                   icon: Icons.info_outline_rounded,
                   title: 'Rreth Aplikacionit',
-                  subtitle: 'Versioni 1.0.0',
+                  subtitle: 'Versioni 1.0.1',
                   onTap: () => Navigator.pushNamed(context, '/about'),
                 ),
                 _buildDivider(),
@@ -211,6 +218,85 @@ class _SettingsScreenState extends State<SettingsScreen> {
             style: TextStyle(fontSize: 11, color: AppTheme.textSecondary, height: 1.4),
           ),
         ],
+      ),
+    );
+  }
+
+  void _showLanguageInfoDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
+        contentPadding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppTheme.primaryColor.withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.language_outlined,
+                color: AppTheme.primaryColor,
+                size: 32,
+              ),
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              'Gjuha e aplikacionit',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: AppTheme.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Ky aplikacion aktualisht përdor vetëm gjuhën shqipe.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'Mbështetja për gjuhë të tjera do të shtohet në përditësimet e ardhshme.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13,
+                color: AppTheme.textSecondary,
+                height: 1.5,
+              ),
+            ),
+            const SizedBox(height: 32),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () => Navigator.pop(context),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppTheme.primaryColor,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                child: const Text(
+                  'Në rregull',
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

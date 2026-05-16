@@ -21,6 +21,7 @@ import 'package:shtatzania_ime_new/screens/tracking/kick_counter_screen.dart';
 import 'package:shtatzania_ime_new/screens/settings/settings_screen.dart';
 import 'package:shtatzania_ime_new/screens/settings/privacy_policy_screen.dart';
 import 'package:shtatzania_ime_new/screens/settings/about_screen.dart';
+import 'package:shtatzania_ime_new/screens/settings/contact_support_screen.dart';
 import 'package:shtatzania_ime_new/screens/tools/tools_screen.dart';
 import 'package:shtatzania_ime_new/screens/tools/baby_info_screen.dart';
 import 'package:shtatzania_ime_new/screens/tools/music_screen.dart';
@@ -155,6 +156,7 @@ class _PregnancyAppState extends State<PregnancyApp> {
         '/settings': (context) => const SettingsScreen(),
         '/privacy': (context) => const PrivacyPolicyScreen(),
         '/about': (context) => const AboutScreen(),
+        '/contact': (context) => const ContactSupportScreen(),
         '/tools': (context) => const ToolsScreen(),
         '/baby': (context) => const BabyInfoScreen(),
         '/music': (context) => const MusicScreen(),

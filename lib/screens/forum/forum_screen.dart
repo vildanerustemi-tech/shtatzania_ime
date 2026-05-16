@@ -3,6 +3,8 @@ import 'package:shtatzania_ime_new/models/forum_post.dart';
 import 'package:shtatzania_ime_new/screens/forum/comments_screen.dart';
 import 'package:shtatzania_ime_new/screens/forum/create_post_screen.dart';
 import 'package:shtatzania_ime_new/services/auth_service.dart';
+import 'package:shtatzania_ime_new/services/forum_safety_service.dart';
+import 'package:shtatzania_ime_new/widgets/forum_safety_widgets.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
@@ -19,7 +21,10 @@ class ForumScreen extends StatefulWidget {
 class _ForumScreenState extends State<ForumScreen> {
   final _db = FirebaseFirestore.instance;
   final AuthService _authService = AuthService();
+  final ForumSafetyService _safetyService = ForumSafetyService();
+  
   String _selectedCategory = 'Të gjitha';
+  List<String> _blockedUsers = [];
 
   final List<String> _categories = [
     'Të gjitha',
@@ -30,6 +35,86 @@ class _ForumScreenState extends State<ForumScreen> {
     'Përgatitja për lindje',
     'Mbështetje'
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _checkConsent();
+    _loadBlockedUsers();
+  }
+
+  Future<void> _checkConsent() async {
+    final accepted = await _safetyService.hasAcceptedConsent();
+    if (!accepted && mounted) {
+      _showConsentPopup();
+    }
+  }
+
+  void _loadBlockedUsers() async {
+    final blocked = await _safetyService.getBlockedUsers();
+    if (mounted) {
+      setState(() => _blockedUsers = blocked);
+    }
+  }
+
+  void _showConsentPopup() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      isDismissible: false,
+      enableDrag: false,
+      backgroundColor: Colors.transparent,
+      builder: (context) => ForumConsentPopup(
+        onAccept: () async {
+          await _safetyService.acceptConsent();
+          if (mounted) Navigator.pop(context);
+        },
+        onDecline: () {
+          Navigator.pop(context);
+          Navigator.of(context).popUntil((route) => route.isFirst);
+        },
+      ),
+    );
+  }
+
+  void _showReportDialog(String postId, String reportedUserId) {
+    showDialog(
+      context: context,
+      builder: (context) => ReportContentDialog(
+        onReport: (reason) async {
+          await _safetyService.reportContent(
+            contentId: postId,
+            contentType: 'post',
+            reason: reason,
+            reportedUserId: reportedUserId,
+          );
+          if (mounted) {
+            Navigator.pop(context);
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Raportimi u dërgua me sukses.')),
+            );
+          }
+        },
+      ),
+    );
+  }
+
+  void _blockUser(String userIdToBlock, String userNameToBlock) async {
+    await _safetyService.blockUser(
+      blockedUserId: userIdToBlock,
+      blockedUserName: userNameToBlock,
+    );
+
+    _loadBlockedUsers();
+
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Ky përdorues është bllokuar.'),
+        ),
+      );
+    }
+  }
 
   void _showEditPostDialog(ForumPost post) {
     final titleController = TextEditingController(text: post.title);
@@ -140,6 +225,7 @@ class _ForumScreenState extends State<ForumScreen> {
             child: Column(
               children: [
                 const BannerAdWidget(),
+                _buildSafetyNotice(),
                 _buildCategories(),
               ],
             ),
@@ -166,6 +252,7 @@ class _ForumScreenState extends State<ForumScreen> {
 
               var posts = snapshot.data!.docs
                   .map((doc) => ForumPost.fromFirestore(doc))
+                  .where((post) => !_blockedUsers.contains(post.userId))
                   .toList();
 
               if (_selectedCategory != 'Të gjitha') {
@@ -222,6 +309,30 @@ class _ForumScreenState extends State<ForumScreen> {
     );
   }
 
+  Widget _buildSafetyNotice() {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+      decoration: BoxDecoration(
+        color: Colors.amber.withOpacity(0.05),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.amber.withOpacity(0.1)),
+      ),
+      child: const Row(
+        children: [
+          Icon(Icons.info_outline_rounded, size: 16, color: Colors.amber),
+          SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              "Ju lutemi respektoni rregullat e komunitetit dhe shmangni përmbajtjen fyese ose të rreme.",
+              style: TextStyle(fontSize: 11, color: AppTheme.textSecondary, fontWeight: FontWeight.w500),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildEmptyState() {
     return Center(
       child: Padding(
@@ -257,7 +368,7 @@ class _ForumScreenState extends State<ForumScreen> {
   Widget _buildCategories() {
     return Container(
       height: 44,
-      margin: const EdgeInsets.symmetric(vertical: 16),
+      margin: const EdgeInsets.only(bottom: 16),
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -358,22 +469,28 @@ class _ForumScreenState extends State<ForumScreen> {
                         style: const TextStyle(fontSize: 10, color: AppTheme.primaryColor, fontWeight: FontWeight.w800),
                       ),
                     ),
-                    if (isOwner)
-                      PopupMenuButton<String>(
-                        padding: EdgeInsets.zero,
-                        onSelected: (value) {
-                          if (value == 'edit') {
-                            _showEditPostDialog(post);
-                          } else if (value == 'delete') {
-                            _showDeleteConfirmation(post.id);
-                          }
-                        },
-                        itemBuilder: (context) => [
-                          const PopupMenuItem(value: 'edit', child: Text('Ndrysho')),
-                          const PopupMenuItem(value: 'delete', child: Text('Fshi', style: TextStyle(color: Colors.red))),
-                        ],
-                        icon: const Icon(Icons.more_horiz_rounded, size: 20, color: AppTheme.textTertiary),
-                      ),
+                    PopupMenuButton<String>(
+                      padding: EdgeInsets.zero,
+                      onSelected: (value) {
+                        if (value == 'edit') {
+                          _showEditPostDialog(post);
+                        } else if (value == 'delete') {
+                          _showDeleteConfirmation(post.id);
+                        } else if (value == 'report') {
+                          _showReportDialog(post.id, post.userId);
+                        } else if (value == 'block') {
+          _blockUser(post.userId, post.userName);
+          }
+                      },
+                      itemBuilder: (context) => isOwner ? [
+                        const PopupMenuItem(value: 'edit', child: Text('Ndrysho')),
+                        const PopupMenuItem(value: 'delete', child: Text('Fshi', style: TextStyle(color: Colors.red))),
+                      ] : [
+                        const PopupMenuItem(value: 'report', child: Text('Raporto Përmbajtjen')),
+                        const PopupMenuItem(value: 'block', child: Text('Blloko Përdoruesin', style: TextStyle(color: Colors.red))),
+                      ],
+                      icon: const Icon(Icons.more_horiz_rounded, size: 20, color: AppTheme.textTertiary),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -426,7 +543,7 @@ class _ForumScreenState extends State<ForumScreen> {
         const SizedBox(width: 6),
         Text(
           count, 
-          style: TextStyle(
+          style: const TextStyle(
             color: AppTheme.textPrimary, 
             fontSize: 13, 
             fontWeight: FontWeight.w600

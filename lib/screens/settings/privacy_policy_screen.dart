@@ -77,7 +77,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
             '10. Ndryshime\n\n'
             'Kjo politikë mund të përditësohet në çdo kohë.\n\n'
             '11. Kontakt\n\n'
-            '📧 Email: vildanerustemi34@gmail.com\n'
+            '📧 Email: vildanrustemi34@gmail.com\n'
             '📱 App: Shtatzania Ime',
             style: TextStyle(
               fontSize: 14,

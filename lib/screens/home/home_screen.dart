@@ -13,6 +13,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'dart:async';
+import 'package:shtatzania_ime_new/screens/tools/who_guidelines_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -58,50 +59,277 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _player?.dispose();
     super.dispose();
   }
-  // 🔥 PREMIUM BUTTON
+
+  // 🔥 PREMIUM WHO GUIDELINES FEATURED SECTION
+  Widget _buildWhoGuidelinesCard(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.98, end: 1.0),
+      duration: const Duration(milliseconds: 800),
+      curve: Curves.easeOutBack,
+      builder: (context, value, child) => Transform.scale(scale: value, child: child),
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: [
+            BoxShadow(
+              color: AppTheme.primaryColor.withOpacity(0.3),
+              blurRadius: 25,
+              offset: const Offset(0, 12),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(28),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const WhoGuidelinesScreen()),
+                );
+              },
+              child: Ink(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      AppTheme.primaryColor,
+                      const Color(0xFFFDB5D1),
+                      AppTheme.primaryColor.withOpacity(0.9),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                ),
+                child: Stack(
+                  children: [
+                    // Abstract Background Patterns
+                    Positioned(
+                      right: -30,
+                      top: -30,
+                      child: Container(
+                        width: 150,
+                        height: 150,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withOpacity(0.1),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: -20,
+                      bottom: -40,
+                      child: Icon(
+                        Icons.health_and_safety_rounded,
+                        size: 140,
+                        color: Colors.white.withOpacity(0.08),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(26.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.2),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: Colors.white.withOpacity(0.3), width: 1),
+                                ),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.verified_user_rounded, color: Colors.white, size: 14),
+                                    SizedBox(width: 6),
+                                    Text(
+                                      'WHO Official Style Guidelines',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 9,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0.5,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const Icon(Icons.favorite_rounded, color: Colors.white, size: 22),
+                            ],
+                          ),
+                          const SizedBox(height: 24),
+                          const Text(
+                            'Udhëzimet e OBSH',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 26,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: -1.0,
+                              height: 1.1,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'Këshilla mjekësore për çdo javë të shtatzënisë',
+                            style: TextStyle(
+                              color: Colors.white.withOpacity(0.95),
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 28),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(16),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.1),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 4),
+                                    )
+                                  ],
+                                ),
+                                child: const Text(
+                                  'Shiko udhëzimet',
+                                  style: TextStyle(
+                                    color: AppTheme.primaryColor,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.2),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.arrow_forward_ios_rounded,
+                                  color: Colors.white,
+                                  size: 14,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // 🔥 PREMIUM ALL TOOLS BUTTON - IMPROVED UI/UX
   Widget _buildAllToolsButton(BuildContext context) {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.95, end: 1.0),
-      duration: const Duration(milliseconds: 900),
-      curve: Curves.easeOut,
+      duration: const Duration(milliseconds: 600),
+      curve: Curves.easeOutBack,
       builder: (context, value, child) {
         return Transform.scale(scale: value, child: child);
       },
-      child: GestureDetector(
-        onTap: () => Navigator.pushNamed(context, '/tools'),
-        child: Container(
-          width: double.infinity,
-          height: 78,
-          margin: const EdgeInsets.only(top: 10),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [AppTheme.primaryColor, Color(0xFFF8C6D9)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: AppTheme.primaryColor.withOpacity(0.35),
+              blurRadius: 20,
+              offset: const Offset(0, 10),
             ),
-            borderRadius: BorderRadius.circular(26),
-            boxShadow: [
-              BoxShadow(
-                color: AppTheme.primaryColor.withOpacity(0.30),
-                blurRadius: 22,
-                offset: const Offset(0, 12),
-              ),
-            ],
-          ),
-          child: const Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.grid_view_rounded, color: Colors.white, size: 28),
-              SizedBox(width: 14),
-              Text(
-                'Të gjitha mjetet',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 19,
-                  fontWeight: FontWeight.w900,
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () => Navigator.pushNamed(context, '/tools'),
+            borderRadius: BorderRadius.circular(24),
+            splashColor: Colors.white.withOpacity(0.2),
+            highlightColor: Colors.white.withOpacity(0.1),
+            child: Ink(
+              height: 85,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                gradient: const LinearGradient(
+                  colors: [AppTheme.primaryColor, Color(0xFFFDB5D1)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
               ),
-            ],
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.25),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: const Icon(
+                        Icons.grid_view_rounded,
+                        color: Colors.white,
+                        size: 32,
+                      ),
+                    ),
+                    const SizedBox(width: 20),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Të gjitha mjetet',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Zbulo çdo gjë që të duhet',
+                            style: TextStyle(
+                              color: Colors.white.withOpacity(0.9),
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.2),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        color: Colors.white,
+                        size: 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -194,18 +422,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           _buildSectionHeader(
                             context,
                             'Mjetet e Shpejta',
-                            onTap: () => Navigator.pushNamed(context, '/tools'),
                           ),
                           const SizedBox(height: 16),
                           _buildQuickActions(context),
+                          const SizedBox(height: 8),
+                          _buildAllToolsButton(context),
+                          const SizedBox(height: 32),
+                          _buildBabyGrowthCard(context, weekData),
                           const SizedBox(height: 24),
                           _buildAIAndForumCards(context),
                           const SizedBox(height: 24),
+                          _buildWhoGuidelinesCard(context),
+                          const SizedBox(height: 24),
                           const BannerAdWidget(),
-                          const SizedBox(height: 32),
-                          _buildSectionHeader(context, 'Zhvillimi i Bebes'),
-                          const SizedBox(height: 16),
-                          _buildBabyGrowthCard(context, weekData),
                           const SizedBox(height: 100),
                         ],
                       ),
@@ -419,10 +648,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return GridView.count(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      crossAxisCount: 4,
-      mainAxisSpacing: 16,
-      crossAxisSpacing: 16,
-      childAspectRatio: 0.82,
+      crossAxisCount: 2,
+      mainAxisSpacing: 20,
+      crossAxisSpacing: 20,
+      childAspectRatio: 1.0,
       children: [
         _buildActionItem(context, 'Kamera', '/photos', 'camera'),
         _buildActionItem(context, 'Pesha', '/weight', 'weight'),
@@ -439,44 +668,55 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Widget _buildActionItem(BuildContext context, String label, String route, String iconName) {
     return GestureDetector(
       onTap: () => Navigator.pushNamed(context, route),
-      child: Column(
-        children: [
-          Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(22),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.04),
-                    blurRadius: 12,
-                    offset: const Offset(0, 6),
-                  )
-                ],
-              ),
-              child: Center(
-                child: Image.asset(
-                  'assets/icon/3d/$iconName.png',
-                  height: 38,
-                  width: 38,
-                  errorBuilder: (context, error, stackTrace) => const Icon(Icons.apps, color: AppTheme.primaryColor),
+      child: Container(
+        decoration: AppTheme.softCardDecoration.copyWith(
+          borderRadius: BorderRadius.circular(32),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(32),
+          child: Stack(
+            children: [
+              Positioned(
+                right: -15,
+                top: -15,
+                child: CircleAvatar(
+                  radius: 40,
+                  backgroundColor: AppTheme.primaryColor.withOpacity(0.04),
                 ),
               ),
-            ),
+              Padding(
+                padding: const EdgeInsets.all(22.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Center(
+                        child: Image.asset(
+                          'assets/icon/3d/$iconName.png',
+                          fit: BoxFit.contain,
+                          errorBuilder: (context, error, stackTrace) => 
+                              const Icon(Icons.apps, color: AppTheme.primaryColor, size: 48),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      label,
+                      style: const TextStyle(
+                        color: AppTheme.textPrimary,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 15,
+                        letterSpacing: -0.4,
+                      ),
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: AppTheme.textPrimary,
-              fontWeight: FontWeight.w700,
-              fontSize: 11,
-            ),
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -544,78 +784,297 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
+  // 🔥 PREMIUM BABY DEVELOPMENT FEATURED SECTION
   Widget _buildBabyGrowthCard(BuildContext context, WeekData data) {
     final int displayWeek = data.week.clamp(1, 40);
 
-    return Container(
-      decoration: AppTheme.softCardDecoration,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => WeekDetailScreen(weekData: data)),
-            );
-          },
-          borderRadius: BorderRadius.circular(24),
-          child: Padding(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              children: [
-                Row(
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.98, end: 1.0),
+      duration: const Duration(milliseconds: 800),
+      curve: Curves.easeOutBack,
+      builder: (context, value, child) => Transform.scale(scale: value, child: child),
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 16),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFFFFD1DC).withOpacity(0.5),
+              blurRadius: 30,
+              offset: const Offset(0, 15),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(28),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => WeekDetailScreen(weekData: data)),
+                );
+              },
+              child: Ink(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      const Color(0xFFFFE1EA),
+                      const Color(0xFFFFF0F5),
+                      const Color(0xFFFFD1DC).withOpacity(0.8),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                ),
+                child: Stack(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppTheme.primaryColor.withOpacity(0.08),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Image.asset(
-                        'assets/fruits/week_$displayWeek.png',
-                        width: 56,
-                        height: 56,
-                        errorBuilder: (context, error, stackTrace) => const Icon(Icons.child_care, size: 40, color: AppTheme.primaryColor),
+                    // Background Watermark & Decorative Icons
+                    Positioned(
+                      right: -20,
+                      top: -10,
+                      child: Icon(
+                        Icons.child_care_rounded,
+                        size: 180,
+                        color: Colors.white.withOpacity(0.15),
                       ),
                     ),
-                    const SizedBox(width: 20),
-                    Expanded(
+                    Positioned(
+                      left: 20,
+                      bottom: 40,
+                      child: Icon(
+                        Icons.wb_cloudy_rounded,
+                        size: 60,
+                        color: Colors.white.withOpacity(0.1),
+                      ),
+                    ),
+                    Positioned(
+                      right: 100,
+                      top: 40,
+                      child: Icon(
+                        Icons.star_rounded,
+                        size: 24,
+                        color: Colors.white.withOpacity(0.2),
+                      ),
+                    ),
+                    Positioned(
+                      left: 120,
+                      top: 20,
+                      child: Icon(
+                        Icons.star_rounded,
+                        size: 16,
+                        color: Colors.white.withOpacity(0.1),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(26.0),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            'Java ${data.week}',
-                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppTheme.primaryColor),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.5),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(color: Colors.white.withOpacity(0.4), width: 1),
+                                ),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.auto_awesome, color: AppTheme.primaryColor, size: 14),
+                                    SizedBox(width: 8),
+                                    Text(
+                                      'Ndjek zhvillimin javor të foshnjës',
+                                      style: TextStyle(
+                                        color: AppTheme.textPrimary,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0.5,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const Icon(Icons.favorite_rounded, color: Colors.white, size: 22),
+                            ],
                           ),
-                          Text(
-                            'Bebi është sa një ${babySizeNames[displayWeek] ?? ""}',
-                            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 17, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
+                          const SizedBox(height: 24),
+                          const Text(
+                            'Zhvillimi i bebes',
+                            style: TextStyle(
+                              color: AppTheme.textPrimary,
+                              fontSize: 28,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: -1.0,
+                              height: 1.1,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          const Text(
+                            'Çdo javë sjell ndryshime të reja',
+                            style: TextStyle(
+                              color: AppTheme.textSecondary,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 30),
+                          Container(
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.85),
+                              borderRadius: BorderRadius.circular(24),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.03),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
+                                )
+                              ],
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 70,
+                                  height: 70,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(color: AppTheme.primaryColor.withOpacity(0.1), width: 2),
+                                  ),
+                                  child: Center(
+                                    child: Image.asset(
+                                      'assets/fruits/week_$displayWeek.png',
+                                      width: 50,
+                                      height: 50,
+                                      errorBuilder: (context, error, stackTrace) =>
+                                          const Icon(Icons.child_care, size: 35, color: AppTheme.primaryColor),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 20),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'JAVA $displayWeek',
+                                        style: const TextStyle(
+                                          color: AppTheme.primaryColor,
+                                          fontWeight: FontWeight.w900,
+                                          fontSize: 12,
+                                          letterSpacing: 1.2,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        'Bebi është sa një ${babySizeNames[displayWeek] ?? ""}',
+                                        style: const TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w900,
+                                          color: AppTheme.textPrimary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Row(
+                            children: [
+                              _buildStatBadge(Icons.monitor_weight_outlined, '~${data.babyWeight}'),
+                              const SizedBox(width: 12),
+                              _buildStatBadge(Icons.straighten_rounded, '~${data.babyLength}'),
+                            ],
+                          ),
+                          const SizedBox(height: 32),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 14),
+                                decoration: BoxDecoration(
+                                  color: AppTheme.primaryColor,
+                                  borderRadius: BorderRadius.circular(18),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppTheme.primaryColor.withOpacity(0.35),
+                                      blurRadius: 12,
+                                      offset: const Offset(0, 6),
+                                    )
+                                  ],
+                                ),
+                                child: const Text(
+                                  'Shiko zhvillimin',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.05),
+                                      blurRadius: 8,
+                                    )
+                                  ],
+                                ),
+                                child: const Icon(
+                                  Icons.arrow_forward_ios_rounded,
+                                  color: AppTheme.primaryColor,
+                                  size: 16,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
                     ),
-                    const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppTheme.textTertiary),
                   ],
                 ),
-                const SizedBox(height: 24),
-                Container(
-                  padding: const EdgeInsets.symmetric(vertical: 20),
-                  decoration: BoxDecoration(
-                    color: AppTheme.backgroundColor.withOpacity(0.7),
-                    borderRadius: BorderRadius.circular(22),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      _buildInfoItem(Icons.monitor_weight_outlined, 'Pesha', '~${data.babyWeight}'),
-                      Container(width: 1.5, height: 25, color: AppTheme.textTertiary.withOpacity(0.2)),
-                      _buildInfoItem(Icons.straighten_rounded, 'Gjatësia', '~${data.babyLength}'),
-                    ],
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatBadge(IconData icon, String value) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.6),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Colors.white.withOpacity(0.5)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 16, color: AppTheme.primaryColor),
+            const SizedBox(width: 10),
+            Text(
+              value,
+              style: const TextStyle(
+                fontWeight: FontWeight.w900,
+                fontSize: 14,
+                color: AppTheme.textPrimary,
+              ),
+            ),
+          ],
         ),
       ),
     );
