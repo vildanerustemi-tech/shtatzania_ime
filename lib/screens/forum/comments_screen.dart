@@ -70,13 +70,16 @@ class _CommentsScreenState extends State<CommentsScreen> {
       });
 
       final postRef = _db.collection('forum_posts').doc(widget.postId);
-      await postRef.set({
+      await postRef.update({
         'commentCount': FieldValue.increment(1),
-      }, SetOptions(merge: true));
+      });
 
       _commentController.clear();
       if (mounted) {
         FocusScope.of(context).unfocus();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Komenti u shtua me sukses')),
+        );
       }
     } catch (e) {
       if (mounted) {
@@ -177,9 +180,9 @@ class _CommentsScreenState extends State<CommentsScreen> {
             onPressed: () async {
               await _db.collection('forum_comments').doc(commentId).delete();
               final postRef = _db.collection('forum_posts').doc(widget.postId);
-              await postRef.set({
+              await postRef.update({
                 'commentCount': FieldValue.increment(-1),
-              }, SetOptions(merge: true));
+              });
               if (mounted) Navigator.pop(context);
             },
             child: const Text('Fshi', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
@@ -195,40 +198,17 @@ class _CommentsScreenState extends State<CommentsScreen> {
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
         title: const Text('Diskutimi'),
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppTheme.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
       ),
       body: Column(
         children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border(bottom: BorderSide(color: AppTheme.backgroundColor, width: 2)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'POSTIMI',
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    color: AppTheme.primaryColor,
-                    letterSpacing: 1,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  widget.postTitle,
-                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
-                ),
-              ],
-            ),
-          ),
+          _buildPostContentHeader(),
           Expanded(
             child: StreamBuilder<QuerySnapshot>(
               stream: _db
@@ -241,7 +221,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
                   return const Center(child: Text('Ndodhi një gabim gjatë ngarkimit.'));
                 }
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
+                  return _buildSkeletonComments();
                 }
 
                 final docs = snapshot.data?.docs ?? [];
@@ -252,27 +232,11 @@ class _CommentsScreenState extends State<CommentsScreen> {
                     .toList();
 
                 if (comments.isEmpty) {
-                  return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(24),
-                          decoration: BoxDecoration(
-                            color: AppTheme.primaryColor.withOpacity(0.05),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(Icons.chat_bubble_outline_rounded, size: 48, color: AppTheme.primaryColor.withOpacity(0.3)),
-                        ),
-                        const SizedBox(height: 16),
-                        const Text('Nuk ka komente ende.', style: TextStyle(color: AppTheme.textTertiary, fontWeight: FontWeight.w500)),
-                      ],
-                    ),
-                  );
+                  return _buildEmptyComments();
                 }
 
                 return ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 100),
+                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 100),
                   physics: const BouncingScrollPhysics(),
                   itemCount: comments.length,
                   itemBuilder: (context, index) {
@@ -288,104 +252,295 @@ class _CommentsScreenState extends State<CommentsScreen> {
     );
   }
 
-  Widget _buildCommentItem(ForumComment comment) {
-    final bool isOwner = _authService.currentUser?.uid == comment.userId;
+  Widget _buildPostContentHeader() {
+    return StreamBuilder<DocumentSnapshot>(
+      stream: _db.collection('forum_posts').doc(widget.postId).snapshots(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData || !snapshot.data!.exists) {
+          return const SizedBox.shrink();
+        }
+        
+        final data = snapshot.data!.data() as Map<String, dynamic>;
+        final content = data['content'] ?? '';
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 24.0),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          UserAvatar(
-            photoUrl: comment.userPhotoUrl,
-            displayName: comment.userName,
-            radius: 18,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: const BorderRadius.only(
-                      topRight: Radius.circular(20),
-                      bottomLeft: Radius.circular(20),
-                      bottomRight: Radius.circular(20),
-                    ),
-                    boxShadow: [AppTheme.softShadow],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            comment.userName,
-                            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: AppTheme.textPrimary),
-                          ),
-                          GestureDetector(
-                            onTapDown: (details) {
-                              showMenu(
-                                context: context,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                                position: RelativeRect.fromLTRB(
-                                  details.globalPosition.dx,
-                                  details.globalPosition.dy,
-                                  details.globalPosition.dx,
-                                  details.globalPosition.dy,
-                                ),
-                                items: isOwner ? [
-                                  const PopupMenuItem(value: 'edit', child: Text('Ndrysho')),
-                                  const PopupMenuItem(value: 'delete', child: Text('Fshi', style: TextStyle(color: Colors.redAccent))),
-                                ] : [
-                                  const PopupMenuItem(value: 'report', child: Text('Raporto Përmbajtjen')),
-                                  const PopupMenuItem(value: 'block', child: Text('Blloko Përdoruesin', style: TextStyle(color: Colors.redAccent))),
-                                ],
-                              ).then((value) {
-                                if (value == 'edit') _showEditCommentDialog(comment);
-                                if (value == 'delete') _showDeleteCommentConfirmation(comment.id);
-                                if (value == 'report') _showReportDialog(comment.id, comment.userId);
-                                if (value == 'block') {
-                                  _blockUser(comment.userId, comment.userName);
-                                }
-                              });
-                            },
-                            child: const Icon(Icons.more_horiz_rounded, size: 18, color: AppTheme.textTertiary),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        comment.content,
-                        style: const TextStyle(fontSize: 14, color: AppTheme.textSecondary, height: 1.5, fontWeight: FontWeight.w500),
-                      ),
-                      if (comment.updatedAt != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 6.0),
-                          child: Text(
-                            '(e përditësuar)',
-                            style: TextStyle(fontSize: 9, color: AppTheme.textTertiary, fontStyle: FontStyle.italic),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(left: 8.0, top: 6.0),
-                  child: Text(
-                    DateFormat('dd/MM HH:mm').format(comment.createdAt),
-                    style: const TextStyle(color: AppTheme.textTertiary, fontSize: 10, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ],
+        return Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: const BorderRadius.only(
+              bottomLeft: Radius.circular(32),
+              bottomRight: Radius.circular(32),
             ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.03),
+                blurRadius: 15,
+                offset: const Offset(0, 5),
+              )
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 4,
+                    height: 18,
+                    decoration: BoxDecoration(
+                      color: AppTheme.primaryColor,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Text(
+                    'DISKUTIMI',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w900,
+                      color: AppTheme.primaryColor,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                content,
+                style: const TextStyle(
+                  fontSize: 15, 
+                  fontWeight: FontWeight.w600, 
+                  color: AppTheme.textPrimary,
+                  height: 1.5,
+                ),
+              ),
+            ],
+          ),
+        );
+      }
+    );
+  }
+
+  Widget _buildEmptyComments() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(28),
+            decoration: BoxDecoration(
+              color: AppTheme.primaryColor.withOpacity(0.06),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(Icons.chat_bubble_outline_rounded, size: 56, color: AppTheme.primaryColor.withOpacity(0.3)),
+          ),
+          const SizedBox(height: 20),
+          const Text(
+            'Asnjë koment ende',
+            style: TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w700, fontSize: 16),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Bëhu e para që jep një mendim ose këshillë.',
+            style: TextStyle(color: AppTheme.textSecondary, fontSize: 14),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildSkeletonComments() {
+    return ListView.builder(
+      padding: const EdgeInsets.all(20),
+      itemCount: 5,
+      itemBuilder: (context, index) => Padding(
+        padding: const EdgeInsets.only(bottom: 24),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CircleAvatar(radius: 18, backgroundColor: Colors.grey[100]),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Container(
+                height: 60,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCommentItem(ForumComment comment) {
+    final bool isMe = _authService.currentUser?.uid == comment.userId;
+    final bool isOwner = isMe;
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.0, end: 1.0),
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeOutQuint,
+      builder: (context, value, child) {
+        return Opacity(
+          opacity: value,
+          child: Transform.translate(
+            offset: Offset(0, 10 * (1 - value)),
+            child: child,
+          ),
+        );
+      },
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 20.0),
+        child: Row(
+          mainAxisAlignment: isMe ? MainAxisAlignment.end : MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            if (!isMe) ...[
+              UserAvatar(
+                photoUrl: comment.userPhotoUrl,
+                displayName: comment.userName,
+                radius: 17,
+              ),
+              const SizedBox(width: 10),
+            ],
+            Flexible(
+              child: Column(
+                crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                children: [
+                  if (!isMe)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 10, bottom: 4),
+                      child: Text(
+                        comment.userName,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
+                          color: AppTheme.textSecondary.withOpacity(0.8),
+                        ),
+                      ),
+                    ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.of(context).size.width * 0.75,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isMe ? AppTheme.primaryColor : Colors.white,
+                      borderRadius: BorderRadius.only(
+                        topLeft: const Radius.circular(22),
+                        topRight: const Radius.circular(22),
+                        bottomLeft: Radius.circular(isMe ? 22 : 4),
+                        bottomRight: Radius.circular(isMe ? 4 : 22),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: isMe 
+                              ? AppTheme.primaryColor.withOpacity(0.2) 
+                              : Colors.black.withOpacity(0.04),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        )
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          comment.content,
+                          style: TextStyle(
+                            fontSize: 15,
+                            color: isMe ? Colors.white : AppTheme.textPrimary,
+                            height: 1.4,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        if (comment.updatedAt != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4.0),
+                            child: Text(
+                              '(e përditësuar)',
+                              style: TextStyle(
+                                fontSize: 9,
+                                color: isMe ? Colors.white70 : AppTheme.textTertiary,
+                                fontStyle: FontStyle.italic,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.only(
+                      left: isMe ? 0 : 8,
+                      right: isMe ? 8 : 0,
+                      top: 6,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (isMe) ...[
+                          _buildCommentMore(comment, isMe),
+                          const SizedBox(width: 6),
+                        ],
+                        Text(
+                          DateFormat('HH:mm').format(comment.createdAt),
+                          style: TextStyle(
+                            color: AppTheme.textTertiary.withOpacity(0.8),
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        if (!isMe) ...[
+                          const SizedBox(width: 6),
+                          _buildCommentMore(comment, isMe),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (isMe) const SizedBox(width: 4),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCommentMore(ForumComment comment, bool isOwner) {
+    return GestureDetector(
+      onTapDown: (details) {
+        showMenu(
+          context: context,
+          elevation: 8,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          position: RelativeRect.fromLTRB(
+            details.globalPosition.dx,
+            details.globalPosition.dy,
+            details.globalPosition.dx,
+            details.globalPosition.dy,
+          ),
+          items: isOwner ? [
+            const PopupMenuItem(value: 'edit', child: Row(children: [Icon(Icons.edit_outlined, size: 18), SizedBox(width: 8), Text('Ndrysho')])),
+            const PopupMenuItem(value: 'delete', child: Row(children: [Icon(Icons.delete_outline_rounded, size: 18, color: Colors.red), SizedBox(width: 8), Text('Fshi', style: TextStyle(color: Colors.red))])),
+          ] : [
+            const PopupMenuItem(value: 'report', child: Row(children: [Icon(Icons.flag_outlined, size: 18), SizedBox(width: 8), Text('Raporto')])),
+            const PopupMenuItem(value: 'block', child: Row(children: [Icon(Icons.block_flipped, size: 18, color: Colors.red), SizedBox(width: 8), Text('Blloko', style: TextStyle(color: Colors.red))])),
+          ],
+        ).then((value) {
+          if (value == 'edit') _showEditCommentDialog(comment);
+          if (value == 'delete') _showDeleteCommentConfirmation(comment.id);
+          if (value == 'report') _showReportDialog(comment.id, comment.userId);
+          if (value == 'block') {
+            _blockUser(comment.userId, comment.userName);
+          }
+        });
+      },
+      child: const Icon(Icons.more_horiz_rounded, size: 18, color: AppTheme.textTertiary),
     );
   }
 
@@ -394,16 +549,20 @@ class _CommentsScreenState extends State<CommentsScreen> {
       padding: EdgeInsets.only(
         left: 20,
         right: 20,
-        top: 12,
-        bottom: MediaQuery.of(context).padding.bottom + 16,
+        top: 16,
+        bottom: MediaQuery.of(context).padding.bottom + 20,
       ),
       decoration: BoxDecoration(
         color: Colors.white,
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(32),
+          topRight: Radius.circular(32),
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, -4),
+            color: Colors.black.withOpacity(0.06),
+            blurRadius: 20,
+            offset: const Offset(0, -5),
           ),
         ],
       ),
@@ -413,15 +572,16 @@ class _CommentsScreenState extends State<CommentsScreen> {
             child: Container(
               decoration: BoxDecoration(
                 color: AppTheme.backgroundColor,
-                borderRadius: BorderRadius.circular(28),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: Colors.black.withOpacity(0.03)),
               ),
               child: TextField(
                 controller: _commentController,
                 maxLines: null,
-                style: const TextStyle(fontSize: 15),
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
                 decoration: const InputDecoration(
-                  hintText: 'Shto një koment...',
-                  hintStyle: TextStyle(color: AppTheme.textTertiary, fontSize: 14),
+                  hintText: 'Shto një mendim...',
+                  hintStyle: TextStyle(color: AppTheme.textTertiary, fontSize: 14, fontWeight: FontWeight.w500),
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
@@ -432,16 +592,26 @@ class _CommentsScreenState extends State<CommentsScreen> {
           ),
           const SizedBox(width: 12),
           _isSubmitting
-              ? const SizedBox(width: 32, height: 32, child: CircularProgressIndicator(strokeWidth: 2))
+              ? const SizedBox(width: 48, height: 48, child: Center(child: CircularProgressIndicator(strokeWidth: 3)))
               : GestureDetector(
                   onTap: _submitComment,
                   child: Container(
                     height: 48,
                     width: 48,
                     decoration: BoxDecoration(
-                      color: AppTheme.primaryColor,
+                      gradient: LinearGradient(
+                        colors: [AppTheme.primaryColor, AppTheme.primaryColor.withOpacity(0.8)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
                       shape: BoxShape.circle,
-                      boxShadow: [AppTheme.primaryShadow],
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppTheme.primaryColor.withOpacity(0.3),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        )
+                      ],
                     ),
                     child: const Icon(Icons.send_rounded, color: Colors.white, size: 20),
                   ),

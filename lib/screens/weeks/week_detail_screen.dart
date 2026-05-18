@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:shtatzania_ime_new/models/week_data.dart';
 import 'package:shtatzania_ime_new/utils/week_image_mapper.dart';
 import 'package:shtatzania_ime_new/data/pregnancy_data.dart';
@@ -43,6 +44,17 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
         _isExpanded = false;
       });
       _logAnalytics();
+    }
+  }
+
+  Future<void> _launchURL(String urlString) async {
+    final Uri url = Uri.parse(urlString);
+    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Nuk mund të hapej lidhja: $urlString')),
+        );
+      }
     }
   }
 
@@ -115,6 +127,8 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
                       const Color(0xFFFBA85C),
                     ),
                   ],
+                  const SizedBox(height: 40),
+                  _buildDisclaimerSection(),
                 ],
               ),
             ),
@@ -361,6 +375,101 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildDisclaimerSection() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: AppTheme.primaryColor.withOpacity(0.05),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppTheme.primaryColor.withOpacity(0.1)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Disclaimer:',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: AppTheme.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Ky përmbajtje është vetëm për qëllime informative dhe nuk zëvendëson këshillën, diagnozën apo trajtimin profesional mjekësor.',
+            style: TextStyle(
+              fontSize: 14,
+              color: AppTheme.textSecondary,
+              height: 1.5,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 24),
+          const Text(
+            'Burimet:',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: AppTheme.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          _buildSourceItem(
+            'NHS Pregnancy Guide',
+            'https://www.nhs.uk/pregnancy/',
+          ),
+          const SizedBox(height: 16),
+          _buildSourceItem(
+            'Mayo Clinic Pregnancy Week by Week',
+            'https://www.mayoclinic.org',
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSourceItem(String title, String url) {
+    return InkWell(
+      onTap: () => _launchURL(url),
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Text('• ', style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryColor)),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: 12),
+              child: Text(
+                url,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppTheme.primaryColor,
+                  decoration: TextDecoration.underline,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

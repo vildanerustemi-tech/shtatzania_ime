@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:shtatzania_ime_new/firebase_options.dart';
 import 'package:shtatzania_ime_new/services/notification_service.dart';
 import 'package:shtatzania_ime_new/services/ad_service.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
@@ -72,9 +73,14 @@ class _PregnancyAppState extends State<PregnancyApp> {
 
   Future<void> _initializeServices() async {
     try {
-      await Firebase.initializeApp();
-
-
+      // Unified initialization using DefaultFirebaseOptions
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+      debugPrint("🔥 FIREBASE PROJECT: ${Firebase.app().options.projectId}");
+      debugPrint("🔥 FIREBASE APP ID: ${Firebase.app().options.appId}");
+      // Debug log to verify project sync
+      debugPrint("FIREBASE INITIALIZED: ${Firebase.app().options.projectId}");
 
       await NotificationService().init();
       

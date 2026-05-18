@@ -25,6 +25,7 @@ class _ForumScreenState extends State<ForumScreen> {
   
   String _selectedCategory = 'Të gjitha';
   List<String> _blockedUsers = [];
+  final Set<String> _processingLikes = {};
 
   final List<String> _categories = [
     'Të gjitha',
@@ -116,8 +117,58 @@ class _ForumScreenState extends State<ForumScreen> {
     }
   }
 
+  void _toggleLike(ForumPost post, bool isCurrentlyLiked) async {
+    final user = _authService.currentUser;
+    if (user == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Ju lutem hyni në llogari për të pëlqyer')),
+        );
+      }
+      return;
+    }
+
+    if (_processingLikes.contains(post.id)) return;
+
+    setState(() {
+      _processingLikes.add(post.id);
+    });
+
+    try {
+      final postRef = _db.collection('forum_posts').doc(post.id);
+      final likeRef = postRef.collection('likes').doc(user.uid);
+
+      final batch = _db.batch();
+
+      if (isCurrentlyLiked) {
+        batch.delete(likeRef);
+        batch.update(postRef, {'likes': FieldValue.increment(-1)});
+      } else {
+        batch.set(likeRef, {
+          'userId': user.uid, 
+          'timestamp': FieldValue.serverTimestamp()
+        });
+        batch.update(postRef, {'likes': FieldValue.increment(1)});
+      }
+
+      await batch.commit();
+    } catch (e) {
+      debugPrint("Error toggling like: $e");
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Ndodhi një gabim: $e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _processingLikes.remove(post.id);
+        });
+      }
+    }
+  }
+
   void _showEditPostDialog(ForumPost post) {
-    final titleController = TextEditingController(text: post.title);
     final contentController = TextEditingController(text: post.content);
 
     showDialog(
@@ -130,14 +181,12 @@ class _ForumScreenState extends State<ForumScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
-                controller: titleController,
-                decoration: const InputDecoration(labelText: 'Titulli'),
-              ),
-              const SizedBox(height: 16),
-              TextField(
                 controller: contentController,
                 maxLines: 5,
-                decoration: const InputDecoration(labelText: 'Përmbajtja'),
+                decoration: const InputDecoration(
+                  labelText: 'Përmbajtja',
+                  border: OutlineInputBorder(),
+                ),
               ),
             ],
           ),
@@ -149,17 +198,20 @@ class _ForumScreenState extends State<ForumScreen> {
           ),
           ElevatedButton(
             onPressed: () async {
-              if (titleController.text.trim().isEmpty || contentController.text.trim().isEmpty) {
+              if (contentController.text.trim().isEmpty) {
                 return;
               }
-              await _db.collection('forum_posts').doc(post.id).set({
-                'title': titleController.text.trim(),
+              await _db.collection('forum_posts').doc(post.id).update({
                 'content': contentController.text.trim(),
                 'updatedAt': FieldValue.serverTimestamp(),
-              }, SetOptions(merge: true));
+              });
               if (mounted) Navigator.pop(context);
             },
-            style: ElevatedButton.styleFrom(minimumSize: const Size(80, 40)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.primaryColor,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
             child: const Text('Ruaj'),
           ),
         ],
@@ -195,98 +247,116 @@ class _ForumScreenState extends State<ForumScreen> {
     );
   }
 
+  void _navigateToComments(ForumPost post) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+          builder: (context) => CommentsScreen(
+            postId: post.id,
+            postTitle: post.title,
+          )
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
-      body: CustomScrollView(
-        physics: const BouncingScrollPhysics(),
-        slivers: [
-          SliverAppBar(
-            expandedHeight: 100.0,
-            floating: false,
-            pinned: true,
-            backgroundColor: AppTheme.backgroundColor,
-            surfaceTintColor: AppTheme.backgroundColor,
-            elevation: 0,
-            flexibleSpace: FlexibleSpaceBar(
-              title: Text(
-                'Komuniteti',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: AppTheme.textPrimary,
-                ),
-              ),
-              centerTitle: false,
-              titlePadding: const EdgeInsets.only(left: 24, bottom: 16),
-            ),
-          ),
-          SliverToBoxAdapter(
-            child: Column(
-              children: [
-                const BannerAdWidget(),
-                _buildSafetyNotice(),
-                _buildCategories(),
-              ],
-            ),
-          ),
-          StreamBuilder<QuerySnapshot>(
-            stream: _db
-                .collection('forum_posts')
-                .orderBy('createdAt', descending: true)
-                .snapshots(),
-            builder: (context, snapshot) {
-              if (snapshot.hasError) {
-                return const SliverFillRemaining(
-                  child: Center(child: Text('Ndodhi një gabim gjatë ngarkimit.')),
-                );
-              }
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const SliverFillRemaining(
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              }
-              if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                return SliverFillRemaining(child: _buildEmptyState());
-              }
-
-              var posts = snapshot.data!.docs
-                  .map((doc) => ForumPost.fromFirestore(doc))
-                  .where((post) => !_blockedUsers.contains(post.userId))
-                  .toList();
-
-              if (_selectedCategory != 'Të gjitha') {
-                posts = posts.where((p) => p.category == _selectedCategory).toList();
-              }
-
-              if (posts.isEmpty) return SliverFillRemaining(child: _buildEmptyState());
-
-              const int adInterval = 5;
-
-              return SliverPadding(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 100),
-                sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      if (index != 0 && index % (adInterval + 1) == adInterval) {
-                        return const Padding(
-                          padding: EdgeInsets.only(bottom: 24.0),
-                          child: BannerAdWidget(),
-                        );
-                      }
-
-                      final postIndex = index - (index ~/ (adInterval + 1));
-                      if (postIndex >= posts.length) return null;
-
-                      return _buildPostCard(context, posts[postIndex]);
-                    },
-                    childCount: posts.length + (posts.length ~/ adInterval),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          _loadBlockedUsers();
+          await Future.delayed(const Duration(seconds: 1));
+        },
+        color: AppTheme.primaryColor,
+        child: CustomScrollView(
+          physics: const BouncingScrollPhysics(),
+          slivers: [
+            SliverAppBar(
+              expandedHeight: 120.0,
+              floating: true,
+              pinned: true,
+              backgroundColor: AppTheme.backgroundColor,
+              surfaceTintColor: AppTheme.backgroundColor,
+              elevation: 0,
+              flexibleSpace: FlexibleSpaceBar(
+                title: Text(
+                  'Komuniteti',
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w900,
+                    color: AppTheme.textPrimary,
+                    fontSize: 22,
                   ),
                 ),
-              );
-            },
-          ),
-        ],
+                centerTitle: false,
+                titlePadding: const EdgeInsets.only(left: 24, bottom: 16),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: Column(
+                children: [
+                  const BannerAdWidget(),
+                  _buildSafetyNotice(),
+                  _buildCategories(),
+                ],
+              ),
+            ),
+            StreamBuilder<QuerySnapshot>(
+              stream: _db
+                  .collection('forum_posts')
+                  .orderBy('createdAt', descending: false)
+                  .snapshots(),
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return const SliverFillRemaining(
+                    child: Center(child: Text('Ndodhi një gabim gjatë ngarkimit.')),
+                  );
+                }
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return _buildSkeletonLoader();
+                }
+                if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                  return SliverFillRemaining(child: _buildEmptyState());
+                }
+
+                var posts = snapshot.data!.docs
+                    .map((doc) => ForumPost.fromFirestore(doc))
+                    .where((post) => !_blockedUsers.contains(post.userId))
+                    .toList();
+
+                if (_selectedCategory != 'Të gjitha') {
+                  posts = posts.where((p) => p.category == _selectedCategory).toList();
+                }
+
+                if (posts.isEmpty) return SliverFillRemaining(child: _buildEmptyState());
+
+                const int adInterval = 6;
+
+                return SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                        if (index != 0 && index % (adInterval + 1) == adInterval) {
+                          return const Padding(
+                            padding: EdgeInsets.only(bottom: 24.0),
+                            child: BannerAdWidget(),
+                          );
+                        }
+
+                        final postIndex = index - (index ~/ (adInterval + 1));
+                        if (postIndex >= posts.length) return null;
+
+                        return _buildPostCard(context, posts[postIndex]);
+                      },
+                      childCount: posts.length + (posts.length ~/ adInterval),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
@@ -302,30 +372,81 @@ class _ForumScreenState extends State<ForumScreen> {
           );
         },
         backgroundColor: AppTheme.primaryColor,
-        elevation: 4,
-        icon: const Icon(Icons.add_rounded, color: Colors.white),
-        label: const Text('Posto', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        elevation: 6,
+        icon: const Icon(Icons.add_rounded, color: Colors.white, size: 28),
+        label: const Text('Nis një bisedë', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      ),
+    );
+  }
+
+  Widget _buildSkeletonLoader() {
+    return SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      sliver: SliverList(
+        delegate: SliverChildBuilderDelegate(
+          (context, index) => Container(
+            margin: const EdgeInsets.only(bottom: 20),
+            height: 180,
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.6),
+              borderRadius: BorderRadius.circular(28),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Row(
+                    children: [
+                      CircleAvatar(radius: 20, backgroundColor: Colors.grey[200]),
+                      const SizedBox(width: 12),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(width: 100, height: 12, decoration: BoxDecoration(color: Colors.grey[100], borderRadius: BorderRadius.circular(4))),
+                          const SizedBox(height: 6),
+                          Container(width: 60, height: 8, decoration: BoxDecoration(color: Colors.grey[100], borderRadius: BorderRadius.circular(4))),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Container(width: double.infinity, height: 16, decoration: BoxDecoration(color: Colors.grey[100], borderRadius: BorderRadius.circular(4))),
+                ),
+                const SizedBox(height: 12),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Container(width: 200, height: 12, decoration: BoxDecoration(color: Colors.grey[100], borderRadius: BorderRadius.circular(4))),
+                ),
+              ],
+            ),
+          ),
+          childCount: 4,
+        ),
       ),
     );
   }
 
   Widget _buildSafetyNotice() {
     return Container(
-      padding: const EdgeInsets.all(12),
-      margin: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      margin: const EdgeInsets.fromLTRB(20, 0, 20, 24),
       decoration: BoxDecoration(
-        color: Colors.amber.withOpacity(0.05),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.amber.withOpacity(0.1)),
+        color: const Color(0xFFFFF9E6),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.amber.withOpacity(0.2)),
       ),
       child: const Row(
         children: [
-          Icon(Icons.info_outline_rounded, size: 16, color: Colors.amber),
-          SizedBox(width: 8),
+          Icon(Icons.security_rounded, size: 18, color: Colors.amber),
+          SizedBox(width: 12),
           Expanded(
             child: Text(
-              "Ju lutemi respektoni rregullat e komunitetit dhe shmangni përmbajtjen fyese ose të rreme.",
-              style: TextStyle(fontSize: 11, color: AppTheme.textSecondary, fontWeight: FontWeight.w500),
+              "Siguria juaj: Mos ndani të dhëna personale. Raportoni çdo përmbajtje të papërshtatshme.",
+              style: TextStyle(fontSize: 12, color: Color(0xFF7A5C00), fontWeight: FontWeight.w600, height: 1.4),
             ),
           ),
         ],
@@ -341,23 +462,23 @@ class _ForumScreenState extends State<ForumScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(32),
+              padding: const EdgeInsets.all(36),
               decoration: BoxDecoration(
-                color: AppTheme.primaryColor.withOpacity(0.05),
+                color: AppTheme.primaryColor.withOpacity(0.08),
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.forum_outlined, size: 64, color: AppTheme.primaryColor.withOpacity(0.3)),
+              child: Icon(Icons.forum_outlined, size: 72, color: AppTheme.primaryColor.withOpacity(0.4)),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 32),
             Text(
-              'Nuk ka postime ende',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppTheme.textSecondary),
+              'Nuk ka diskutime ende',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppTheme.textPrimary, fontWeight: FontWeight.w800),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             const Text(
-              'Bëhu e para që nis një bisedë me nënat e tjera.',
+              'Ji ti e para që frymëzon nënat e tjera duke nisur një bisedë rreth rrugëtimit tënd.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppTheme.textTertiary),
+              style: TextStyle(color: AppTheme.textSecondary, fontSize: 15, height: 1.5),
             ),
           ],
         ),
@@ -367,18 +488,18 @@ class _ForumScreenState extends State<ForumScreen> {
 
   Widget _buildCategories() {
     return Container(
-      height: 44,
-      margin: const EdgeInsets.only(bottom: 16),
+      height: 48,
+      margin: const EdgeInsets.only(bottom: 24),
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 24),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
         physics: const BouncingScrollPhysics(),
         itemCount: _categories.length,
         itemBuilder: (context, index) {
           final cat = _categories[index];
           final isSelected = _selectedCategory == cat;
           return Padding(
-            padding: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsets.only(right: 12),
             child: ChoiceChip(
               label: Text(cat),
               selected: isSelected,
@@ -389,17 +510,19 @@ class _ForumScreenState extends State<ForumScreen> {
               selectedColor: AppTheme.primaryColor,
               labelStyle: TextStyle(
                 color: isSelected ? Colors.white : AppTheme.textSecondary,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                fontSize: 13,
+                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                fontSize: 14,
               ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(24),
                 side: BorderSide(
-                  color: isSelected ? AppTheme.primaryColor : Colors.white,
-                  width: 1,
+                  color: isSelected ? AppTheme.primaryColor : Colors.transparent,
+                  width: 1.5,
                 ),
               ),
-              elevation: 0,
+              elevation: isSelected ? 4 : 0,
+              shadowColor: AppTheme.primaryColor.withOpacity(0.3),
               pressElevation: 0,
               showCheckmark: false,
             ),
@@ -411,145 +534,234 @@ class _ForumScreenState extends State<ForumScreen> {
 
   Widget _buildPostCard(BuildContext context, ForumPost post) {
     final bool isOwner = _authService.currentUser?.uid == post.userId;
+    final currentUserId = _authService.currentUser?.uid;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 20),
-      decoration: AppTheme.softCardDecoration,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (context) => CommentsScreen(
-                    postId: post.id,
-                    postTitle: post.title,
-                  )
-              ),
-            );
-          },
-          borderRadius: BorderRadius.circular(24),
-          child: Padding(
-            padding: const EdgeInsets.all(20.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    UserAvatar(
-                      photoUrl: post.userPhotoUrl,
-                      displayName: post.userName,
-                      radius: 20,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            post.userName,
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: AppTheme.textPrimary),
-                          ),
-                          Text(
-                            DateFormat('dd/MM HH:mm').format(post.createdAt),
-                            style: const TextStyle(color: AppTheme.textTertiary, fontSize: 11, fontWeight: FontWeight.w500),
-                          ),
-                        ],
+      margin: const EdgeInsets.only(bottom: 24),
+      decoration: AppTheme.softCardDecoration.copyWith(
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          )
+        ]
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header and Content Area - Clickable for navigation
+          InkWell(
+            onTap: () => _navigateToComments(post),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: AppTheme.primaryColor.withOpacity(0.2), width: 2),
+                        ),
+                        child: UserAvatar(
+                          photoUrl: post.userPhotoUrl,
+                          displayName: post.userName,
+                          radius: 22,
+                        ),
                       ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: AppTheme.primaryColor.withOpacity(0.08),
-                        borderRadius: BorderRadius.circular(10),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              post.userName,
+                              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppTheme.textPrimary, letterSpacing: -0.2),
+                            ),
+                            const SizedBox(height: 2),
+                            Row(
+                              children: [
+                                Icon(Icons.access_time_rounded, size: 12, color: AppTheme.textTertiary),
+                                const SizedBox(width: 4),
+                                Text(
+                                  DateFormat('dd MMM, HH:mm').format(post.createdAt),
+                                  style: const TextStyle(color: AppTheme.textTertiary, fontSize: 11, fontWeight: FontWeight.w600),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                      child: Text(
-                        post.category,
-                        style: const TextStyle(fontSize: 10, color: AppTheme.primaryColor, fontWeight: FontWeight.w800),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: AppTheme.primaryColor.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          post.category,
+                          style: const TextStyle(fontSize: 10, color: AppTheme.primaryColor, fontWeight: FontWeight.w900, letterSpacing: 0.5),
+                        ),
                       ),
-                    ),
-                    PopupMenuButton<String>(
-                      padding: EdgeInsets.zero,
-                      onSelected: (value) {
-                        if (value == 'edit') {
-                          _showEditPostDialog(post);
-                        } else if (value == 'delete') {
-                          _showDeleteConfirmation(post.id);
-                        } else if (value == 'report') {
-                          _showReportDialog(post.id, post.userId);
-                        } else if (value == 'block') {
-          _blockUser(post.userId, post.userName);
-          }
-                      },
-                      itemBuilder: (context) => isOwner ? [
-                        const PopupMenuItem(value: 'edit', child: Text('Ndrysho')),
-                        const PopupMenuItem(value: 'delete', child: Text('Fshi', style: TextStyle(color: Colors.red))),
-                      ] : [
-                        const PopupMenuItem(value: 'report', child: Text('Raporto Përmbajtjen')),
-                        const PopupMenuItem(value: 'block', child: Text('Blloko Përdoruesin', style: TextStyle(color: Colors.red))),
-                      ],
-                      icon: const Icon(Icons.more_horiz_rounded, size: 20, color: AppTheme.textTertiary),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  post.title,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  post.content,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.5),
-                ),
-                if (post.updatedAt != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6.0),
-                    child: Text(
-                      '(e përditësuar)',
-                      style: TextStyle(fontSize: 10, color: AppTheme.textTertiary, fontStyle: FontStyle.italic),
+                      const SizedBox(width: 4),
+                      _buildMoreOptions(post, isOwner),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    post.content,
+                    maxLines: 5,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      height: 1.6,
+                      fontSize: 15,
+                      color: AppTheme.textSecondary,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    _buildPostAction(Icons.favorite_outline_rounded, post.likes.toString(), AppTheme.primaryColor),
-                    const SizedBox(width: 24),
-                    _buildPostAction(Icons.chat_bubble_outline_rounded, post.commentCount.toString(), AppTheme.textSecondary),
-                    const Spacer(),
-                    const Text(
-                      'Shiko bisedën',
-                      style: TextStyle(color: AppTheme.primaryColor, fontSize: 12, fontWeight: FontWeight.w700),
+                  if (post.updatedAt != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8.0),
+                      child: Text(
+                        'Përditësuar kohët e fundit',
+                        style: TextStyle(fontSize: 10, color: AppTheme.textTertiary, fontStyle: FontStyle.italic, fontWeight: FontWeight.w600),
+                      ),
                     ),
-                    const SizedBox(width: 4),
-                    const Icon(Icons.arrow_forward_rounded, size: 14, color: AppTheme.primaryColor),
-                  ],
+                ],
+              ),
+            ),
+          ),
+          
+          // Action Area - Separated from the card's main tap area
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
+            child: Row(
+              children: [
+                if (currentUserId != null)
+                  StreamBuilder<DocumentSnapshot>(
+                    stream: _db.collection('forum_posts').doc(post.id).collection('likes').doc(currentUserId).snapshots(),
+                    builder: (context, snapshot) {
+                      final bool isLiked = snapshot.hasData && snapshot.data!.exists;
+                      return StreamBuilder<DocumentSnapshot>(
+                        stream: _db.collection('forum_posts').doc(post.id).snapshots(),
+                        builder: (context, postSnapshot) {
+                          int likesCount = post.likes;
+                          if (postSnapshot.hasData && postSnapshot.data != null && postSnapshot.data!.exists) {
+                            final data = postSnapshot.data!.data() as Map<String, dynamic>?;
+                            likesCount = data?['likes'] ?? 0;
+                          }
+                          return _buildPostAction(
+                            isLiked ? Icons.favorite_rounded : Icons.favorite_outline_rounded,
+                            likesCount.toString(),
+                            isLiked ? Colors.redAccent : AppTheme.textSecondary,
+                            onTap: () => _toggleLike(post, isLiked),
+                            isActive: isLiked,
+                          );
+                        }
+                      );
+                    }
+                  )
+                else
+                  _buildPostAction(
+                    Icons.favorite_outline_rounded, 
+                    post.likes.toString(), 
+                    AppTheme.textSecondary,
+                    onTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Ju lutem hyni në llogari për të pëlqyer')),
+                      );
+                    },
+                  ),
+                
+                const SizedBox(width: 12),
+                _buildPostAction(
+                  Icons.chat_bubble_outline_rounded,
+                  post.commentCount.toString(),
+                  AppTheme.textSecondary,
+                  onTap: () => _navigateToComments(post),
+                ),
+                const Spacer(),
+                TextButton(
+                  onPressed: () => _navigateToComments(post),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                  ),
+                  child: const Row(
+                    children: [
+                      Text(
+                        'Shiko Diskutimin',
+                        style: TextStyle(color: AppTheme.primaryColor, fontSize: 13, fontWeight: FontWeight.w800),
+                      ),
+                      SizedBox(width: 6),
+                      Icon(Icons.arrow_forward_ios_rounded, size: 12, color: AppTheme.primaryColor),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
-        ),
+        ],
       ),
     );
   }
 
-  Widget _buildPostAction(IconData icon, String count, Color color) {
-    return Row(
-      children: [
-        Icon(icon, size: 18, color: color.withOpacity(0.7)),
-        const SizedBox(width: 6),
-        Text(
-          count, 
-          style: const TextStyle(
-            color: AppTheme.textPrimary, 
-            fontSize: 13, 
-            fontWeight: FontWeight.w600
+  Widget _buildMoreOptions(ForumPost post, bool isOwner) {
+    return PopupMenuButton<String>(
+      padding: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      onSelected: (value) {
+        if (value == 'edit') {
+          _showEditPostDialog(post);
+        } else if (value == 'delete') {
+          _showDeleteConfirmation(post.id);
+        } else if (value == 'report') {
+          _showReportDialog(post.id, post.userId);
+        } else if (value == 'block') {
+          _blockUser(post.userId, post.userName);
+        }
+      },
+      itemBuilder: (context) => isOwner ? [
+        const PopupMenuItem(value: 'edit', child: Row(children: [Icon(Icons.edit_outlined, size: 18), SizedBox(width: 10), Text('Ndrysho')])),
+        const PopupMenuItem(value: 'delete', child: Row(children: [Icon(Icons.delete_outline_rounded, size: 18, color: Colors.red), SizedBox(width: 10), Text('Fshi', style: TextStyle(color: Colors.red))])),
+      ] : [
+        const PopupMenuItem(value: 'report', child: Row(children: [Icon(Icons.flag_outlined, size: 18), SizedBox(width: 10), Text('Raporto')])),
+        const PopupMenuItem(value: 'block', child: Row(children: [Icon(Icons.block_flipped, size: 18, color: Colors.red), SizedBox(width: 10), Text('Blloko', style: TextStyle(color: Colors.red))])),
+      ],
+      icon: const Icon(Icons.more_horiz_rounded, size: 24, color: AppTheme.textTertiary),
+    );
+  }
+
+  Widget _buildPostAction(IconData icon, String count, Color color, {VoidCallback? onTap, bool isActive = false}) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: isActive ? color.withOpacity(0.1) : Colors.transparent,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, size: 20, color: color),
+              const SizedBox(width: 8),
+              Text(
+                count, 
+                style: TextStyle(
+                  color: isActive ? color : AppTheme.textPrimary, 
+                  fontSize: 14, 
+                  fontWeight: FontWeight.w800
+                ),
+              ),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }
