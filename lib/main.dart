@@ -77,8 +77,7 @@ class _PregnancyAppState extends State<PregnancyApp> {
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
       );
-      debugPrint("🔥 FIREBASE PROJECT: ${Firebase.app().options.projectId}");
-      debugPrint("🔥 FIREBASE APP ID: ${Firebase.app().options.appId}");
+
       // Debug log to verify project sync
       debugPrint("FIREBASE INITIALIZED: ${Firebase.app().options.projectId}");
 
