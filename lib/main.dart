@@ -33,11 +33,30 @@ import 'package:shtatzania_ime_new/screens/tools/nutrition_screen.dart';
 import 'package:shtatzania_ime_new/screens/tools/symptoms_screen.dart';
 import 'package:shtatzania_ime_new/screens/tools/checkups_screen.dart';
 import 'package:shtatzania_ime_new/screens/tools/baby_names_screen.dart';
+import 'package:shtatzania_ime_new/screens/mom_baby/mom_baby_screen.dart';
+import 'package:shtatzania_ime_new/screens/mom_baby/feeding_tracker_screen.dart';
+import 'package:shtatzania_ime_new/screens/mom_baby/sleep_tracker_screen.dart';
+import 'package:shtatzania_ime_new/screens/mom_baby/diaper_tracker_screen.dart';
+import 'package:shtatzania_ime_new/screens/mom_baby/growth_tracker_screen.dart';
+import 'package:shtatzania_ime_new/screens/mom_baby/vaccine_manager_screen.dart';
+import 'package:shtatzania_ime_new/screens/mom_baby/memory_book_screen.dart';
+import 'package:shtatzania_ime_new/screens/mom_baby/baby_health_screen.dart';
+import 'package:shtatzania_ime_new/screens/mom_baby/menstrual_calendar_screen.dart';
+import 'package:shtatzania_ime_new/screens/mom_baby/milestones_tracker_screen.dart';
+import 'package:shtatzania_ime_new/screens/mom_baby/symptom_checker_screen.dart';
+import 'package:shtatzania_ime_new/screens/mom_baby/postpartum_mental_health_screen.dart';
+import 'package:shtatzania_ime_new/screens/mom_baby/recovery_tracker_screen.dart';
+import 'package:shtatzania_ime_new/screens/mom_baby/breastfeeding_assistant_screen.dart';
+import 'package:shtatzania_ime_new/screens/mom_baby/milestone_certificates_screen.dart';
+import 'package:shtatzania_ime_new/screens/mom_baby/routine_planner_screen.dart';
+import 'package:shtatzania_ime_new/screens/social/social_feed_screen.dart';
+import 'package:shtatzania_ime_new/screens/social/tiktok_feed_screen.dart';
+import 'package:shtatzania_ime_new/screens/social/create_post_screen.dart';
+import 'package:shtatzania_ime_new/screens/premium/premium_screen.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shtatzania_ime_new/services/analytics_service.dart';
 import 'package:shtatzania_ime_new/services/auth_wrapper.dart';
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
-import 'package:audioplayers/audioplayers.dart';
 import 'dart:io';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
@@ -73,21 +92,14 @@ class _PregnancyAppState extends State<PregnancyApp> {
 
   Future<void> _initializeServices() async {
     try {
-      // Unified initialization using DefaultFirebaseOptions
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
       );
-
-      // Debug log to verify project sync
-      debugPrint("FIREBASE INITIALIZED: ${Firebase.app().options.projectId}");
-
       await NotificationService().init();
-      
       if (Platform.isIOS) {
         await Future.delayed(const Duration(seconds: 1));
         await AppTrackingTransparency.requestTrackingAuthorization();
       }
-      
       await AdService().init();
       analyticsService.logAppOpen();
     } catch (e) {
@@ -110,16 +122,7 @@ class _PregnancyAppState extends State<PregnancyApp> {
         theme: AppTheme.lightTheme,
         home: const Scaffold(
           body: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.child_care, size: 80, color: Colors.pink),
-                SizedBox(height: 20),
-                Text("Po ngarkohet...", style: TextStyle(fontSize: 18)),
-                SizedBox(height: 30),
-                CircularProgressIndicator(),
-              ],
-            ),
+            child: CircularProgressIndicator(),
           ),
         ),
       );
@@ -172,6 +175,30 @@ class _PregnancyAppState extends State<PregnancyApp> {
         '/symptoms': (context) => const SymptomsScreen(),
         '/checkups': (context) => const CheckupsScreen(),
         '/baby-names': (context) => const BabyNamesScreen(),
+        
+        // Mom & Baby Premium Routes
+        '/mom-baby': (context) => const MomBabyScreen(),
+        '/feeding-tracker': (context) => const FeedingTrackerScreen(),
+        '/sleep-tracker': (context) => const SleepTrackerScreen(),
+        '/diaper-tracker': (context) => const DiaperTrackerScreen(),
+        '/growth-tracker': (context) => const GrowthTrackerScreen(),
+        '/vaccine-manager': (context) => const VaccineManagerScreen(),
+        '/memory-book': (context) => const MemoryBookScreen(),
+        '/baby-health': (context) => const BabyHealthScreen(),
+        '/menstrual-calendar': (context) => const MenstrualCalendarScreen(),
+        '/milestones': (context) => const MilestonesTrackerScreen(),
+        '/symptom-checker': (context) => const SymptomCheckerScreen(),
+        '/postpartum-mental-health': (context) => const PostpartumMentalHealthScreen(),
+        '/recovery-tracker': (context) => const RecoveryTrackerScreen(),
+        '/breastfeeding-assistant': (context) => const BreastfeedingAssistantScreen(),
+        '/milestone-certificates': (context) => const MilestoneCertificatesScreen(),
+        '/routine-planner': (context) => const RoutinePlannerScreen(),
+
+        // Social Platform Routes
+        '/social-feed': (context) => const SocialFeedScreen(),
+        '/tiktok-feed': (context) => const TikTokFeedScreen(),
+        '/create-post': (context) => const CreatePostScreen(),
+        '/premium': (context) => const PremiumScreen(),
       },
     );
   }

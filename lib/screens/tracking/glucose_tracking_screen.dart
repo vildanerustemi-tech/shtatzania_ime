@@ -87,7 +87,9 @@ class _GlucoseTrackingScreenState extends State<GlucoseTrackingScreen> {
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: docs.length,
                     itemBuilder: (context, index) {
-                      final data = docs[index].data() as Map<String, dynamic>;
+                      final data = docs[index].data() as Map<String, dynamic>?;
+                      if (data == null) return const SizedBox.shrink();
+                      
                       final date = (data['timestamp'] as Timestamp?)?.toDate() ?? DateTime.now();
                       return Card(
                         margin: const EdgeInsets.only(bottom: 12),
@@ -120,8 +122,11 @@ class _GlucoseTrackingScreenState extends State<GlucoseTrackingScreen> {
     final reversedDocs = docs.reversed.toList();
     List<FlSpot> spots = [];
     for (int i = 0; i < reversedDocs.length; i++) {
-      final val = (reversedDocs[i].data() as Map<String, dynamic>)['value'] as double;
-      spots.add(FlSpot(i.toDouble(), val));
+      final data = reversedDocs[i].data() as Map<String, dynamic>?;
+      if (data != null && data['value'] != null) {
+        final val = (data['value'] as num).toDouble();
+        spots.add(FlSpot(i.toDouble(), val));
+      }
     }
 
     return LineChart(

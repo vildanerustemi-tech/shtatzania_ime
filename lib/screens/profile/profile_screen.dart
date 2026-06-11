@@ -256,6 +256,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       decoration: AppTheme.softCardDecoration,
       child: Column(
         children: [
+          _buildProfileMenuItem(context, Icons.stars_rounded, 'Anëtarësimi Premium', () {
+            Navigator.pushNamed(context, '/premium');
+          }),
+          _buildDivider(),
           _buildProfileMenuItem(context, Icons.favorite_outline_rounded, 'Të preferuarat', () {
             Navigator.pushNamed(context, '/favorites');
           }),

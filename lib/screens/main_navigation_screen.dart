@@ -4,8 +4,12 @@ import 'package:shtatzania_ime_new/screens/weeks/weekly_tracker_screen.dart';
 import 'package:shtatzania_ime_new/screens/ai/ai_assistant_screen.dart';
 import 'package:shtatzania_ime_new/screens/forum/forum_screen.dart';
 import 'package:shtatzania_ime_new/screens/profile/profile_screen.dart';
+import 'package:shtatzania_ime_new/screens/mom_baby/mom_baby_screen.dart';
+import 'package:shtatzania_ime_new/services/baby_tracker_service.dart';
+import 'package:shtatzania_ime_new/models/baby_tracker_models.dart';
 import 'package:shtatzania_ime_new/main.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
+import 'package:shtatzania_ime_new/theme/baby_theme.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -16,18 +20,22 @@ class MainNavigationScreen extends StatefulWidget {
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _selectedIndex = 0;
+  final BabyTrackerService _babyService = BabyTrackerService();
+  bool _isInitialLoad = true;
 
-  final List<Widget> _screens = [
-    const HomeScreen(),
-    const WeeklyTrackerScreen(),
-    const AIAssistantScreen(),
-    const ForumScreen(),
-    const ProfileScreen(),
-  ];
+  List<Widget> _getScreens(AppMode mode) {
+    return [
+      mode == AppMode.pregnancy ? const HomeScreen() : const MomBabyScreen(),
+      mode == AppMode.pregnancy ? const WeeklyTrackerScreen() : const MomBabyScreen(),
+      const AIAssistantScreen(),
+      const ForumScreen(),
+      const ProfileScreen(),
+    ];
+  }
 
   final List<String> _screenNames = [
     'Home',
-    'Weekly Tracker',
+    'Tracker',
     'AI Assistant',
     'Forum',
     'Profile',
@@ -36,93 +44,115 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   @override
   void initState() {
     super.initState();
+    _handleStartupNavigation();
     analyticsService.logScreenView(_screenNames[_selectedIndex]);
+  }
+
+  Future<void> _handleStartupNavigation() async {
+    // Requirements: Always start in Pregnancy Mode and at Index 0.
+    // Index is already 0 by default. We reset the mode in Firestore.
+    await _babyService.switchToPregnancyMode();
+    if (mounted) {
+      setState(() {
+        _isInitialLoad = false;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: _screens[_selectedIndex],
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.04),
-              blurRadius: 20,
-              offset: const Offset(0, -4),
+    return StreamBuilder<AppMode>(
+      stream: _babyService.watchAppMode(),
+      builder: (context, snapshot) {
+        // Force Pregnancy Mode during initial load to prevent flicker from previous session state
+        final mode = _isInitialLoad ? AppMode.pregnancy : (snapshot.data ?? AppMode.pregnancy);
+        final screens = _getScreens(mode);
+        final isBaby = mode == AppMode.baby;
+
+        return Scaffold(
+          body: screens[_selectedIndex],
+          bottomNavigationBar: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.04),
+                  blurRadius: 20,
+                  offset: const Offset(0, -4),
+                ),
+              ],
             ),
-          ],
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8),
-            child: NavigationBarTheme(
-              data: NavigationBarThemeData(
-                indicatorColor: AppTheme.primaryColor.withOpacity(0.12),
-                labelTextStyle: MaterialStateProperty.resolveWith((states) {
-                  if (states.contains(MaterialState.selected)) {
-                    return const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.primaryColor,
-                    );
-                  }
-                  return const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: AppTheme.textSecondary,
-                  );
-                }),
-                iconTheme: MaterialStateProperty.resolveWith((states) {
-                  if (states.contains(MaterialState.selected)) {
-                    return const IconThemeData(color: AppTheme.primaryColor, size: 26);
-                  }
-                  return const IconThemeData(color: AppTheme.textSecondary, size: 24);
-                }),
-              ),
-              child: NavigationBar(
-                height: 65,
-                elevation: 0,
-                selectedIndex: _selectedIndex,
-                onDestinationSelected: (index) {
-                  setState(() => _selectedIndex = index);
-                  analyticsService.logScreenView(_screenNames[index]);
-                },
-                backgroundColor: Colors.transparent,
-                surfaceTintColor: Colors.transparent,
-                destinations: const [
-                  NavigationDestination(
-                    icon: Icon(Icons.home_outlined),
-                    selectedIcon: Icon(Icons.home_rounded),
-                    label: 'Kreu',
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8),
+                child: NavigationBarTheme(
+                  data: NavigationBarThemeData(
+                    indicatorColor: (isBaby ? BabyTheme.primary : AppTheme.primaryColor).withOpacity(0.12),
+                    labelTextStyle: WidgetStateProperty.resolveWith((states) {
+                      if (states.contains(WidgetState.selected)) {
+                        return TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: isBaby ? BabyTheme.primary : AppTheme.primaryColor,
+                        );
+                      }
+                      return const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: AppTheme.textSecondary,
+                      );
+                    }),
+                    iconTheme: WidgetStateProperty.resolveWith((states) {
+                      if (states.contains(WidgetState.selected)) {
+                        return IconThemeData(color: isBaby ? BabyTheme.primary : AppTheme.primaryColor, size: 26);
+                      }
+                      return const IconThemeData(color: AppTheme.textSecondary, size: 24);
+                    }),
                   ),
-                  NavigationDestination(
-                    icon: Icon(Icons.calendar_today_outlined),
-                    selectedIcon: Icon(Icons.calendar_today_rounded),
-                    label: 'Javët',
+                  child: NavigationBar(
+                    height: 65,
+                    elevation: 0,
+                    selectedIndex: _selectedIndex,
+                    onDestinationSelected: (index) {
+                      setState(() => _selectedIndex = index);
+                      analyticsService.logScreenView(_screenNames[index]);
+                    },
+                    backgroundColor: Colors.transparent,
+                    surfaceTintColor: Colors.transparent,
+                    destinations: [
+                      const NavigationDestination(
+                        icon: Icon(Icons.home_outlined),
+                        selectedIcon: Icon(Icons.home_rounded),
+                        label: 'Kreu',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(isBaby ? Icons.child_care_outlined : Icons.calendar_today_outlined),
+                        selectedIcon: Icon(isBaby ? Icons.child_care_rounded : Icons.calendar_today_rounded),
+                        label: isBaby ? 'Bebi' : 'Javët',
+                      ),
+                      const NavigationDestination(
+                        icon: Icon(Icons.auto_awesome_outlined),
+                        selectedIcon: Icon(Icons.auto_awesome_rounded),
+                        label: 'AI',
+                      ),
+                      const NavigationDestination(
+                        icon: Icon(Icons.forum_outlined),
+                        selectedIcon: Icon(Icons.forum_rounded),
+                        label: 'Forum',
+                      ),
+                      const NavigationDestination(
+                        icon: Icon(Icons.person_outline_rounded),
+                        selectedIcon: Icon(Icons.person_rounded),
+                        label: 'Profili',
+                      ),
+                    ],
                   ),
-                  NavigationDestination(
-                    icon: Icon(Icons.auto_awesome_outlined),
-                    selectedIcon: Icon(Icons.auto_awesome_rounded),
-                    label: 'AI',
-                  ),
-                  NavigationDestination(
-                    icon: Icon(Icons.forum_outlined),
-                    selectedIcon: Icon(Icons.forum_rounded),
-                    label: 'Forum',
-                  ),
-                  NavigationDestination(
-                    icon: Icon(Icons.person_outline_rounded),
-                    selectedIcon: Icon(Icons.person_rounded),
-                    label: 'Profili',
-                  ),
-                ],
+                ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

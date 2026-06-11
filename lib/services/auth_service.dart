@@ -34,6 +34,7 @@ class AuthService {
     required String email,
     required String password,
     required String name,
+    String? babyName,
   }) async {
     final userCredential = await _auth.createUserWithEmailAndPassword(
       email: email.trim(),
@@ -47,12 +48,14 @@ class AuthService {
       await _firestore.collection('users').doc(user.uid).set({
         'uid': user.uid,
         'fullName': name,
+        'babyName': babyName?.trim() ?? 'Bebi',
         'email': email.trim(),
         'photoUrl': null,
         'createdAt': FieldValue.serverTimestamp(),
         'lastActive': FieldValue.serverTimestamp(),
         'currentWeek': 1,
         'dueDate': null,
+        'appMode': 0, // Default to Pregnancy Mode (0)
       }, SetOptions(merge: true));
     }
 
@@ -66,6 +69,16 @@ class AuthService {
     await user.updateDisplayName(name);
     await _firestore.collection('users').doc(user.uid).set({
       'fullName': name,
+      'lastActive': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
+
+  Future<void> updateBabyName(String babyName) async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+
+    await _firestore.collection('users').doc(user.uid).set({
+      'babyName': babyName.trim(),
       'lastActive': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
   }

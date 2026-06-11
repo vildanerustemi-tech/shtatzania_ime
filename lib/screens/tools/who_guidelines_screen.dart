@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
 import 'package:shtatzania_ime_new/models/who_guideline.dart';
 import 'package:shtatzania_ime_new/screens/tools/who_guideline_detail_screen.dart';
+import 'package:shtatzania_ime_new/viewmodels/who_viewmodel.dart';
+import 'package:shtatzania_ime_new/models/health_event.dart';
 
 class WhoGuidelinesScreen extends StatefulWidget {
   const WhoGuidelinesScreen({super.key});
@@ -11,6 +14,7 @@ class WhoGuidelinesScreen extends StatefulWidget {
 }
 
 class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
+  final WhoViewModel _viewModel = WhoViewModel();
   String _selectedCategory = 'Të gjitha';
   final TextEditingController _searchController = TextEditingController();
   bool _isSearching = false;
@@ -24,91 +28,63 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
     'Stili i Jetesës'
   ];
 
-  // Mock data for demonstration - in production this comes from Isar/Riverpod
-  final List<WhoGuideline> _mockGuidelines = [
-    WhoGuideline(
-      category: 'Ushqyerja',
-      titleSq: 'Shtimi i acidit folik',
-      titleEn: 'Folic acid supplementation',
-      contentSq: 'Të gjitha gratë duhet të marrin 400 µg acid folik çdo ditë për të parandaluar defektet e tubit neural. Ky rekomandim është veçanërisht i rëndësishëm në tremujorin e parë të shtatzënisë.',
-      contentEn: 'All women should take 400 µg of folic acid daily...',
-      importance: GuidelineImportance.critical,
-      tags: ['trimester_1', 'ushqyerja', 'suplemente'],
-      lastUpdated: DateTime.now(),
-      estimatedReadTime: 3,
-      recommendationsSq: [
-        'Merrni 400 µg acid folik çdo ditë.',
-        'Filloni marrjen të paktën 1 muaj para konceptimit.',
-        'Vazhdoni marrjen gjatë gjithë tremujorit të parë.',
-        'Konsultohuni me mjekun për doza më të larta nëse keni pasur histori me NTD.'
-      ],
-    ),
-    WhoGuideline(
-      category: 'Kujdesi Klinik',
-      titleSq: 'Vizitat Antenatale',
-      titleEn: 'Antenatal Care Visits',
-      contentSq: 'OBSH rekomandon të paktën 8 kontakte me ofruesit e kujdesit shëndetësor për të reduktuar vdekshmërinë perinatale dhe për të përmirësuar përvojën e grave.',
-      contentEn: 'WHO recommends at least 8 contacts with healthcare providers...',
-      importance: GuidelineImportance.high,
-      tags: ['kontrolle', 'klinik', 'vizita'],
-      lastUpdated: DateTime.now(),
-      estimatedReadTime: 5,
-      recommendationsSq: [
-        'Kontakti i parë duhet të ndodhë brenda 12 javëve të para.',
-        'Vizitat duhet të jenë të planifikuara rregullisht gjatë gjithë shtatzënisë.',
-        'Çdo vizitë duhet të përfshijë vlerësimin e rrezikut dhe këshillimin.'
-      ],
-    ),
-    WhoGuideline(
-      category: 'Aktiviteti Fizik',
-      titleSq: 'Ushtrimet gjatë shtatzënisë',
-      titleEn: 'Exercise during pregnancy',
-      contentSq: 'Aktiviteti fizik i rregullt ndihmon në reduktimin e rrezikut të diabetit gestacional dhe preeklampsisë. Gratë pa kundërindikacione mjekësore duhet të jenë aktive.',
-      contentEn: 'Regular physical activity helps reduce the risk of diabetes...',
-      importance: GuidelineImportance.medium,
-      tags: ['aktivitet', 'fizik', 'shëndeti'],
-      lastUpdated: DateTime.now(),
-      estimatedReadTime: 4,
-      recommendationsSq: [
-        'Synoni për 150 minuta aktivitet aerobik me intensitet mesatar në javë.',
-        'Përfshini ushtrime të lehta forcuese.',
-        'Evitoni aktivitetet që rrezikojnë rrëzimin ose goditjet në bark.'
-      ],
-    ),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _viewModel.init();
+  }
 
-  List<WhoGuideline> get _filteredGuidelines {
-    return _mockGuidelines.where((g) {
-      final matchesCategory = _selectedCategory == 'Të gjitha' || g.category == _selectedCategory;
-      final matchesSearch = g.titleSq.toLowerCase().contains(_searchController.text.toLowerCase());
-      return matchesCategory && matchesSearch;
-    }).toList();
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _viewModel.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
-      body: CustomScrollView(
-        physics: const BouncingScrollPhysics(),
-        slivers: [
-          _buildAppBar(),
-          SliverToBoxAdapter(child: _buildHeroBanner()),
-          SliverToBoxAdapter(child: _buildCategoryFilters()),
-          if (_filteredGuidelines.isEmpty)
-            SliverFillRemaining(child: _buildEmptyState())
-          else
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-              sliver: SliverList(
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) => _buildGuidelineCard(_filteredGuidelines[index]),
-                  childCount: _filteredGuidelines.length,
-                ),
+      body: ListenableBuilder(
+        listenable: _viewModel,
+        builder: (context, _) {
+          if (_viewModel.isLoading) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (_viewModel.errorMessage != null && _viewModel.todayEvent == null) {
+            return _buildErrorState();
+          }
+
+          final filteredGuidelines = _viewModel.getFilteredGuidelines(
+            _selectedCategory,
+            _searchController.text,
+          );
+
+          return CustomScrollView(
+            physics: const BouncingScrollPhysics(),
+            slivers: [
+              _buildAppBar(),
+              SliverToBoxAdapter(
+                child: _buildDynamicHeroBanner(_viewModel.todayEvent),
               ),
-            ),
-          const SliverToBoxAdapter(child: SizedBox(height: 100)),
-        ],
+              SliverToBoxAdapter(child: _buildCategoryFilters()),
+              if (filteredGuidelines.isEmpty)
+                SliverFillRemaining(child: _buildEmptyState())
+              else
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) => _buildGuidelineCard(filteredGuidelines[index]),
+                      childCount: filteredGuidelines.length,
+                    ),
+                  ),
+                ),
+              const SliverToBoxAdapter(child: SizedBox(height: 100)),
+            ],
+          );
+        },
       ),
       bottomSheet: _buildPersistentDisclaimer(),
     );
@@ -165,7 +141,9 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
     );
   }
 
-  Widget _buildHeroBanner() {
+  Widget _buildDynamicHeroBanner(HealthEvent? event) {
+    if (event == null) return const SizedBox();
+
     return Container(
       margin: const EdgeInsets.all(20),
       padding: const EdgeInsets.all(24),
@@ -193,17 +171,17 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Column(
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Për ty sot",
-                    style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
+                    "Sot, ${DateFormat('d MMMM', 'sq').format(DateTime.now())}",
+                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w500),
                   ),
-                  SizedBox(height: 4),
+                  const SizedBox(height: 4),
                   Text(
-                    "Informacione Zyrtare",
-                    style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800),
+                    event.title,
+                    style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
                   ),
                 ],
               ),
@@ -217,11 +195,23 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 20),
-          const Text(
-            "“Shëndeti juaj dhe i bebes është prioriteti ynë kryesor. Ndiqni këshillat zyrtare të OBSH për një shtatzëni të sigurt.”",
-            style: TextStyle(color: Colors.white, fontSize: 13, height: 1.5, fontStyle: FontStyle.italic),
+          const SizedBox(height: 16),
+          Text(
+            event.description,
+            style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
           ),
+          const SizedBox(height: 8),
+          Text(
+            event.content,
+            style: TextStyle(color: Colors.white.withOpacity(0.9), fontSize: 13, height: 1.4),
+          ),
+          if (event.source != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              "Burimi: ${event.source}",
+              style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 10, fontStyle: FontStyle.italic),
+            ),
+          ],
         ],
       ),
     );
@@ -395,6 +385,23 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
             "Provoni të kërkoni me fjalë të tjera.",
             style: TextStyle(color: AppTheme.textSecondary),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildErrorState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.error_outline, size: 60, color: Colors.redAccent),
+          const SizedBox(height: 16),
+          Text(_viewModel.errorMessage ?? "Ndodhi një gabim"),
+          ElevatedButton(
+            onPressed: () => _viewModel.init(),
+            child: const Text("Provo përsëri"),
+          )
         ],
       ),
     );

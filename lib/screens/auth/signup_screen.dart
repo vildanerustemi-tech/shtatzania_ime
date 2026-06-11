@@ -14,6 +14,7 @@ class SignupScreen extends StatefulWidget {
 
 class _SignupScreenState extends State<SignupScreen> {
   final _nameController = TextEditingController();
+  final _babyNameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
@@ -31,12 +32,13 @@ class _SignupScreenState extends State<SignupScreen> {
 
   void _handleSignup() async {
     final name = _nameController.text.trim();
+    final babyName = _babyNameController.text.trim();
     final email = _emailController.text.trim();
     final password = _passwordController.text.trim();
     final confirmPassword = _confirmPasswordController.text.trim();
 
     if (name.isEmpty || email.isEmpty || password.isEmpty || confirmPassword.isEmpty) {
-      _showError('Ju lutem plotësoni të gjitha fushat');
+      _showError('Ju lutem plotësoni të gjitha fushat e detyrueshme');
       return;
     }
     if (password != confirmPassword) {
@@ -46,7 +48,12 @@ class _SignupScreenState extends State<SignupScreen> {
 
     setState(() => _isLoading = true);
     try {
-      await _authService.signUp(email: email, password: password, name: name);
+      await _authService.signUp(
+        email: email, 
+        password: password, 
+        name: name,
+        babyName: babyName.isNotEmpty ? babyName : 'Bebi',
+      );
       if (mounted) Navigator.pushNamedAndRemoveUntil(context, '/main', (route) => false);
     } on FirebaseAuthException catch (e) {
       if (mounted) _showError(_getAlbanianErrorMessage(e.code));
@@ -87,8 +94,15 @@ class _SignupScreenState extends State<SignupScreen> {
               const SizedBox(height: 40),
               CustomTextField(
                 controller: _nameController,
-                label: 'Emri i plotë',
+                label: 'Emri i plotë (Mami)',
                 prefixIcon: Icons.person_outline_rounded,
+              ),
+              const SizedBox(height: 16),
+              CustomTextField(
+                controller: _babyNameController,
+                label: 'Emri i bebit (Fakultative)',
+                prefixIcon: Icons.child_care_rounded,
+
               ),
               const SizedBox(height: 16),
               CustomTextField(

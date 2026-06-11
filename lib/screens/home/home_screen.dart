@@ -11,6 +11,7 @@ import 'package:shtatzania_ime_new/widgets/floating_baby_image.dart';
 import 'package:shtatzania_ime_new/data/baby_size_data.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
+import 'package:shtatzania_ime_new/theme/baby_theme.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'dart:async';
 import 'package:shtatzania_ime_new/screens/tools/who_guidelines_screen.dart';
@@ -402,6 +403,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       ),
                     ),
                     actions: [
+                      _buildBabyModeAction(context),
                       _buildHeaderAction(context, Icons.notifications_none_rounded, '/reminders'),
                       _buildHeaderAction(context, Icons.favorite_border_rounded, '/favorites'),
                       const SizedBox(width: 20),
@@ -472,6 +474,43 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildBabyModeAction(BuildContext context) {
+    return GestureDetector(
+      onTap: () => Navigator.pushNamed(context, '/mom-baby'),
+      child: Container(
+        margin: const EdgeInsets.only(left: 10, top: 12, bottom: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: BabyTheme.primary.withOpacity(0.12),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: BabyTheme.primary.withOpacity(0.4), width: 1.5),
+          boxShadow: [
+            BoxShadow(
+              color: BabyTheme.primary.withOpacity(0.1),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.child_care_rounded, color: BabyTheme.primary, size: 18),
+            SizedBox(width: 6),
+            Text(
+              'Baby Mode',
+              style: TextStyle(
+                color: BabyTheme.primary,
+                fontWeight: FontWeight.w900,
+                fontSize: 11,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
