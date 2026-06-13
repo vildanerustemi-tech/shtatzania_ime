@@ -1,45 +1,71 @@
-name: iOS Release Build
-max_build_duration: 60
+workflows:
+  ios-release:
+    name: iOS Release Build
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      # groups:
+      #   - api_keys # UNCOMMENT and replace with your group name if using one
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.shtatzania.app
+      vars:
+        BUNDLE_ID: "com.shtatzania.app"
+    scripts:
+      - name: Verify Environment
+        script: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "ERROR: GEMINI_API_KEY is not defined in Codemagic environment variables."
+            exit 1
+          fi
+          echo "Environment Verified: GEMINI_API_KEY is present."
+      - name: Clean project
+        script: |
+          flutter clean
+      - name: Get Flutter packages
+        script: |
+          flutter pub get
+      - name: Install iOS pods
+        script: |
+          cd ios
+          pod install
+          cd ..
+      - name: Build iOS IPA
+        script: |
+          flutter build ipa --release \
+          --dart-define=GEMINI_API_KEY="$GEMINI_API_KEY"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false
 
-environment:
-  flutter: stable
-
-  ios_signing:
-    distribution_type: app_store
-    bundle_identifier: com.shtatzania.app
-
-  vars:
-    BUNDLE_ID: "com.shtatzania.app"
-
-scripts:
-
-  - name: Clean project
-    script: |
-      flutter clean
-
-  - name: Get Flutter packages
-    script: |
-      flutter pub get
-
-  - name: Install iOS pods
-    script: |
-      cd ios
-      pod install
-      cd ..
-
-  - name: Build iOS IPA
-    script: |
-      flutter build ipa --release \
-      --dart-define=GEMINI_API_KEY=$GEMINI_API_KEY
-
-artifacts:
-  - build/ios/ipa/*.ipa
-
-integrations:
-  app_store_connect: codemagic_test
-
-publishing:
-  app_store_connect:
-    auth: integration
-    submit_to_testflight: true
-    submit_to_app_store: false
+  android-release:
+    name: Android Release Build
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      # groups:
+      #   - api_keys # UNCOMMENT and replace with your group name if using one
+    scripts:
+      - name: Verify Environment
+        script: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "ERROR: GEMINI_API_KEY is not defined in Codemagic environment variables."
+            exit 1
+          fi
+          echo "Environment Verified: GEMINI_API_KEY is present."
+      - name: Clean project
+        script: |
+          flutter clean
+      - name: Get Flutter packages
+        script: |
+          flutter pub get
+      - name: Build Android App Bundle
+        script: |
+          flutter build appbundle --release \
+          --dart-define=GEMINI_API_KEY="$GEMINI_API_KEY"
+    artifacts:
+      - build/app/outputs/bundle/release/*.aab

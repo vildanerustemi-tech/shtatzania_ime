@@ -5,11 +5,17 @@ import 'dart:io';
 class AIService {
   bool _firstTime = true;
 
-  String get _apiKey => const String.fromEnvironment('GEMINI_API_KEY');
+  String get _apiKey {
+    const apiKey = String.fromEnvironment('GEMINI_API_KEY');
+    // Step 3: Runtime debug logging for build-time injection verification
+    debugPrint("GEMINI KEY LENGTH: ${apiKey.length}");
+    if (apiKey.isEmpty) {
+      debugPrint("AI DIAGNOSTIC: GEMINI_API_KEY is empty. Check --dart-define in build script.");
+    }
+    return apiKey;
+  }
 
   GenerativeModel _getModel() {
-    // Standardizing on gemini-1.5-flash for production stability.
-    // Fixed: 'gemini-2.5-flash' is not a valid model name and may cause issues on some platforms.
     return GenerativeModel(
       model: 'gemini-1.5-flash',
       apiKey: _apiKey,
@@ -71,7 +77,6 @@ Pyetja e përdoruesit: $message
       final responseText = response.text?.trim();
       if (responseText == null || responseText.isEmpty) {
         debugPrint("AI ERROR ($os): Received null or empty text from Gemini");
-        // Inspect candidates if empty
         if (response.candidates.isNotEmpty) {
            debugPrint("AI DEBUG ($os): Finish reason: ${response.candidates.first.finishReason}");
            debugPrint("AI DEBUG ($os): Safety ratings: ${response.candidates.first.safetyRatings}");
@@ -82,6 +87,7 @@ Pyetja e përdoruesit: $message
       debugPrint("AI SUCCESS ($os): Received response (${responseText.length} chars)");
       return responseText;
     } catch (e, stackTrace) {
+      // Step 4: Enhanced Runtime Failure Analysis
       debugPrint("AI SERVICE EXCEPTION ($os): $e");
       debugPrint("AI STACK TRACE ($os): $stackTrace");
       
@@ -95,7 +101,6 @@ Pyetja e përdoruesit: $message
     }
   }
 
-  /// Generates a warm, emotional 2-sentence story for Instagram sharing.
   Future<String> generateMilestoneStory(String babyName, String milestoneTitle, {String? extraInfo}) async {
     final os = Platform.isIOS ? 'iOS' : 'Android';
     try {
