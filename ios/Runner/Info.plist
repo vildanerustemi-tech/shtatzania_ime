@@ -38,6 +38,10 @@
 		<string>whatsapp</string>
 		<string>https</string>
 		<string>http</string>
+		<string>instagram-stories</string>
+		<string>facebook-stories</string>
+		<string>facebook</string>
+		<string>instagram</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Shtatzania Ime uses the camera to allow users to capture and save pregnancy photos and memories within the app.</string>
@@ -45,6 +49,8 @@
 	<string>Ky aplikacion kërkon qasje në mikrofon për regjistrimin e videove.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Ky aplikacion kërkon qasje në galeri për të zgjedhur foto.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Ky aplikacion kërkon leje për të ruajtur certifikatat dhe fotot në galerinë tuaj.</string>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>Ky identifikues do të përdoret për t'ju shfaqur reklama të personalizuara.</string>
 	<key>SKAdNetworkItems</key>

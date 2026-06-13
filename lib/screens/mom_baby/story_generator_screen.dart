@@ -142,16 +142,35 @@ class _StoryGeneratorScreenState extends State<StoryGeneratorScreen> {
           await imageFile.writeAsBytes(imageBytes);
 
           if (isSaveOnly) {
-            await Gal.putImage(path);
-            if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('U ruajt në galeri dhe në aplikacion!')));
+            try {
+              await Gal.putImage(path);
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Story u ruajt me sukses në galeri!'))
+                );
+              }
+            } catch (e) {
+              debugPrint("GAL ERROR: $e");
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Dështoi ruajtja: Kontrolloni lejet e galerisë.'))
+                );
+              }
+            }
           } else {
-            await Share.shareXFiles([XFile(path)], text: 'Momenti ynë i veçantë! 🎉 #ShtatzaniaIme');
+            final box = context.findRenderObject() as RenderBox?;
+            await Share.shareXFiles(
+              [XFile(path)], 
+              text: 'Momenti ynë i veçantë! 🎉 #ShtatzaniaIme',
+              sharePositionOrigin: box != null ? box.localToGlobal(Offset.zero) & box.size : null,
+            );
           }
         }
       } catch (e) {
+        debugPrint("EXPORT ERROR: $e");
         if (mounted) {
-          Navigator.pop(context);
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Gabim gjatë eksportimit.')));
+          if (Navigator.canPop(context)) Navigator.pop(context);
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Gabim teknik gjatë eksportimit.')));
         }
       }
     });

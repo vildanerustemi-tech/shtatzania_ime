@@ -66,6 +66,14 @@ class _SignupScreenState extends State<SignupScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
+  void _navigateToLogin() {
+    if (Navigator.canPop(context)) {
+      Navigator.pop(context);
+    } else {
+      Navigator.pushReplacementNamed(context, '/login');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -73,7 +81,7 @@ class _SignupScreenState extends State<SignupScreen> {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          onPressed: () => Navigator.pop(context),
+          onPressed: _navigateToLogin,
         ),
       ),
       body: SafeArea(
@@ -137,7 +145,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 children: [
                   const Text('Keni një llogari?', style: TextStyle(color: AppTheme.textSecondary)),
                   TextButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: _navigateToLogin,
                     child: const Text(
                       'Hyr tani',
                       style: TextStyle(color: AppTheme.primaryColor, fontWeight: FontWeight.bold),

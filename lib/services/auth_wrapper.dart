@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shtatzania_ime_new/screens/onboarding_screen.dart';
 import 'package:shtatzania_ime_new/screens/main_navigation_screen.dart';
+import 'package:shtatzania_ime_new/screens/auth/signup_screen.dart';
+import 'package:shtatzania_ime_new/screens/auth/login_screen.dart';
 
 class AuthWrapper extends StatelessWidget {
-  const AuthWrapper({super.key});
+  final bool isFirstLaunch;
+  const AuthWrapper({super.key, required this.isFirstLaunch});
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +24,11 @@ class AuthWrapper extends StatelessWidget {
           return const MainNavigationScreen();
         }
 
-        return const OnboardingScreen();
+        if (isFirstLaunch) {
+          return const SignupScreen();
+        } else {
+          return const LoginScreen();
+        }
       },
     );
   }

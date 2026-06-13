@@ -85,16 +85,35 @@ class _MilestonesTrackerScreenState extends State<MilestonesTrackerScreen> {
         await imageFile.writeAsBytes(imageBytes);
 
         if (isSaveOnly) {
-          await Gal.putImage(path);
-          if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('U ruajt në galeri!')));
+          try {
+            await Gal.putImage(path);
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Arritja u ruajt me sukses në galeri!')),
+              );
+            }
+          } catch (e) {
+            debugPrint("SAVE ERROR (iOS/Android): $e");
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Dështoi ruajtja: Ju lutem kontrolloni lejet e galerisë.')),
+              );
+            }
+          }
         } else {
-          await Share.shareXFiles([XFile(path)], text: 'Shikoni arritjen e re të $babyName! 🎉');
+          final box = context.findRenderObject() as RenderBox?;
+          await Share.shareXFiles(
+            [XFile(path)], 
+            text: 'Shikoni arritjen e re të $babyName! 🎉 #ShtatzaniaIme',
+            sharePositionOrigin: box != null ? box.localToGlobal(Offset.zero) & box.size : null,
+          );
         }
       }
     } catch (e) {
+      debugPrint("ACTION ERROR: $e");
       if (mounted) {
-        Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gabim: $e')));
+        if (Navigator.canPop(context)) Navigator.pop(context);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gabim: ${e.toString()}')));
       }
     }
   }

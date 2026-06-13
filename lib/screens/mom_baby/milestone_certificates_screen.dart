@@ -358,21 +358,37 @@ class _MilestoneCertificatesScreenState extends State<MilestoneCertificatesScree
           await imageFile.writeAsBytes(imageBytes);
 
           if (isSaveOnly) {
-            await Gal.putImage(path);
-            if (mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('U ruajt në galeri!')),
-              );
+            try {
+              await Gal.putImage(path);
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Certifikata u ruajt me sukses në galeri!')),
+                );
+              }
+            } catch (galError) {
+              debugPrint("GAL ERROR (iOS/Android): $galError");
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Nuk u ruajt: Ju lutem jepni leje për galerine.')),
+                );
+              }
             }
           } else {
-            await Share.shareXFiles([XFile(path)], text: 'Certifikata ime e arritjeve! 🎓 #ShtatzaniaIme');
+            final box = context.findRenderObject() as RenderBox?;
+            await Share.shareXFiles(
+              [XFile(path)], 
+              text: 'Certifikata ime e arritjeve! 🎓 #ShtatzaniaIme',
+              subject: 'Certifikata e Arritjeve - ${cert['title']}',
+              sharePositionOrigin: box != null ? box.localToGlobal(Offset.zero) & box.size : null,
+            );
           }
         }
       } catch (e) {
+        debugPrint("EXPORT ERROR: $e");
         if (mounted) {
-          Navigator.pop(context);
+          if (Navigator.canPop(context)) Navigator.pop(context);
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Gabim gjatë ruajtjes së certifikatës.')),
+            const SnackBar(content: Text('Gabim teknik gjatë eksportimit.')),
           );
         }
       }
