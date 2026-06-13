@@ -58,7 +58,6 @@ import 'package:shtatzania_ime_new/services/analytics_service.dart';
 import 'package:shtatzania_ime_new/services/auth_wrapper.dart';
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'dart:io';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final analyticsService = AnalyticsService();
@@ -75,12 +74,6 @@ void main() async {
     }
   } catch (e) {
     debugPrint("SharedPreferences error: $e");
-  }
-
-  try {
-    await dotenv.load(fileName: ".env");
-  } catch (e) {
-    debugPrint("Warning: .env file not found.");
   }
 
   runApp(PregnancyApp(isFirstLaunch: isFirstLaunch));

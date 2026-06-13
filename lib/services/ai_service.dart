@@ -1,12 +1,11 @@
 import 'package:google_generative_ai/google_generative_ai.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter/foundation.dart';
 import 'dart:io';
 
 class AIService {
   bool _firstTime = true;
 
-  String get _apiKey => dotenv.env['GEMINI_API_KEY'] ?? "";
+  String get _apiKey => const String.fromEnvironment('GEMINI_API_KEY');
 
   GenerativeModel _getModel() {
     // Standardizing on gemini-1.5-flash for production stability.
@@ -38,7 +37,7 @@ class AIService {
     final os = Platform.isIOS ? 'iOS' : 'Android';
     try {
       if (_apiKey.isEmpty) {
-        debugPrint("AI ERROR ($os): API Key is missing from .env");
+        debugPrint("AI ERROR ($os): API Key is missing from dart-define");
         return 'API Key nuk u gjet. Ju lutem kontrolloni konfigurimin.';
       }
       
