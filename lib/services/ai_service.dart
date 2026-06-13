@@ -1,19 +1,12 @@
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:flutter/foundation.dart';
 import 'dart:io';
+import 'package:shtatzania_ime_new/config.dart';
 
 class AIService {
   bool _firstTime = true;
 
-  String get _apiKey {
-    const apiKey = String.fromEnvironment('GEMINI_API_KEY');
-    // Step 3: Runtime debug logging for build-time injection verification
-    debugPrint("GEMINI KEY LENGTH: ${apiKey.length}");
-    if (apiKey.isEmpty) {
-      debugPrint("AI DIAGNOSTIC: GEMINI_API_KEY is empty. Check --dart-define in build script.");
-    }
-    return apiKey;
-  }
+  String get _apiKey => AppConfig.geminiApiKey;
 
   GenerativeModel _getModel() {
     return GenerativeModel(
@@ -87,7 +80,6 @@ Pyetja e përdoruesit: $message
       debugPrint("AI SUCCESS ($os): Received response (${responseText.length} chars)");
       return responseText;
     } catch (e, stackTrace) {
-      // Step 4: Enhanced Runtime Failure Analysis
       debugPrint("AI SERVICE EXCEPTION ($os): $e");
       debugPrint("AI STACK TRACE ($os): $stackTrace");
       
@@ -110,7 +102,7 @@ Pyetja e përdoruesit: $message
       }
       final model = _getModel();
       final prompt = '''
-Ti je një krijues ditarësh emocionalë për prindërit. Shkruaj një shënim shumë të shkurtër (2-3 fjali) në gjuhën shqipe për një Instagram Story.
+Ti je një krijues ditarësh emocionalë për prindërit. Shkruaj një shënim shumë të shkurtër (2-3 fjali) in Albanian for an Instagram Story.
 Bebi quhet: $babyName
 Arritja: $milestoneTitle
 ${extraInfo != null ? 'Detaje shtesë: $extraInfo' : ''}

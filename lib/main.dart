@@ -59,11 +59,15 @@ import 'package:shtatzania_ime_new/services/auth_wrapper.dart';
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'dart:io';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shtatzania_ime_new/config.dart';
 
 final analyticsService = AnalyticsService();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  
+  // Verify configuration at startup
+  AppConfig.logStatus();
   
   bool isFirstLaunch = true;
   try {
