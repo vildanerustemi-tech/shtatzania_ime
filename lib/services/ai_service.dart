@@ -9,9 +9,10 @@ class AIService {
   String get _apiKey => dotenv.env['GEMINI_API_KEY'] ?? "";
 
   GenerativeModel _getModel() {
-    // Using gemini-1.5-flash for better stability and compatibility
+    // Standardizing on gemini-1.5-flash for production stability.
+    // Fixed: 'gemini-2.5-flash' is not a valid model name and may cause issues on some platforms.
     return GenerativeModel(
-      model: 'gemini-2.5-flash',
+      model: 'gemini-1.5-flash',
       apiKey: _apiKey,
       safetySettings: [
         SafetySetting(HarmCategory.harassment, HarmBlockThreshold.medium),
@@ -34,16 +35,18 @@ class AIService {
     int? day,
     List<Map<String, String>> history = const [],
   }) async {
+    final os = Platform.isIOS ? 'iOS' : 'Android';
     try {
       if (_apiKey.isEmpty) {
-        debugPrint("AI ERROR: API Key is missing");
+        debugPrint("AI ERROR ($os): API Key is missing from .env");
         return 'API Key nuk u gjet. Ju lutem kontrolloni konfigurimin.';
       }
+      
+      debugPrint("AI INFO ($os): Sending request to Gemini (model: gemini-1.5-flash)");
       
       final model = _getModel();
       String context = week != null ? 'Java $week${day != null ? ', dita $day' : ''}.' : '';
       
-      // Updated prompt to give the AI context about app features to prevent hallucinations about save/share status
       final prompt = '''
 Ti je një asistent profesional i shtatzënisë në aplikacionin "Shtatzania Ime".
 Përgjigju në shqip me një ton mbështetës, të ngrohtë dhe informues. Maksimumi 5 fjali. 
@@ -61,36 +64,44 @@ Pyetja e përdoruesit: $message
       final response = await model.generateContent([Content.text(prompt)]).timeout(
         const Duration(seconds: 15),
         onTimeout: () {
-          debugPrint("AI TIMEOUT: Gemini request took too long on ${Platform.isIOS ? 'iOS' : 'Android'}");
+          debugPrint("AI TIMEOUT ($os): Gemini request timed out after 15s");
           throw Exception("Kërkesa zgjati shumë. Kontrolloni lidhjen tuaj me internetin.");
         },
       );
 
       final responseText = response.text?.trim();
       if (responseText == null || responseText.isEmpty) {
-        debugPrint("AI ERROR: Empty response received from Gemini API");
+        debugPrint("AI ERROR ($os): Received null or empty text from Gemini");
+        // Inspect candidates if empty
+        if (response.candidates.isNotEmpty) {
+           debugPrint("AI DEBUG ($os): Finish reason: ${response.candidates.first.finishReason}");
+           debugPrint("AI DEBUG ($os): Safety ratings: ${response.candidates.first.safetyRatings}");
+        }
         return "Më vjen keq, por nuk munda të gjeneroj një përgjigje në këtë moment.";
       }
+      
+      debugPrint("AI SUCCESS ($os): Received response (${responseText.length} chars)");
       return responseText;
-    } catch (e) {
-      // Detailed logging for iOS debugging as requested
-      final os = Platform.isIOS ? 'iOS' : 'Android';
-      debugPrint("AI SERVICE ERROR ($os): $e");
+    } catch (e, stackTrace) {
+      debugPrint("AI SERVICE EXCEPTION ($os): $e");
+      debugPrint("AI STACK TRACE ($os): $stackTrace");
       
       if (e is SocketException) {
         return "Problem me rrjetin. Ju lutem kontrolloni internetin.";
       } else if (e is GenerativeAIException) {
+        debugPrint("AI DETAILED ERROR ($os): ${e.message}");
         return "Asistenti ka një vështirësi teknike momentale: ${e.message}";
       }
-      return "Ndodhi një gabim teknik. Detajet: ${e.toString().split(':').last.trim()}";
+      return "Ndodhi një gabim teknik. Ju lutem provoni përsëri.";
     }
   }
 
   /// Generates a warm, emotional 2-sentence story for Instagram sharing.
   Future<String> generateMilestoneStory(String babyName, String milestoneTitle, {String? extraInfo}) async {
+    final os = Platform.isIOS ? 'iOS' : 'Android';
     try {
       if (_apiKey.isEmpty) {
-        debugPrint("AI STORY ERROR: API Key missing");
+        debugPrint("AI STORY ERROR ($os): API Key missing");
         return "Një moment i paharrueshëm për bebin tim!";
       }
       final model = _getModel();
@@ -118,7 +129,7 @@ Shembull: "Sot zemra ime u mbush plot kur pashë $babyName duke bërë hapat e p
       );
       return response.text?.trim() ?? "Sot shënuam një tjetër moment të veçantë me $babyName. Krenare për ty shpirti i mamit!";
     } catch (e) {
-      debugPrint("AI STORY GENERATION ERROR: $e");
+      debugPrint("AI STORY GENERATION ERROR ($os): $e");
       return "Sot shënuam një tjetër moment të veçantë me $babyName. Krenare për ty!";
     }
   }

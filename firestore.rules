@@ -19,13 +19,18 @@ service cloud.firestore {
       allow read: if true; // Anyone can read
       allow create: if request.auth != null;
       allow update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+
+      // Nested Forum comments rules
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if request.auth != null;
+        allow update, delete: if request.auth != null && resource.data.userId == request.auth.uid;
+      }
     }
 
-    // Forum comments rules
-    match /forum_comments/{commentId} {
-      allow read: if true; // Anyone can read
+    // Forum reports
+    match /forum_reports/{reportId} {
       allow create: if request.auth != null;
-      allow update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
     }
 
     // Default deny

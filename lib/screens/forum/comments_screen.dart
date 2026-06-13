@@ -31,12 +31,25 @@ class _CommentsScreenState extends State<CommentsScreen> {
   void initState() {
     super.initState();
     _loadBlockedUsers();
+    _debugLogInfo();
+  }
+
+  void _debugLogInfo() {
+    final user = _authService.currentUser;
+    debugPrint('--- FORUM DEBUG INFO ---');
+    debugPrint('USER UID: ${user?.uid ?? "Not logged in"}');
+    debugPrint('COMMENTS PATH: forum_posts/${widget.postId}/comments');
+    debugPrint('------------------------');
   }
 
   void _loadBlockedUsers() async {
-    final blocked = await _safetyService.getBlockedUsers();
-    if (mounted) {
-      setState(() => _blockedUsers = blocked);
+    try {
+      final blocked = await _safetyService.getBlockedUsers();
+      if (mounted) {
+        setState(() => _blockedUsers = blocked);
+      }
+    } catch (e) {
+      debugPrint('ERROR LOADING BLOCKED USERS: $e');
     }
   }
 
@@ -60,7 +73,8 @@ class _CommentsScreenState extends State<CommentsScreen> {
       final userName = userData?['fullName'] ?? userData?['displayName'] ?? 'Përdorues';
       final userPhotoUrl = userData?['photoUrl'];
 
-      await _db.collection('forum_comments').add({
+      // Add to nested collection: forum_posts/{postId}/comments
+      await _db.collection('forum_posts').doc(widget.postId).collection('comments').add({
         'postId': widget.postId,
         'userId': user.uid,
         'userName': userName,
@@ -81,7 +95,9 @@ class _CommentsScreenState extends State<CommentsScreen> {
           const SnackBar(content: Text('Komenti u shtua me sukses')),
         );
       }
-    } catch (e) {
+    } catch (e, stack) {
+      debugPrint('SUBMIT COMMENT ERROR: $e');
+      debugPrint('STACK TRACE: $stack');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Gabim: ${e.toString()}')),
@@ -151,7 +167,12 @@ class _CommentsScreenState extends State<CommentsScreen> {
           ElevatedButton(
             onPressed: () async {
               if (controller.text.trim().isEmpty) return;
-              await _db.collection('forum_comments').doc(comment.id).set({
+              await _db
+                  .collection('forum_posts')
+                  .doc(widget.postId)
+                  .collection('comments')
+                  .doc(comment.id)
+                  .set({
                 'content': controller.text.trim(),
                 'updatedAt': FieldValue.serverTimestamp(),
               }, SetOptions(merge: true));
@@ -178,7 +199,12 @@ class _CommentsScreenState extends State<CommentsScreen> {
           ),
           TextButton(
             onPressed: () async {
-              await _db.collection('forum_comments').doc(commentId).delete();
+              await _db
+                  .collection('forum_posts')
+                  .doc(widget.postId)
+                  .collection('comments')
+                  .doc(commentId)
+                  .delete();
               final postRef = _db.collection('forum_posts').doc(widget.postId);
               await postRef.update({
                 'commentCount': FieldValue.increment(-1),
@@ -212,22 +238,36 @@ class _CommentsScreenState extends State<CommentsScreen> {
           Expanded(
             child: StreamBuilder<QuerySnapshot>(
               stream: _db
-                  .collection('forum_comments')
-                  .where('postId', isEqualTo: widget.postId)
-                  .orderBy('createdAt', descending: false)
+                  .collection('forum_posts')
+                  .doc(widget.postId)
+                  .collection('comments')
+                  .orderBy('createdAt', descending: true)
+
                   .snapshots(),
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
-                  return const Center(child: Text('Ndodhi një gabim gjatë ngarkimit.'));
+                  debugPrint('ERROR: ${snapshot.error}');
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24.0),
+                      child: Text('Gabim: ${snapshot.error}'),
+                    ),
+                  );
                 }
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return _buildSkeletonComments();
                 }
 
                 final docs = snapshot.data?.docs ?? [];
-                
-                final comments = docs
-                    .map((doc) => ForumComment.fromFirestore(doc))
+
+                final comments = docs.map((doc) {
+                  try {
+                    return ForumComment.fromFirestore(doc);
+                  } catch (e) {
+                    debugPrint('COMMENT PARSE ERROR: $e');
+                    return null;
+                  }
+                }).whereType<ForumComment>()
                     .where((comment) => !_blockedUsers.contains(comment.userId))
                     .toList();
 
@@ -256,6 +296,9 @@ class _CommentsScreenState extends State<CommentsScreen> {
     return StreamBuilder<DocumentSnapshot>(
       stream: _db.collection('forum_posts').doc(widget.postId).snapshots(),
       builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          debugPrint('HEADER STREAM ERROR: ${snapshot.error}');
+        }
         if (!snapshot.hasData || !snapshot.data!.exists) {
           return const SizedBox.shrink();
         }
@@ -333,23 +376,33 @@ class _CommentsScreenState extends State<CommentsScreen> {
               color: AppTheme.primaryColor.withOpacity(0.06),
               shape: BoxShape.circle,
             ),
-            child: Icon(Icons.chat_bubble_outline_rounded, size: 56, color: AppTheme.primaryColor.withOpacity(0.3)),
+            child: Icon(
+              Icons.chat_bubble_outline_rounded,
+              size: 56,
+              color: AppTheme.primaryColor.withOpacity(0.3),
+            ),
           ),
           const SizedBox(height: 20),
           const Text(
             'Asnjë koment ende',
-            style: TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w700, fontSize: 16),
+            style: TextStyle(
+              color: AppTheme.textPrimary,
+              fontWeight: FontWeight.w700,
+              fontSize: 16,
+            ),
           ),
           const SizedBox(height: 8),
           const Text(
             'Bëhu e para që jep një mendim ose këshillë.',
-            style: TextStyle(color: AppTheme.textSecondary, fontSize: 14),
+            style: TextStyle(
+              color: AppTheme.textSecondary,
+              fontSize: 14,
+            ),
           ),
         ],
       ),
     );
   }
-
   Widget _buildSkeletonComments() {
     return ListView.builder(
       padding: const EdgeInsets.all(20),
@@ -378,7 +431,6 @@ class _CommentsScreenState extends State<CommentsScreen> {
 
   Widget _buildCommentItem(ForumComment comment) {
     final bool isMe = _authService.currentUser?.uid == comment.userId;
-    final bool isOwner = isMe;
 
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.0, end: 1.0),

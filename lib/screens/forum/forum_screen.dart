@@ -234,7 +234,7 @@ class _ForumScreenState extends State<ForumScreen> {
           TextButton(
             onPressed: () async {
               await _db.collection('forum_posts').doc(postId).delete();
-              final comments = await _db.collection('forum_comments').where('postId', isEqualTo: postId).get();
+              final comments = await _db.collection('forum_posts').doc(postId).collection('comments').get();
               for (var doc in comments.docs) {
                 await doc.reference.delete();
               }
