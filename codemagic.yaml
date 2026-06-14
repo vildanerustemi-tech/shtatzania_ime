@@ -4,6 +4,7 @@ workflows:
     max_build_duration: 60
     environment:
       flutter: stable
+
       # groups:
       #   - api_keys # UNCOMMENT and replace with your group name if using one
       ios_signing:
@@ -11,6 +12,7 @@ workflows:
         bundle_identifier: com.shtatzania.app
       vars:
         BUNDLE_ID: "com.shtatzania.app"
+        GEMINI_API_KEY: $GEMINI_API_KEY
     scripts:
       - name: Verify Environment
         script: |
