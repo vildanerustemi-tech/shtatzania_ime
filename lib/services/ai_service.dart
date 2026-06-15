@@ -34,6 +34,11 @@ class AIService {
     List<Map<String, String>> history = const [],
   }) async {
     final os = Platform.isIOS ? 'iOS' : 'Android';
+    
+    // Diagnostic logging requested by user
+    debugPrint("GEMINI KEY LENGTH: ${_apiKey.length}");
+    debugPrint("GEMINI KEY PRESENT: ${_apiKey.isNotEmpty}");
+
     try {
       if (_apiKey.isEmpty) {
         debugPrint("AI ERROR ($os): API Key is missing from dart-define");
@@ -95,6 +100,11 @@ Pyetja e përdoruesit: $message
 
   Future<String> generateMilestoneStory(String babyName, String milestoneTitle, {String? extraInfo}) async {
     final os = Platform.isIOS ? 'iOS' : 'Android';
+
+    // Diagnostic logging requested by user
+    debugPrint("GEMINI STORY KEY LENGTH: ${_apiKey.length}");
+    debugPrint("GEMINI STORY KEY PRESENT: ${_apiKey.isNotEmpty}");
+
     try {
       if (_apiKey.isEmpty) {
         debugPrint("AI STORY ERROR ($os): API Key missing");

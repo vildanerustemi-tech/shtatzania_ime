@@ -10,9 +10,8 @@ class AppConfig {
   /// Getter for Gemini API Key
   static String get geminiApiKey {
     if (_geminiApiKey.isEmpty) {
-      if (kDebugMode) {
-        debugPrint("WARNING: GEMINI_API_KEY is missing. AI features will fail.");
-      }
+      // Always log if missing, even in release for debugging
+      debugPrint("CRITICAL: GEMINI_API_KEY is missing in AppConfig!");
     }
     return _geminiApiKey;
   }
@@ -25,12 +24,13 @@ class AppConfig {
 
   /// Log status at startup
   static void logStatus() {
-    if (kDebugMode) {
-      debugPrint("--- Compile-time Environment Configuration ---");
-      debugPrint("GEMINI_API_KEY: ${_geminiApiKey.isNotEmpty ? 'OK (${_geminiApiKey.length} chars)' : 'MISSING'}");
-      debugPrint("FIREBASE_KEY: ${_firebaseKey.isNotEmpty ? 'OK' : 'MISSING'}");
-      debugPrint("OTHER_KEY: ${_otherKey.isNotEmpty ? 'OK' : 'MISSING'}");
-      debugPrint("---------------------------------------------");
-    }
+    // Removed kDebugMode check to ensure visibility in CI/CD release logs
+    debugPrint("--- Compile-time Environment Configuration ---");
+    debugPrint("GEMINI_API_KEY: ${_geminiApiKey.isNotEmpty ? 'OK (${_geminiApiKey.length} chars)' : 'MISSING'}");
+    debugPrint("FIREBASE_KEY: ${_firebaseKey.isNotEmpty ? 'OK' : 'MISSING'}");
+    debugPrint("OTHER_KEY: ${_otherKey.isNotEmpty ? 'OK' : 'MISSING'}");
+    debugPrint("GEMINI KEY LENGTH: ${_geminiApiKey.length}");
+    debugPrint("GEMINI KEY PRESENT: ${_geminiApiKey.isNotEmpty}");
+    debugPrint("---------------------------------------------");
   }
 }
