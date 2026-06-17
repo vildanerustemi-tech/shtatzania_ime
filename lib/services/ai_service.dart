@@ -10,7 +10,7 @@ class AIService {
 
   GenerativeModel _getModel() {
     return GenerativeModel(
-      model: 'gemini-1.5-flash',
+      model: 'gemini-2.5-flash',
       apiKey: _apiKey,
       safetySettings: [
         SafetySetting(HarmCategory.harassment, HarmBlockThreshold.medium),
@@ -56,7 +56,7 @@ Pyetja e përdoruesit: $message
 ''';
 
       final response = await model.generateContent([Content.text(prompt)]).timeout(
-        const Duration(seconds: 15),
+        const Duration(seconds: 60),
         onTimeout: () {
           throw Exception("Kërkesa zgjati shumë. Kontrolloni lidhjen tuaj me internetin.");
         },
