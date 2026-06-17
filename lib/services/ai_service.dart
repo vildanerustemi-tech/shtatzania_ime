@@ -33,31 +33,54 @@ class AIService {
     int? day,
     List<Map<String, String>> history = const [],
   }) async {
-    final os = Platform.isIOS ? 'iOS' : 'Android';
-    
-    debugPrint("=== AI DEBUG START ===");
-    debugPrint("Platform: $os");
-    debugPrint("API Key Length: ${_apiKey.length}");
-    debugPrint("API Key Empty: ${_apiKey.isEmpty}");
-    debugPrint("=== AI DEBUG END ===");
+    try {
+      if (_apiKey.isEmpty) {
+        return 'API Key nuk u gjet. Ju lutem kontrolloni konfigurimin.';
+      }
+      
+      final model = _getModel();
+      String context = week != null ? 'Java $week${day != null ? ', dita $day' : ''}.' : '';
+      
+      final prompt = '''
+Ti je një asistent profesional i shtatzënisë në aplikacionin "Shtatzania Ime".
+Përgjigju në shqip me një ton mbështetës, të ngrohtë dhe informues. Maksimumi 5 fjali. 
 
-    if (_apiKey.isEmpty) {
-      return "DEBUG: API_KEY_EMPTY";
-    } else {
-      return "DEBUG: API_KEY_FOUND_${_apiKey.length}";
+Udhëzime mbi funksionalitetet e aplikacionit:
+1. Përdoruesit mund të krijojnë certifikata për arritjet e foshnjës në seksionin "Certifikatat e Arritjeve".
+2. Certifikatat mund të ruhen në galerinë e telefonit duke përdorur butonin "Ruaj" (ikona download).
+3. Certifikatat mund të shpërndahen në platforma si WhatsApp, Instagram Story, etj., duke përdorur butonin "Shpërndaj" ose "Krijo Story Premium".
+4. E RËNDËSISHME: Ti nuk ke qasje të drejtpërdrejtë në memorien e telefonit apo në galeri. Nëse përdoruesi pyet nëse një certifikatë u ruajt, udhëzoje të kontrollojë galerinë e fotove në telefonin e tij. Mos thuaj kurrë "certifikata nuk u ruajt" pa pasur informacion real nga sistemi.
+
+$context
+Pyetja e përdoruesit: $message
+''';
+
+      final response = await model.generateContent([Content.text(prompt)]).timeout(
+        const Duration(seconds: 15),
+        onTimeout: () {
+          throw Exception("Kërkesa zgjati shumë. Kontrolloni lidhjen tuaj me internetin.");
+        },
+      );
+
+      final responseText = response.text?.trim();
+      if (responseText == null || responseText.isEmpty) {
+        return "Më vjen keq, por nuk munda të gjeneroj një përgjigje në këtë moment.";
+      }
+      
+      return responseText;
+    } catch (e) {
+      if (e is SocketException) {
+        return "Problem me rrjetin. Ju lutem kontrolloni internetin.";
+      } else if (e is GenerativeAIException) {
+        return "Asistenti ka një vështirësi teknike momentale. Ju lutem provoni përsëri.";
+      }
+      return "Ndodhi një gabim teknik. Ju lutem provoni përsëri.";
     }
   }
 
   Future<String> generateMilestoneStory(String babyName, String milestoneTitle, {String? extraInfo}) async {
-    final os = Platform.isIOS ? 'iOS' : 'Android';
-
-    // Diagnostic logging requested by user
-    debugPrint("GEMINI STORY KEY LENGTH: ${_apiKey.length}");
-    debugPrint("GEMINI STORY KEY PRESENT: ${_apiKey.isNotEmpty}");
-
     try {
       if (_apiKey.isEmpty) {
-        debugPrint("AI STORY ERROR ($os): API Key missing");
         return "Një moment i paharrueshëm për bebin tim!";
       }
       final model = _getModel();
@@ -85,7 +108,6 @@ Shembull: "Sot zemra ime u mbush plot kur pashë $babyName duke bërë hapat e p
       );
       return response.text?.trim() ?? "Sot shënuam një tjetër moment të veçantë me $babyName. Krenare për ty shpirti i mamit!";
     } catch (e) {
-      debugPrint("AI STORY GENERATION ERROR ($os): $e");
       return "Sot shënuam një tjetër moment të veçantë me $babyName. Krenare për ty!";
     }
   }
