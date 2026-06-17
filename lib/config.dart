@@ -24,13 +24,7 @@ class AppConfig {
 
   /// Log status at startup
   static void logStatus() {
-    // Removed kDebugMode check to ensure visibility in CI/CD release logs
-    debugPrint("--- Compile-time Environment Configuration ---");
-    debugPrint("GEMINI_API_KEY: ${_geminiApiKey.isNotEmpty ? 'OK (${_geminiApiKey.length} chars)' : 'MISSING'}");
-    debugPrint("FIREBASE_KEY: ${_firebaseKey.isNotEmpty ? 'OK' : 'MISSING'}");
-    debugPrint("OTHER_KEY: ${_otherKey.isNotEmpty ? 'OK' : 'MISSING'}");
-    debugPrint("GEMINI KEY LENGTH: ${_geminiApiKey.length}");
-    debugPrint("GEMINI KEY PRESENT: ${_geminiApiKey.isNotEmpty}");
-    debugPrint("---------------------------------------------");
+    debugPrint("GEMINI_API_KEY length: ${_geminiApiKey.length}");
+    debugPrint("GEMINI_API_KEY empty: ${_geminiApiKey.isEmpty}");
   }
 }

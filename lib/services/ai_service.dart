@@ -35,66 +35,16 @@ class AIService {
   }) async {
     final os = Platform.isIOS ? 'iOS' : 'Android';
     
-    // Diagnostic logging requested by user
-    debugPrint("GEMINI KEY LENGTH: ${_apiKey.length}");
-    debugPrint("GEMINI KEY PRESENT: ${_apiKey.isNotEmpty}");
+    debugPrint("=== AI DEBUG START ===");
+    debugPrint("Platform: $os");
+    debugPrint("API Key Length: ${_apiKey.length}");
+    debugPrint("API Key Empty: ${_apiKey.isEmpty}");
+    debugPrint("=== AI DEBUG END ===");
 
-    try {
-      if (_apiKey.isEmpty) {
-        debugPrint("AI ERROR ($os): API Key is missing from dart-define");
-        return 'API Key nuk u gjet. Ju lutem kontrolloni konfigurimin.';
-      }
-      
-      debugPrint("AI INFO ($os): Sending request to Gemini (model: gemini-1.5-flash)");
-      
-      final model = _getModel();
-      String context = week != null ? 'Java $week${day != null ? ', dita $day' : ''}.' : '';
-      
-      final prompt = '''
-Ti je një asistent profesional i shtatzënisë në aplikacionin "Shtatzania Ime".
-Përgjigju në shqip me një ton mbështetës, të ngrohtë dhe informues. Maksimumi 5 fjali. 
-
-Udhëzime mbi funksionalitetet e aplikacionit:
-1. Përdoruesit mund të krijojnë certifikata për arritjet e foshnjës në seksionin "Certifikatat e Arritjeve".
-2. Certifikatat mund të ruhen në galerinë e telefonit duke përdorur butonin "Ruaj" (ikona download).
-3. Certifikatat mund të shpërndahen në platforma si WhatsApp, Instagram Story, etj., duke përdorur butonin "Shpërndaj" ose "Krijo Story Premium".
-4. E RËNDËSISHME: Ti nuk ke qasje të drejtpërdrejtë në memorien e telefonit apo në galeri. Nëse përdoruesi pyet nëse një certifikatë u ruajt, udhëzoje të kontrollojë galerinë e fotove në telefonin e tij. Mos thuaj kurrë "certifikata nuk u ruajt" pa pasur informacion real nga sistemi.
-
-$context
-Pyetja e përdoruesit: $message
-''';
-
-      final response = await model.generateContent([Content.text(prompt)]).timeout(
-        const Duration(seconds: 15),
-        onTimeout: () {
-          debugPrint("AI TIMEOUT ($os): Gemini request timed out after 15s");
-          throw Exception("Kërkesa zgjati shumë. Kontrolloni lidhjen tuaj me internetin.");
-        },
-      );
-
-      final responseText = response.text?.trim();
-      if (responseText == null || responseText.isEmpty) {
-        debugPrint("AI ERROR ($os): Received null or empty text from Gemini");
-        if (response.candidates.isNotEmpty) {
-           debugPrint("AI DEBUG ($os): Finish reason: ${response.candidates.first.finishReason}");
-           debugPrint("AI DEBUG ($os): Safety ratings: ${response.candidates.first.safetyRatings}");
-        }
-        return "Më vjen keq, por nuk munda të gjeneroj një përgjigje në këtë moment.";
-      }
-      
-      debugPrint("AI SUCCESS ($os): Received response (${responseText.length} chars)");
-      return responseText;
-    } catch (e, stackTrace) {
-      debugPrint("AI SERVICE EXCEPTION ($os): $e");
-      debugPrint("AI STACK TRACE ($os): $stackTrace");
-      
-      if (e is SocketException) {
-        return "Problem me rrjetin. Ju lutem kontrolloni internetin.";
-      } else if (e is GenerativeAIException) {
-        debugPrint("AI DETAILED ERROR ($os): ${e.message}");
-        return "Asistenti ka një vështirësi teknike momentale: ${e.message}";
-      }
-      return "Ndodhi një gabim teknik. Ju lutem provoni përsëri.";
+    if (_apiKey.isEmpty) {
+      return "DEBUG: API_KEY_EMPTY";
+    } else {
+      return "DEBUG: API_KEY_FOUND_${_apiKey.length}";
     }
   }
 

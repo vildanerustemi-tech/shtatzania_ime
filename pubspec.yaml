@@ -2,7 +2,7 @@ name: shtatzania_ime_new
 description: "A new Flutter project."
 publish_to: 'none'
 
-version: 1.1.0+51
+version: 1.1.0+52
 
 environment:
   sdk: ^3.11.4
@@ -10,7 +10,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  shared_preferences: ^2.2.3
+  shared_preference
+  s: ^2.2.3
   cupertino_icons: ^1.0.8
   firebase_core: ^4.7.0
   firebase_auth: ^6.0.0
