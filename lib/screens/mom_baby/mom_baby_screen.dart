@@ -82,10 +82,12 @@ class MomBabyScreen extends StatelessWidget {
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.white,
       flexibleSpace: FlexibleSpaceBar(
-        titlePadding: const EdgeInsets.only(left: 24, bottom: 16),
+        titlePadding: const EdgeInsets.only(left: 24, bottom: 16, right: 100), // Added right padding to avoid overlap with actions
         title: Text(
           isBabyMode ? 'Baby Mode' : 'Mom & Baby',
           style: BabyTheme.theme.textTheme.titleLarge?.copyWith(fontSize: 22, fontWeight: FontWeight.w900),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         centerTitle: false,
       ),
@@ -95,7 +97,7 @@ class MomBabyScreen extends StatelessWidget {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 300),
             margin: const EdgeInsets.symmetric(vertical: 8),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
               color: isBabyMode ? BabyTheme.primary.withOpacity(0.15) : Colors.grey.withOpacity(0.05),
               borderRadius: BorderRadius.circular(24),
@@ -117,27 +119,32 @@ class MomBabyScreen extends StatelessWidget {
                 Icon(
                   Icons.child_care_rounded,
                   color: isBabyMode ? BabyTheme.primary : BabyTheme.textSecondary,
-                  size: 22,
+                  size: 20,
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  'Baby Mode',
-                  style: TextStyle(
-                    color: isBabyMode ? BabyTheme.primary : BabyTheme.textSecondary,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 13,
+                const SizedBox(width: 4),
+                const Flexible(
+                  child: Text(
+                    'Mode',
+                    style: TextStyle(
+                      color: BabyTheme.primary,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 11,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
             ),
           ),
         ),
-        const SizedBox(width: 8),
         IconButton(
-          icon: const Icon(Icons.stars_rounded, color: Colors.amber),
+          icon: const Icon(Icons.stars_rounded, color: Colors.amber, size: 24),
           onPressed: () => Navigator.pushNamed(context, '/premium'),
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(minWidth: 40),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 8),
       ],
     );
   }
@@ -156,8 +163,18 @@ class MomBabyScreen extends StatelessWidget {
                   children: [
                     const Icon(Icons.auto_awesome_motion_rounded, color: BabyTheme.primary, size: 32),
                     const SizedBox(height: 12),
-                    const Text('Moments', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
-                    Text('Social Feed', style: TextStyle(color: BabyTheme.textSecondary, fontSize: 12)),
+                    const Text(
+                      'Moments',
+                      style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      'Social Feed',
+                      style: TextStyle(color: BabyTheme.textSecondary, fontSize: 12),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ],
                 ),
               ),
@@ -172,8 +189,18 @@ class MomBabyScreen extends StatelessWidget {
                   children: [
                     Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: 32),
                     SizedBox(height: 12),
-                    Text('Reels', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Colors.white)),
-                    Text('Video Feed', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                    Text(
+                      'Reels',
+                      style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Colors.white),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      'Video Feed',
+                      style: TextStyle(color: Colors.white70, fontSize: 12),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ],
                 ),
               ),
@@ -198,7 +225,14 @@ class MomBabyScreen extends StatelessWidget {
             child: const Icon(Icons.trending_up_rounded, color: Colors.white, size: 16),
           ),
           const SizedBox(width: 12),
-          const Expanded(child: Text('Shiko çfarë po ndodh në komunitet...', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13))),
+          const Expanded(
+            child: Text(
+              'Shiko çfarë po ndodh në komunitet...',
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
           const Icon(Icons.chevron_right_rounded, color: Colors.grey),
         ],
       ),
@@ -222,12 +256,27 @@ class MomBabyScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Sot në rutinë', style: TextStyle(fontWeight: FontWeight.w700, color: BabyTheme.textSecondary)),
-                const Text('4/5 aktivitete', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+                const Text(
+                  'Sot në rutinë',
+                  style: TextStyle(fontWeight: FontWeight.w700, color: BabyTheme.textSecondary),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const Text(
+                  '4/5 aktivitete',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 const SizedBox(height: 4),
                 GestureDetector(
                   onTap: () => Navigator.pushNamed(context, '/routine-planner'),
-                  child: const Text('Shiko agjendën →', style: TextStyle(color: BabyTheme.primary, fontWeight: FontWeight.bold, fontSize: 13)),
+                  child: const Text(
+                    'Shiko agjendën →',
+                    style: TextStyle(color: BabyTheme.primary, fontWeight: FontWeight.bold, fontSize: 13),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),
@@ -305,18 +354,25 @@ class MomBabyScreen extends StatelessWidget {
     return PremiumCard(
       color: BabyTheme.primary,
       padding: const EdgeInsets.all(32),
-      child: Column(
-        children: [
-          const Icon(Icons.celebration_rounded, color: Colors.white, size: 56),
-          const SizedBox(height: 24),
-          const Text('Bebja ka lindur?', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900)),
-          const SizedBox(height: 32),
-          ElevatedButton(
-            onPressed: () => service.updateAppMode(AppMode.baby),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.white, foregroundColor: BabyTheme.primary, minimumSize: const Size(double.infinity, 60)),
-            child: const Text('Fillo Mode Bebi', style: TextStyle(fontWeight: FontWeight.w900)),
-          ),
-        ],
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.celebration_rounded, color: Colors.white, size: 56),
+            const SizedBox(height: 24),
+            const Text(
+              'Bebja ka lindur?',
+              style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 32),
+            ElevatedButton(
+              onPressed: () => service.updateAppMode(AppMode.baby),
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.white, foregroundColor: BabyTheme.primary, minimumSize: const Size(double.infinity, 60)),
+              child: const Text('Fillo Mode Bebi', style: TextStyle(fontWeight: FontWeight.w900)),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -344,7 +400,33 @@ class _TrackerCard extends StatelessWidget {
   final Color color;
   const _TrackerCard({required this.title, required this.subtitle, required this.icon, required this.color, required this.route});
   @override
-  Widget build(BuildContext context) => PremiumCard(onTap: () => Navigator.pushNamed(context, route), padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(12)), child: Icon(icon, color: color, size: 24)), const Spacer(), Text(title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)), Text(subtitle, style: const TextStyle(fontSize: 11, color: BabyTheme.textSecondary, fontWeight: FontWeight.w600))]));
+  Widget build(BuildContext context) => PremiumCard(
+    onTap: () => Navigator.pushNamed(context, route),
+    padding: const EdgeInsets.all(16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(12)),
+          child: Icon(icon, color: color, size: 24)
+        ),
+        const Spacer(),
+        Text(
+          title,
+          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        Text(
+          subtitle,
+          style: const TextStyle(fontSize: 11, color: BabyTheme.textSecondary, fontWeight: FontWeight.w600),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        )
+      ]
+    )
+  );
 }
 
 class _HealthToolCard extends StatelessWidget {
@@ -355,7 +437,42 @@ class _HealthToolCard extends StatelessWidget {
   final bool isFullWidth;
   const _HealthToolCard({required this.title, required this.icon, required this.color, required this.route, this.subtitle, this.isFullWidth = false});
   @override
-  Widget build(BuildContext context) => PremiumCard(onTap: () => Navigator.pushNamed(context, route), padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16), child: Row(children: [Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(12)), child: Icon(icon, color: color, size: 24)), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [Text(title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14)), if (subtitle != null) Text(subtitle!, style: const TextStyle(fontSize: 11, color: BabyTheme.textSecondary, fontWeight: FontWeight.w600))])), const Icon(Icons.chevron_right_rounded, size: 18, color: Colors.grey)]));
+  Widget build(BuildContext context) => PremiumCard(
+    onTap: () => Navigator.pushNamed(context, route),
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+    child: Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(12)),
+          child: Icon(icon, color: color, size: 24)
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              if (subtitle != null)
+                Text(
+                  subtitle!,
+                  style: const TextStyle(fontSize: 11, color: BabyTheme.textSecondary, fontWeight: FontWeight.w600),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                )
+            ]
+          )
+        ),
+        const Icon(Icons.chevron_right_rounded, size: 18, color: Colors.grey)
+      ]
+    )
+  );
 }
 
 class _MomToolTile extends StatelessWidget {
@@ -364,5 +481,26 @@ class _MomToolTile extends StatelessWidget {
   final Color color;
   const _MomToolTile({required this.title, required this.subtitle, required this.icon, required this.color, required this.route});
   @override
-  Widget build(BuildContext context) => ListTile(onTap: () => Navigator.pushNamed(context, route), contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8), leading: Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(12)), child: Icon(icon, color: color)), title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)), subtitle: Text(subtitle, style: const TextStyle(fontSize: 12, color: BabyTheme.textSecondary)), trailing: const Icon(Icons.chevron_right_rounded, size: 16));
+  Widget build(BuildContext context) => ListTile(
+    onTap: () => Navigator.pushNamed(context, route),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+    leading: Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
+      child: Icon(icon, color: color)
+    ),
+    title: Text(
+      title,
+      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    ),
+    subtitle: Text(
+      subtitle,
+      style: const TextStyle(fontSize: 12, color: BabyTheme.textSecondary),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    ),
+    trailing: const Icon(Icons.chevron_right_rounded, size: 16)
+  );
 }

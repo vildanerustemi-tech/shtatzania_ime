@@ -12,6 +12,7 @@ class BannerAdWidget extends StatefulWidget {
 class _BannerAdWidgetState extends State<BannerAdWidget> {
   BannerAd? _bannerAd;
   bool _isLoaded = false;
+  bool _isError = false;
 
   @override
   void initState() {
@@ -25,13 +26,16 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
         if (mounted) {
           setState(() {
             _isLoaded = true;
+            _isError = false;
           });
         }
       },
       onAdFailedToLoad: (ad, error) {
+        debugPrint('BannerAd failed to load: $error');
         if (mounted) {
           setState(() {
             _isLoaded = false;
+            _isError = true;
           });
         }
       },
@@ -46,16 +50,19 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
 
   @override
   Widget build(BuildContext context) {
+    if (_isError) return const SizedBox.shrink();
     if (!_isLoaded || _bannerAd == null) {
-      return const SizedBox.shrink();
+      return const SizedBox(height: 50); // Placeholder to prevent layout shift
     }
 
-    return Container(
-      alignment: Alignment.center,
-      width: _bannerAd!.size.width.toDouble(),
-      height: _bannerAd!.size.height.toDouble(),
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      child: AdWidget(ad: _bannerAd!),
+    return SafeArea(
+      child: Container(
+        alignment: Alignment.center,
+        width: _bannerAd!.size.width.toDouble(),
+        height: _bannerAd!.size.height.toDouble(),
+        margin: const EdgeInsets.symmetric(vertical: 8),
+        child: AdWidget(ad: _bannerAd!),
+      ),
     );
   }
 }

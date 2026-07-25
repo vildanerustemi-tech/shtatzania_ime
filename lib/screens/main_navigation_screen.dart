@@ -10,6 +10,7 @@ import 'package:shtatzania_ime_new/models/baby_tracker_models.dart';
 import 'package:shtatzania_ime_new/main.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
 import 'package:shtatzania_ime_new/theme/baby_theme.dart';
+import 'package:shtatzania_ime_new/services/review_service.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -46,6 +47,15 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     super.initState();
     _handleStartupNavigation();
     analyticsService.logScreenView(_screenNames[_selectedIndex]);
+    
+    // Professional App Review Check
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future.delayed(const Duration(seconds: 5), () {
+        if (mounted) {
+          ReviewService().checkReview(context);
+        }
+      });
+    });
   }
 
   Future<void> _handleStartupNavigation() async {

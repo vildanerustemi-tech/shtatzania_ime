@@ -70,19 +70,6 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
     );
   }
 
-  void _scrollToBottom() {
-    if (!_scrollController.hasClients) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollController.hasClients) {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-        );
-      }
-    });
-  }
-
   Future<void> _handleSend([String? text]) async {
     final messageText = text ?? _controller.text.trim();
     final user = _authService.currentUser;
@@ -102,8 +89,6 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
         'text': messageText,
         'createdAt': FieldValue.serverTimestamp(),
       });
-
-      _scrollToBottom();
 
       final response = await _aiService.getResponse(
         messageText,
@@ -130,7 +115,6 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
-        _scrollToBottom();
       }
     }
   }
@@ -140,7 +124,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
         .collection('users')
         .doc(userId)
         .collection('ai_chats')
-        .orderBy('createdAt', descending: false)
+        .orderBy('createdAt', descending: true)
         .snapshots();
   }
 
@@ -193,14 +177,20 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
 
                       return ListView.builder(
                         controller: _scrollController,
+                        reverse: true,
                         padding: const EdgeInsets.only(top: 20, bottom: 20),
                         itemCount: docs.length + (_isLoading ? 1 : 0),
                         itemBuilder: (context, index) {
-                          if (_isLoading && index == docs.length) {
+                          if (_isLoading && index == 0) {
                             return const TypingBubble();
                           }
 
-                          final data = docs[index].data() as Map<String, dynamic>;
+                          final docIndex = _isLoading ? index - 1 : index;
+                          if (docIndex < 0 || docIndex >= docs.length) {
+                            return const SizedBox.shrink();
+                          }
+
+                          final data = docs[docIndex].data() as Map<String, dynamic>;
                           return ChatBubble(
                             text: data['text'] ?? '',
                             isMe: data['role'] == 'user',

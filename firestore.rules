@@ -3,37 +3,71 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Helper function to check if user is signed in
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
     // User profile rules
     match /users/{userId} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == userId;
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && request.auth.uid == userId;
 
-      // Subcollections (favorites, logs, etc)
+      // Allow access to subcollections
+      match /following/{followingId} {
+        allow read: if isSignedIn();
+        allow write: if isSignedIn() && request.auth.uid == userId;
+      }
+
+      match /followers/{followerId} {
+        allow read: if isSignedIn();
+        allow write: if isSignedIn(); // SocialService updates both sides
+      }
+
       match /{allSubcollections=**} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
+        allow read, write: if isSignedIn() && request.auth.uid == userId;
       }
     }
 
-    // Forum posts rules
-    match /forum_posts/{postId} {
-      allow read: if true; // Anyone can read
-      allow create: if request.auth != null;
-      allow update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+    // Forum and Social posts rules (Generic match for both 'posts', 'forum_posts', 'baby_posts')
+    match /{postCol}/{postId} {
+      allow read: if isSignedIn() && (postCol == 'posts' || postCol == 'forum_posts' || postCol == 'baby_posts');
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn() && (
+        request.auth.uid == resource.data.userId ||
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likesCount', 'commentsCount', 'likedBy', 'trendScore', 'likes'])
+      );
+      allow delete: if isSignedIn() && request.auth.uid == resource.data.userId;
 
-      // Nested Forum comments rules
       match /comments/{commentId} {
-        allow read: if true;
-        allow create: if request.auth != null;
-        allow update, delete: if request.auth != null && resource.data.userId == request.auth.uid;
+        allow read: if isSignedIn();
+        allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+        allow update, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+      }
+
+      match /likes/{userId} {
+        allow read: if isSignedIn();
+        allow write: if isSignedIn() && request.auth.uid == userId;
       }
     }
 
-    // Forum reports
-    match /forum_reports/{reportId} {
-      allow create: if request.auth != null;
+    // Specific rules for other collections
+    match /mood_entries/{entryId} {
+      allow read, write: if isSignedIn() && (resource == null || resource.data.userId == request.auth.uid);
     }
 
-    // Default deny
+    match /baby_memories/{memoryId} {
+      allow read, write: if isSignedIn() && (resource == null || resource.data.userId == request.auth.uid);
+    }
+
+    match /forum_reports/{reportId} {
+      allow create: if isSignedIn();
+    }
+
+    match /daily_ai_coach/{adviceId} {
+      allow read, write: if isSignedIn() && (resource == null || resource.data.userId == request.auth.uid);
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

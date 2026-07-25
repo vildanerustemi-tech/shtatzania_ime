@@ -73,6 +73,8 @@ class WhoGuidelineDetailScreen extends StatelessWidget {
           color: catColor,
           letterSpacing: 1.2,
         ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
       ),
       centerTitle: true,
     );
@@ -93,7 +95,10 @@ class WhoGuidelineDetailScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        Row(
+        Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -102,6 +107,7 @@ class WhoGuidelineDetailScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   const Icon(Icons.timer_outlined, size: 14, color: AppTheme.primaryColor),
                   const SizedBox(width: 6),
@@ -116,7 +122,6 @@ class WhoGuidelineDetailScreen extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 12),
             Text(
               "Përditësuar: ${DateFormat('dd MMM yyyy').format(guideline.lastUpdated)}",
               style: TextStyle(color: AppTheme.textTertiary, fontSize: 12),
@@ -160,13 +165,17 @@ class WhoGuidelineDetailScreen extends StatelessWidget {
         children: [
           Icon(icon, color: color, size: 20),
           const SizedBox(width: 12),
-          Text(
-            label,
-            style: TextStyle(
-              color: color,
-              fontSize: 11,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 0.5,
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: color,
+                fontSize: 11,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 0.5,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
@@ -295,16 +304,20 @@ class WhoGuidelineDetailScreen extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.gavel_rounded, size: 18, color: AppTheme.textTertiary),
-              SizedBox(width: 12),
-              Text(
-                "Mohimi i Përgjegjësisë",
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
-                  color: AppTheme.textPrimary,
+              const Icon(Icons.gavel_rounded, size: 18, color: AppTheme.textTertiary),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  "Mohimi i Përgjegjësisë",
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                    color: AppTheme.textPrimary,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
@@ -329,6 +342,8 @@ class WhoGuidelineDetailScreen extends StatelessWidget {
                 color: AppTheme.textTertiary,
                 fontStyle: FontStyle.italic,
               ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shtatzania_ime_new/models/forum_comment.dart';
 import 'package:shtatzania_ime_new/services/auth_service.dart';
@@ -7,6 +8,8 @@ import 'package:shtatzania_ime_new/widgets/forum_safety_widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:shtatzania_ime_new/widgets/user_avatar.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
+import 'package:shtatzania_ime_new/services/locale_provider.dart';
+import 'package:shtatzania_ime_new/services/ai_service.dart';
 
 class CommentsScreen extends StatefulWidget {
   final String postId;
@@ -20,18 +23,34 @@ class CommentsScreen extends StatefulWidget {
 
 class _CommentsScreenState extends State<CommentsScreen> {
   final TextEditingController _commentController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
   final FirebaseFirestore _db = FirebaseFirestore.instance;
   final AuthService _authService = AuthService();
   final ForumSafetyService _safetyService = ForumSafetyService();
+  final AIService _aiService = AIService();
   
   bool _isSubmitting = false;
   List<String> _blockedUsers = [];
+  
+  // Translation cache: Map<commentId, translatedText>
+  final Map<String, String> _translationCache = {};
+  // Track which comments are currently showing translation
+  final Set<String> _showingTranslation = {};
+  // Track loading state per comment
+  final Set<String> _loadingTranslation = {};
 
   @override
   void initState() {
     super.initState();
     _loadBlockedUsers();
     _debugLogInfo();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    _commentController.dispose();
+    super.dispose();
   }
 
   void _debugLogInfo() {
@@ -73,6 +92,9 @@ class _CommentsScreenState extends State<CommentsScreen> {
       final userName = userData?['fullName'] ?? userData?['displayName'] ?? 'Përdorues';
       final userPhotoUrl = userData?['photoUrl'];
 
+      // Get current language
+      final languageCode = Provider.of<LocaleProvider>(context, listen: false).locale?.languageCode ?? 'sq';
+
       // Add to nested collection: forum_posts/{postId}/comments
       await _db.collection('forum_posts').doc(widget.postId).collection('comments').add({
         'postId': widget.postId,
@@ -81,6 +103,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
         'userPhotoUrl': userPhotoUrl,
         'content': text,
         'createdAt': FieldValue.serverTimestamp(),
+        'language': languageCode,
       });
 
       final postRef = _db.collection('forum_posts').doc(widget.postId);
@@ -91,8 +114,11 @@ class _CommentsScreenState extends State<CommentsScreen> {
       _commentController.clear();
       if (mounted) {
         FocusScope.of(context).unfocus();
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Komenti u shtua me sukses')),
+        // Scroll to bottom (0 in reversed list)
+        _scrollController.animateTo(
+          0,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
         );
       }
     } catch (e, stack) {
@@ -105,6 +131,48 @@ class _CommentsScreenState extends State<CommentsScreen> {
       }
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
+
+  Future<void> _translateComment(ForumComment comment) async {
+    if (_showingTranslation.contains(comment.id)) {
+      setState(() => _showingTranslation.remove(comment.id));
+      return;
+    }
+
+    if (_translationCache.containsKey(comment.id)) {
+      setState(() => _showingTranslation.add(comment.id));
+      return;
+    }
+
+    setState(() => _loadingTranslation.add(comment.id));
+
+    try {
+      final currentLanguage = Provider.of<LocaleProvider>(context, listen: false).locale?.languageCode ?? 'sq';
+      final targetLanguageName = currentLanguage == 'en' ? 'English' : 'Albanian';
+      
+      final prompt = "Translate the following forum comment to $targetLanguageName. Return only the translated text: ${comment.content}";
+      
+      final translation = await _aiService.getResponse(prompt);
+      
+      if (translation.startsWith("Problem me rrjetin") || translation.startsWith("Asistenti ka një vështirësi") || translation.contains("Gabim teknik")) {
+         throw Exception("Translation unavailable.");
+      }
+
+      _translationCache[comment.id] = translation;
+      if (mounted) {
+        setState(() {
+          _loadingTranslation.remove(comment.id);
+          _showingTranslation.add(comment.id);
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _loadingTranslation.remove(comment.id));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Translation unavailable.')),
+        );
+      }
     }
   }
 
@@ -242,7 +310,6 @@ class _CommentsScreenState extends State<CommentsScreen> {
                   .doc(widget.postId)
                   .collection('comments')
                   .orderBy('createdAt', descending: true)
-
                   .snapshots(),
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
@@ -276,8 +343,10 @@ class _CommentsScreenState extends State<CommentsScreen> {
                 }
 
                 return ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 100),
+                  controller: _scrollController,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
                   physics: const BouncingScrollPhysics(),
+                  reverse: true,
                   itemCount: comments.length,
                   itemBuilder: (context, index) {
                     return _buildCommentItem(comments[index]);
@@ -305,6 +374,8 @@ class _CommentsScreenState extends State<CommentsScreen> {
         
         final data = snapshot.data!.data() as Map<String, dynamic>;
         final content = data['content'] ?? '';
+        final postLang = data['language'] ?? 'sq';
+        final currentAppLang = Provider.of<LocaleProvider>(context).locale?.languageCode ?? 'sq';
 
         return Container(
           width: double.infinity,
@@ -350,7 +421,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
               ),
               const SizedBox(height: 12),
               Text(
-                content,
+                _showingTranslation.contains(widget.postId) ? (_translationCache[widget.postId] ?? content) : content,
                 style: const TextStyle(
                   fontSize: 15, 
                   fontWeight: FontWeight.w600, 
@@ -358,6 +429,47 @@ class _CommentsScreenState extends State<CommentsScreen> {
                   height: 1.5,
                 ),
               ),
+              if (postLang != currentAppLang)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8.0),
+                  child: GestureDetector(
+                    onTap: () async {
+                       if (_showingTranslation.contains(widget.postId)) {
+                         setState(() => _showingTranslation.remove(widget.postId));
+                       } else if (_translationCache.containsKey(widget.postId)) {
+                         setState(() => _showingTranslation.add(widget.postId));
+                       } else {
+                         setState(() => _loadingTranslation.add(widget.postId));
+                         try {
+                           final targetLanguageName = currentAppLang == 'en' ? 'English' : 'Albanian';
+                           final prompt = "Translate the following forum post to $targetLanguageName. Return only the translated text: $content";
+                           final translation = await _aiService.getResponse(prompt);
+                           if (translation.startsWith("Problem me rrjetin") || translation.startsWith("Asistenti ka një vështirësi") || translation.contains("Gabim teknik")) {
+                              throw Exception("Translation unavailable.");
+                           }
+                           _translationCache[widget.postId] = translation;
+                           if (mounted) {
+                             setState(() {
+                               _loadingTranslation.remove(widget.postId);
+                               _showingTranslation.add(widget.postId);
+                             });
+                           }
+                         } catch (e) {
+                           if (mounted) {
+                             setState(() => _loadingTranslation.remove(widget.postId));
+                             ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Translation unavailable.')));
+                           }
+                         }
+                       }
+                    },
+                    child: _loadingTranslation.contains(widget.postId) 
+                      ? const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 2))
+                      : Text(
+                        _showingTranslation.contains(widget.postId) ? '🌐 Show original' : '🌐 Translate',
+                        style: const TextStyle(color: AppTheme.primaryColor, fontSize: 12, fontWeight: FontWeight.bold),
+                      ),
+                  ),
+                ),
             ],
           ),
         );
@@ -431,134 +543,140 @@ class _CommentsScreenState extends State<CommentsScreen> {
 
   Widget _buildCommentItem(ForumComment comment) {
     final bool isMe = _authService.currentUser?.uid == comment.userId;
+    final currentAppLang = Provider.of<LocaleProvider>(context).locale?.languageCode ?? 'sq';
+    final isTranslated = _showingTranslation.contains(comment.id);
+    final displayedContent = isTranslated ? (_translationCache[comment.id] ?? comment.content) : comment.content;
 
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0.0, end: 1.0),
-      duration: const Duration(milliseconds: 400),
-      curve: Curves.easeOutQuint,
-      builder: (context, value, child) {
-        return Opacity(
-          opacity: value,
-          child: Transform.translate(
-            offset: Offset(0, 10 * (1 - value)),
-            child: child,
-          ),
-        );
-      },
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 20.0),
-        child: Row(
-          mainAxisAlignment: isMe ? MainAxisAlignment.end : MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            if (!isMe) ...[
-              UserAvatar(
-                photoUrl: comment.userPhotoUrl,
-                displayName: comment.userName,
-                radius: 17,
-              ),
-              const SizedBox(width: 10),
-            ],
-            Flexible(
-              child: Column(
-                crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-                children: [
-                  if (!isMe)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 10, bottom: 4),
-                      child: Text(
-                        comment.userName,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20.0),
+      child: Row(
+        mainAxisAlignment: isMe ? MainAxisAlignment.end : MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          if (!isMe) ...[
+            UserAvatar(
+              photoUrl: comment.userPhotoUrl,
+              displayName: comment.userName,
+              radius: 17,
+            ),
+            const SizedBox(width: 10),
+          ],
+          Flexible(
+            child: Column(
+              crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+              children: [
+                if (!isMe)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 10, bottom: 4),
+                    child: Text(
+                      comment.userName,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                        color: AppTheme.textSecondary.withOpacity(0.8),
+                      ),
+                    ),
+                  ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  constraints: BoxConstraints(
+                    maxWidth: MediaQuery.of(context).size.width * 0.75,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isMe ? AppTheme.primaryColor : Colors.white,
+                    borderRadius: BorderRadius.only(
+                      topLeft: const Radius.circular(22),
+                      topRight: const Radius.circular(22),
+                      bottomLeft: Radius.circular(isMe ? 22 : 4),
+                      bottomRight: Radius.circular(isMe ? 4 : 22),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: isMe 
+                            ? AppTheme.primaryColor.withOpacity(0.2) 
+                            : Colors.black.withOpacity(0.04),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      )
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        displayedContent,
                         style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 12,
-                          color: AppTheme.textSecondary.withOpacity(0.8),
+                          fontSize: 15,
+                          color: isMe ? Colors.white : AppTheme.textPrimary,
+                          height: 1.4,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
-                    ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    constraints: BoxConstraints(
-                      maxWidth: MediaQuery.of(context).size.width * 0.75,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isMe ? AppTheme.primaryColor : Colors.white,
-                      borderRadius: BorderRadius.only(
-                        topLeft: const Radius.circular(22),
-                        topRight: const Radius.circular(22),
-                        bottomLeft: Radius.circular(isMe ? 22 : 4),
-                        bottomRight: Radius.circular(isMe ? 4 : 22),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: isMe 
-                              ? AppTheme.primaryColor.withOpacity(0.2) 
-                              : Colors.black.withOpacity(0.04),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        )
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          comment.content,
-                          style: TextStyle(
-                            fontSize: 15,
-                            color: isMe ? Colors.white : AppTheme.textPrimary,
-                            height: 1.4,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        if (comment.updatedAt != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 4.0),
-                            child: Text(
-                              '(e përditësuar)',
-                              style: TextStyle(
-                                fontSize: 9,
-                                color: isMe ? Colors.white70 : AppTheme.textTertiary,
-                                fontStyle: FontStyle.italic,
-                              ),
+                      if (comment.updatedAt != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4.0),
+                          child: Text(
+                            '(e përditësuar)',
+                            style: TextStyle(
+                              fontSize: 9,
+                              color: isMe ? Colors.white70 : AppTheme.textTertiary,
+                              fontStyle: FontStyle.italic,
                             ),
                           ),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.only(
-                      left: isMe ? 0 : 8,
-                      right: isMe ? 8 : 0,
-                      top: 6,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (isMe) ...[
-                          _buildCommentMore(comment, isMe),
-                          const SizedBox(width: 6),
-                        ],
-                        Text(
-                          DateFormat('HH:mm').format(comment.createdAt),
-                          style: TextStyle(
-                            color: AppTheme.textTertiary.withOpacity(0.8),
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
+                        ),
+                      if (comment.language != currentAppLang)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8.0),
+                          child: GestureDetector(
+                            onTap: () => _translateComment(comment),
+                            child: _loadingTranslation.contains(comment.id)
+                              ? const SizedBox(width: 10, height: 10, child: CircularProgressIndicator(strokeWidth: 2))
+                              : Text(
+                                isTranslated ? '🌐 Show original' : '🌐 Translate',
+                                style: TextStyle(
+                                  color: isMe ? Colors.white.withOpacity(0.9) : AppTheme.primaryColor,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                           ),
                         ),
-                        if (!isMe) ...[
-                          const SizedBox(width: 6),
-                          _buildCommentMore(comment, isMe),
-                        ],
-                      ],
-                    ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+                Padding(
+                  padding: EdgeInsets.only(
+                    left: isMe ? 0 : 8,
+                    right: isMe ? 8 : 0,
+                    top: 6,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (isMe) ...[
+                        _buildCommentMore(comment, isMe),
+                        const SizedBox(width: 6),
+                      ],
+                      Text(
+                        DateFormat('HH:mm').format(comment.createdAt),
+                        style: TextStyle(
+                          color: AppTheme.textTertiary.withOpacity(0.8),
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      if (!isMe) ...[
+                        const SizedBox(width: 6),
+                        _buildCommentMore(comment, isMe),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
             ),
-            if (isMe) const SizedBox(width: 4),
-          ],
-        ),
+          ),
+          if (isMe) const SizedBox(width: 4),
+        ],
       ),
     );
   }

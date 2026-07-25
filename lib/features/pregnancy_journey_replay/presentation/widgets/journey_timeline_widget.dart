@@ -1,0 +1,179 @@
+import 'package:flutter/material.dart';
+import '../../../../theme/baby_theme.dart';
+import '../../../../widgets/premium_widgets.dart';
+import '../../domain/entities/pregnancy_memory.dart';
+import 'package:intl/intl.dart';
+
+class JourneyTimelineWidget extends StatelessWidget {
+  final List<PregnancyMemory> memories;
+
+  const JourneyTimelineWidget({super.key, required this.memories});
+
+  @override
+  Widget build(BuildContext context) {
+    // Sort memories by week
+    final sortedMemories = List<PregnancyMemory>.from(memories)
+      ..sort((a, b) => a.pregnancyWeek.compareTo(b.pregnancyWeek));
+
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+      itemCount: sortedMemories.length,
+      itemBuilder: (context, index) {
+        final memory = sortedMemories[index];
+        final bool isLast = index == sortedMemories.length - 1;
+
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildTimelineIndicator(memory, isLast),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 24),
+                  child: _buildMemoryCard(context, memory),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildTimelineIndicator(PregnancyMemory memory, bool isLast) {
+    return Column(
+      children: [
+        Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: BabyTheme.primary.withOpacity(0.1),
+            shape: BoxShape.circle,
+            border: Border.all(color: BabyTheme.primary.withOpacity(0.3), width: 2),
+          ),
+          child: Center(
+            child: Text(
+              '${memory.pregnancyWeek}',
+              style: const TextStyle(
+                fontWeight: FontWeight.w900,
+                color: BabyTheme.primary,
+                fontSize: 16,
+              ),
+            ),
+          ),
+        ),
+        if (!isLast)
+          Expanded(
+            child: Container(
+              width: 2,
+              color: BabyTheme.primary.withOpacity(0.2),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildMemoryCard(BuildContext context, PregnancyMemory memory) {
+    return PremiumCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (memory.mediaUrl != null)
+            ClipRRect(
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+              child: Image.network(
+                memory.mediaUrl!,
+                width: double.infinity,
+                height: 180,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) => Container(
+                  height: 180,
+                  color: Colors.grey.shade100,
+                  child: const Icon(Icons.broken_image_outlined, color: Colors.grey),
+                ),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Flexible(child: _buildTypeBadge(memory.type)),
+                    const SizedBox(width: 8),
+                    Text(
+                      DateFormat('dd MMM yyyy', 'sq').format(memory.createdAt),
+                      style: TextStyle(fontSize: 11, color: BabyTheme.textSecondary),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  memory.description,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    height: 1.5,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTypeBadge(MemoryType type) {
+    IconData icon;
+    Color color;
+    String label;
+
+    switch (type) {
+      case MemoryType.photo:
+        icon = Icons.camera_alt_rounded;
+        color = Colors.blue;
+        label = 'Foto';
+        break;
+      case MemoryType.note:
+        icon = Icons.edit_note_rounded;
+        color = Colors.orange;
+        label = 'Shënim';
+        break;
+      case MemoryType.moment:
+        icon = Icons.favorite_rounded;
+        color = Colors.pink;
+        label = 'Moment';
+        break;
+      default:
+        icon = Icons.star_rounded;
+        color = Colors.purple;
+        label = 'Kujtim';
+    }
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14, color: color),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            label.toUpperCase(),
+            style: TextStyle(
+              color: color,
+              fontSize: 10,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 1,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
+    );
+  }
+}

@@ -348,34 +348,40 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
             icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 22, color: AppTheme.textPrimary),
             onPressed: () => Navigator.pop(context),
           ),
-          Column(
-            children: [
-              Text(
-                'Muzikë Relaksuese',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 18,
-                  letterSpacing: -0.5,
-                ),
-              ),
-              if (_remainingMinutes > 0)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: AppTheme.primaryColor.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(10),
+          Expanded(
+            child: Column(
+              children: [
+                Text(
+                  'Muzikë Relaksuese',
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 18,
+                    letterSpacing: -0.5,
                   ),
-                  child: Text(
-                    'MBYLLJA: $_remainingMinutes MIN',
-                    style: const TextStyle(
-                      fontSize: 10, 
-                      color: AppTheme.primaryColor, 
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.5,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (_remainingMinutes > 0)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: AppTheme.primaryColor.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      'MBYLLJA: $_remainingMinutes MIN',
+                      style: const TextStyle(
+                        fontSize: 10, 
+                        color: AppTheme.primaryColor, 
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.5,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(width: 48), 
         ],
@@ -436,6 +442,7 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
               fontSize: 14,
             ),
+            maxLines: 1,
           ),
         ),
       ),
@@ -548,6 +555,8 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
           Text(
             track.subtitle,
             textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontSize: 15,
               color: AppTheme.textSecondary,
@@ -714,40 +723,43 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
           ),
         ),
         const SizedBox(height: 16),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [15, 30, 45, 60].map((mins) {
-            final isCurrent = _remainingMinutes == mins;
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              child: InkWell(
-                onTap: () => _startSleepTimer(mins),
-                borderRadius: BorderRadius.circular(15),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: isCurrent ? AppTheme.primaryColor : Colors.white,
-                    border: Border.all(
-                      color: isCurrent ? AppTheme.primaryColor : AppTheme.textTertiary.withOpacity(0.1)
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [15, 30, 45, 60].map((mins) {
+              final isCurrent = _remainingMinutes == mins;
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: InkWell(
+                  onTap: () => _startSleepTimer(mins),
+                  borderRadius: BorderRadius.circular(15),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: isCurrent ? AppTheme.primaryColor : Colors.white,
+                      border: Border.all(
+                        color: isCurrent ? AppTheme.primaryColor : AppTheme.textTertiary.withOpacity(0.1)
+                      ),
+                      borderRadius: BorderRadius.circular(15),
+                      boxShadow: isCurrent ? [
+                        BoxShadow(color: AppTheme.primaryColor.withOpacity(0.2), blurRadius: 8, offset: const Offset(0, 2))
+                      ] : [],
                     ),
-                    borderRadius: BorderRadius.circular(15),
-                    boxShadow: isCurrent ? [
-                      BoxShadow(color: AppTheme.primaryColor.withOpacity(0.2), blurRadius: 8, offset: const Offset(0, 2))
-                    ] : [],
-                  ),
-                  child: Text(
-                    "$mins m",
-                    style: TextStyle(
-                      fontSize: 13, 
-                      fontWeight: FontWeight.bold,
-                      color: isCurrent ? Colors.white : AppTheme.textSecondary,
+                    child: Text(
+                      "$mins m",
+                      style: TextStyle(
+                        fontSize: 13, 
+                        fontWeight: FontWeight.bold,
+                        color: isCurrent ? Colors.white : AppTheme.textSecondary,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            );
-          }).toList(),
+              );
+            }).toList(),
+          ),
         ),
       ],
     );
@@ -762,15 +774,20 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                "KOLEKSIONI PREMIUM",
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w900,
-                  color: AppTheme.textPrimary,
-                  letterSpacing: 0.5,
+              const Expanded(
+                child: Text(
+                  "KOLEKSIONI PREMIUM",
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                    color: AppTheme.textPrimary,
+                    letterSpacing: 0.5,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
@@ -831,6 +848,8 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
                       fontSize: 15,
                       color: isSelected ? AppTheme.primaryColor : AppTheme.textPrimary,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   subtitle: Text(
                     track.subtitle,
@@ -839,6 +858,8 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
                       color: isSelected ? AppTheme.primaryColor.withOpacity(0.7) : AppTheme.textSecondary, 
                       fontWeight: FontWeight.w500
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   trailing: isSelected ? 
                     const Icon(Icons.volume_up_rounded, color: AppTheme.primaryColor, size: 20) : 

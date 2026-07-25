@@ -83,6 +83,8 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
                   fontWeight: FontWeight.w800,
                   fontSize: 18,
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
               centerTitle: true,
               background: _buildPremiumImageSection(),
@@ -184,6 +186,7 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
   Widget _buildStatRow(WeekData data) {
     final week = data.week;
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           flex: 4,
@@ -239,7 +242,12 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: TextStyle(color: AppTheme.textSecondary.withOpacity(0.7), fontSize: 10, fontWeight: FontWeight.w600)),
+                Text(
+                  label,
+                  style: TextStyle(color: AppTheme.textSecondary.withOpacity(0.7), fontSize: 10, fontWeight: FontWeight.w600),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 Text(
                   value,
                   style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
@@ -273,12 +281,16 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
                 child: Icon(icon, color: color, size: 18),
               ),
               const SizedBox(width: 12),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  color: AppTheme.textPrimary,
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.textPrimary,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
@@ -320,12 +332,16 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
                   child: const Icon(Icons.description_outlined, color: AppTheme.primaryColor, size: 18),
                 ),
                 const SizedBox(width: 12),
-                const Text(
-                  'Detaje shtesë',
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: AppTheme.textPrimary,
+                const Expanded(
+                  child: Text(
+                    'Detaje shtesë',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.textPrimary,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
@@ -363,6 +379,8 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
                       fontWeight: FontWeight.w700,
                       fontSize: 14,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(width: 4),
                   Icon(
@@ -398,6 +416,8 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
               fontWeight: FontWeight.w800,
               color: AppTheme.textPrimary,
             ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 8),
           const Text(
@@ -417,6 +437,8 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
               fontWeight: FontWeight.w800,
               color: AppTheme.textPrimary,
             ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 12),
           _buildSourceItem(
@@ -453,6 +475,8 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
                       fontWeight: FontWeight.w600,
                       color: AppTheme.textPrimary,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
@@ -466,6 +490,8 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
                   color: AppTheme.primaryColor,
                   decoration: TextDecoration.underline,
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],

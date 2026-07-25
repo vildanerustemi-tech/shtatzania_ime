@@ -16,6 +16,7 @@ import 'package:shtatzania_ime_new/theme/baby_theme.dart';
 import 'package:shtatzania_ime_new/widgets/premium_widgets.dart';
 import 'package:shtatzania_ime_new/widgets/shareable_milestone_card.dart';
 import 'story_generator_screen.dart';
+import 'package:shtatzania_ime_new/features/baby_memory_book/presentation/screens/add_baby_memory_screen.dart';
 
 class MilestonesTrackerScreen extends StatefulWidget {
   const MilestonesTrackerScreen({super.key});
@@ -52,6 +53,31 @@ class _MilestonesTrackerScreenState extends State<MilestonesTrackerScreen> {
   void dispose() {
     _confettiController.dispose();
     super.dispose();
+  }
+
+  String getMilestoneImage(String title) {
+    switch (title) {
+      case 'Buzëqeshja e parë':
+        return 'assets/milestones/milestone_first_smile.png';
+      case 'Kontrolli i kokës':
+        return 'assets/milestones/milestone_head_control.png';
+      case 'Rrotullimi':
+        return 'assets/milestones/milestone_rolling_over.png';
+      case 'Qëndrimi ulur':
+        return 'assets/milestones/milestone_sitting.png';
+      case 'Zvarritja':
+        return 'assets/milestones/milestone_crawling.png';
+      case 'Pinceta (kapja)':
+        return 'assets/milestones/milestone_pincher_grasp.png';
+      case 'Ecja me ndihmë':
+        return 'assets/milestones/milestone_walking_support.png';
+      case 'Fjalët e para':
+        return 'assets/milestones/milestone_first_words.png';
+      case 'Hapat e parë':
+        return 'assets/milestones/milestone_first_steps.png';
+      default:
+        return 'assets/milestones/milestone_first_smile.png';
+    }
   }
 
   Future<void> _handleImageAction(String babyName, String title, DateTime date, String category, bool isSaveOnly) async {
@@ -207,113 +233,196 @@ class _MilestonesTrackerScreenState extends State<MilestonesTrackerScreen> {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (context) => GlassCard(
-        borderRadius: 32,
-        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom + 32, left: 24, right: 24, top: 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2))),
-            const SizedBox(height: 24),
-            Text(data['title'], style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-            const SizedBox(height: 16),
-            Text(data['tip'], textAlign: TextAlign.center, style: TextStyle(color: BabyTheme.textSecondary, height: 1.4)),
-            const SizedBox(height: 32),
-            if (entry.isCompleted) ...[
-              ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.pop(context);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => StoryGeneratorScreen(
-                        title: entry.title,
-                        category: entry.category,
-                        babyName: babyName,
-                        date: entry.date ?? DateTime.now(),
-                        existingAiStory: entry.aiStory,
-                        onStoryGenerated: (story) {
-                          _service.updateMilestone(MilestoneEntry(
-                            id: entry.id,
-                            title: entry.title,
-                            category: entry.category,
-                            isCompleted: entry.isCompleted,
-                            date: entry.date,
-                            notes: entry.notes,
-                            aiStory: story,
-                          ));
-                        },
-                      ),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.auto_awesome_rounded, color: Colors.white),
-                label: const Text('KRIJO STORY PREMIUM', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: BabyTheme.primary,
-                  minimumSize: const Size(double.infinity, 60),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => _handleImageAction(babyName, entry.title, entry.date ?? DateTime.now(), entry.category, false),
-                      icon: const Icon(Icons.share_rounded),
-                      label: const Text('SHPËRNDAJE'),
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => _handleImageAction(babyName, entry.title, entry.date ?? DateTime.now(), entry.category, true),
-                      icon: const Icon(Icons.save_alt_rounded),
-                      label: const Text('RUAJ'),
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                      ),
-                    ),
-                  ),
-                ],
+      builder: (context) => TweenAnimationBuilder<double>(
+        duration: const Duration(milliseconds: 500),
+        tween: Tween(begin: 0.0, end: 1.0),
+        curve: Curves.easeOutBack,
+        builder: (context, value, child) {
+          return Transform.scale(
+            scale: (0.8 + (0.2 * value)).clamp(0.0, 2.0),
+            child: Opacity(
+              opacity: value.clamp(0.0, 1.0),
+              child: child,
+            ),
+          );
+        },
+        child: GlassCard(
+          borderRadius: 32,
+          padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom + 32, left: 24, right: 24, top: 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2))),
+              const SizedBox(height: 24),
+              Image.asset(
+                getMilestoneImage(data['title']),
+                height: 220,
+                fit: BoxFit.contain,
               ),
               const SizedBox(height: 24),
+              if (entry.isCompleted)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: BabyTheme.primary.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.emoji_events_rounded, color: Colors.orange, size: 18),
+                      const SizedBox(width: 8),
+                      Text(
+                        "🏆 ARRITJE E ZBULLUAR",
+                        style: TextStyle(
+                          color: BabyTheme.primary,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 11,
+                          letterSpacing: 1.2,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: 12),
+              Text(data['title'], style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 12),
+              Text(data['tip'], textAlign: TextAlign.center, style: TextStyle(color: BabyTheme.textSecondary, height: 1.5, fontSize: 15)),
+              const SizedBox(height: 32),
+              if (entry.isCompleted) ...[
+                ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => StoryGeneratorScreen(
+                          title: entry.title,
+                          category: entry.category,
+                          babyName: babyName,
+                          date: entry.date ?? DateTime.now(),
+                          existingAiStory: entry.aiStory,
+                          onStoryGenerated: (story) {
+                            _service.updateMilestone(MilestoneEntry(
+                              id: entry.id,
+                              title: entry.title,
+                              category: entry.category,
+                              isCompleted: entry.isCompleted,
+                              date: entry.date,
+                              notes: entry.notes,
+                              aiStory: story,
+                            ));
+                          },
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.auto_awesome_rounded, color: Colors.white),
+                  label: const Text('KRIJO STORY PREMIUM', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: BabyTheme.primary,
+                    minimumSize: const Size(double.infinity, 60),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => const AddBabyMemoryScreen()),
+                    );
+                  },
+                  icon: const Icon(Icons.book_rounded, color: BabyTheme.primary),
+                  label: const Text('SHTO NË LIBRIN E KUJTIMEVE', style: TextStyle(fontWeight: FontWeight.bold)),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 60),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => _handleImageAction(babyName, entry.title, entry.date ?? DateTime.now(), entry.category, false),
+                        icon: const Icon(Icons.share_rounded),
+                        label: const Text('SHPËRNDAJE'),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => _handleImageAction(babyName, entry.title, entry.date ?? DateTime.now(), entry.category, true),
+                        icon: const Icon(Icons.save_alt_rounded),
+                        label: const Text('RUAJ'),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+              ],
+              SwitchListTile.adaptive(
+                title: const Text('Shëno si të arritur', style: TextStyle(fontWeight: FontWeight.w800)),
+                value: entry.isCompleted,
+                activeColor: BabyTheme.primary,
+                onChanged: (val) {
+                  final updated = MilestoneEntry(
+                    id: entry.id,
+                    title: entry.title,
+                    category: entry.category,
+                    isCompleted: val,
+                    date: val ? DateTime.now() : null,
+                    aiStory: entry.aiStory,
+                  );
+                  
+                  if (entry.id.isEmpty) {
+                    _service.addMilestone(updated);
+                  } else {
+                    _service.updateMilestone(updated);
+                  }
+                  
+                  if (val) {
+                    _confettiController.play();
+                    // Close the sheet before showing SnackBar
+                    Navigator.pop(context);
+                    
+                    // Delay SnackBar slightly to ensure sheet is gone
+                    Future.delayed(const Duration(milliseconds: 300), () {
+                      if (!mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: const Text('Urime! Dëshironi ta ruani këtë arritje në Librin e Kujtimeve?'),
+                          action: SnackBarAction(
+                            label: 'PO',
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (context) => const AddBabyMemoryScreen()),
+                              );
+                            },
+                          ),
+                        ),
+                      );
+                    });
+                  } else {
+                    Navigator.pop(context);
+                  }
+                  
+                  _adService.showInterstitial();
+                },
+              ),
             ],
-            SwitchListTile.adaptive(
-              title: const Text('Shëno si të arritur', style: TextStyle(fontWeight: FontWeight.w800)),
-              value: entry.isCompleted,
-              activeColor: BabyTheme.primary,
-              onChanged: (val) {
-                final updated = MilestoneEntry(
-                  id: entry.id,
-                  title: entry.title,
-                  category: entry.category,
-                  isCompleted: val,
-                  date: val ? DateTime.now() : null,
-                  aiStory: entry.aiStory,
-                );
-                
-                if (entry.id.isEmpty) {
-                  _service.addMilestone(updated);
-                } else {
-                  _service.updateMilestone(updated);
-                }
-                
-                if (val) {
-                  _confettiController.play();
-                }
-                
-                Navigator.pop(context);
-                _adService.showInterstitial();
-              },
-            ),
-          ],
+          ),
         ),
       ),
     );

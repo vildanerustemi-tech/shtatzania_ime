@@ -2,7 +2,7 @@ name: shtatzania_ime_new
 description: "A new Flutter project."
 publish_to: 'none'
 
-version: 1.1.0+55
+version: 1.1.0+56
 
 
 environment:
@@ -11,6 +11,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  provider: ^6.1.1
   shared_preferences: ^2.2.3
   cupertino_icons: ^1.0.8
   firebase_core: ^4.7.0
@@ -19,10 +20,15 @@ dependencies:
   firebase_storage: ^13.3.0
   firebase_analytics: ^12.4.0
   firebase_messaging: ^16.2.0
+  firebase_remote_config: ^6.5.2
+  package_info_plus: ^8.1.1
+  in_app_review: ^2.0.9
   flutter_local_notifications: ^21.0.0
   timezone: ^0.11.0
   intl: ^0.20.2
   image_picker: ^1.1.2
+  file_picker: ^8.1.4
+  flutter_image_compress: ^2.3.0
   fl_chart: ^1.2.0
   flutter_localizations:
     sdk: flutter
@@ -40,6 +46,8 @@ dependencies:
   confetti: ^0.7.0
   video_player: ^2.8.1
   visibility_detector: ^0.4.0
+  uuid: ^4.3.3
+  google_fonts: ^6.2.1
 
 dev_dependencies:
   flutter_test:
@@ -54,10 +62,38 @@ flutter_launcher_icons:
   adaptive_icon_background: "#FFF9FB"
   adaptive_icon_foreground: "assets/icon/app_icon.png"
 
+
+
 flutter:
+  generate: true
   uses-material-design: true
   assets:
+    - .env
     - assets/images/
     - assets/fruits/
     - assets/icon/3d/
     - assets/audio/
+    - assets/milestones/
+    - assets/icon/3d/daily_ai_coach.png
+    - assets/icon/3d/ai_pregnancy_scan.png
+    - assets/icon/3d/ai_name_generator.png
+    - assets/icon/3d/ai_hospital_bag.png
+    - assets/icon/3d/pregnancy_journey_replay.png
+    - assets/icon/3d/ai_baby_shopping.png
+    - assets/icon/3d/ai_baby_memory.png
+    - assets/icon/3d/ai_mood_tracker.png
+    - assets/icon/3d/ai_nutrition_coach.png
+    - assets/icon/3d/book.png
+    - assets/icon/3d/ai_name_generator.png
+    - assets/icon/3d/daily_ai_coach.png
+    - assets/icon/3d/ai_nutrition_coach.png
+    - assets/icon/3d/ai_mood_tracker.png
+    - assets/milestones/milestone_crawling.png
+    - assets/milestones/milestone_first_smile.png
+    - assets/milestones/milestone_first_steps.png
+    - assets/milestones/milestone_first_words.png
+    - assets/milestones/milestone_head_control.png
+    - assets/milestones/milestone_pincher_grasp.png
+    - assets/milestones/milestone_rolling_over.png
+    - assets/milestones/milestone_sitting.png
+    - assets/milestones/milestone_walking_support.png

@@ -4,6 +4,8 @@ import 'package:shtatzania_ime_new/theme/app_theme.dart';
 import 'package:shtatzania_ime_new/screens/ai/ai_assistant_screen.dart';
 import 'package:shtatzania_ime_new/screens/forum/forum_screen.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
+import 'package:shtatzania_ime_new/features/ai_mood_tracker/presentation/screens/mood_tracker_screen.dart';
+import 'package:shtatzania_ime_new/screens/daily_ai_coach_screen.dart';
 
 class ToolsScreen extends StatelessWidget {
   const ToolsScreen({super.key});
@@ -28,7 +30,7 @@ class ToolsScreen extends StatelessWidget {
             ),
             flexibleSpace: FlexibleSpaceBar(
               title: Text(
-                'Të gjitha mjetet',
+                'Mjetet dhe Ndjekja',
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w800,
                   color: AppTheme.textPrimary,
@@ -54,6 +56,51 @@ class ToolsScreen extends StatelessWidget {
               crossAxisSpacing: 16,
               childAspectRatio: 0.85,
               children: [
+                _ToolCard(
+                  title: 'Këshilltari AI i Ditës',
+                  iconPath: 'assets/icon/3d/daily_ai_coach.png',
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DailyAICoachScreen(week: 0))),
+                ),
+                _ToolCard(
+                  title: 'Kuzhina AI',
+                  iconPath: 'assets/icon/3d/ai_nutrition_coach.png',
+                  onTap: () => Navigator.pushNamed(context, '/ai-nutrition'),
+                ),
+                _ToolCard(
+                  title: 'Asistenti i Blerjeve',
+                  iconPath: 'assets/icon/3d/ai_baby_shopping.png',
+                  onTap: () => Navigator.pushNamed(context, '/ai-shopping'),
+                ),
+                _ToolCard(
+                  title: 'Emra Bebe AI',
+                  iconPath: 'assets/icon/3d/ai_name_generator.png',
+                  onTap: () => Navigator.pushNamed(context, '/ai-baby-names'),
+                ),
+                _ToolCard(
+                  title: 'Analiza e Rezultateve AI',
+                  iconPath: 'assets/icon/3d/ai_pregnancy_scan.png',
+                  onTap: () => Navigator.pushNamed(context, '/ai-scan'),
+                ),
+                _ToolCard(
+                  title: 'Mirëqenia AI',
+                  iconPath: 'assets/icon/3d/ai_mood_tracker.png',
+                  onTap: () => Navigator.pushNamed(context, '/ai-mood-tracker'),
+                ),
+                _ToolCard(
+                  title: 'Çanta e Spitalit',
+                  iconPath: 'assets/icon/3d/ai_hospital_bag.png',
+                  onTap: () => Navigator.pushNamed(context, '/hospital-bag'),
+                ),
+                _ToolCard(
+                  title: 'Rrugëtimi AI',
+                  iconPath: 'assets/icon/3d/pregnancy_journey_replay.png',
+                  onTap: () => Navigator.pushNamed(context, '/journey-replay'),
+                ),
+                _ToolCard(
+                  title: 'Libri i Kujtimeve',
+                  iconPath: 'assets/icon/3d/ai_baby_memory.png',
+                  onTap: () => Navigator.pushNamed(context, '/baby-memory-book'),
+                ),
                 _ToolCard(
                   title: 'Bebi',
                   iconPath: 'assets/icon/3d/baby.png',
@@ -95,11 +142,6 @@ class ToolsScreen extends StatelessWidget {
                   onTap: () => Navigator.pushNamed(context, '/checkups'),
                 ),
                 _ToolCard(
-                  title: 'Emra Bebe',
-                  iconPath: 'assets/icon/3d/baby_names.png',
-                  onTap: () => Navigator.pushNamed(context, '/baby-names'),
-                ),
-                _ToolCard(
                   title: 'Kujtesat',
                   iconPath: 'assets/icon/3d/reminder.png',
                   onTap: () => Navigator.pushNamed(context, '/reminders'),
@@ -125,7 +167,7 @@ class ToolsScreen extends StatelessWidget {
                   onTap: () => Navigator.pushNamed(context, '/ovulation'),
                 ),
                 _ToolCard(
-                  title: 'Kalkulator',
+                  title: 'Kalkulatori',
                   iconPath: 'assets/icon/3d/calculator_pregnancy.png',
                   onTap: () => Navigator.pushNamed(context, '/calculator'),
                 ),
@@ -174,37 +216,70 @@ class _ToolCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        decoration: AppTheme.softCardDecoration,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(20.0),
-                child: Image.asset(
-                  iconPath,
-                  fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) => const Icon(
-                    Icons.grid_view_rounded,
-                    size: 40,
-                    color: AppTheme.primaryColor,
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 20.0, left: 8, right: 8),
-              child: Text(
-                title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.textPrimary,
-                ),
-              ),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(32),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF4A3A3A).withOpacity(0.05),
+              blurRadius: 30,
+              offset: const Offset(0, 12),
             ),
           ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(32),
+          child: Stack(
+            children: [
+              Positioned(
+                top: -20,
+                right: -20,
+                child: CircleAvatar(
+                  radius: 50,
+                  backgroundColor: AppTheme.primaryColor.withOpacity(0.03),
+                ),
+              ),
+              Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const SizedBox(height: 12),
+                  Expanded(
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                        child: Image.asset(
+                          iconPath,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.high,
+                          errorBuilder: (context, error, stackTrace) => const Icon(
+                            Icons.grid_view_rounded,
+                            size: 40,
+                            color: AppTheme.primaryColor,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+                    child: Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: AppTheme.textPrimary,
+                        letterSpacing: -0.2,
+                        height: 1.1,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

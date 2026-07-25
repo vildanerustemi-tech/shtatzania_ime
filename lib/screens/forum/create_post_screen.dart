@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:shtatzania_ime_new/services/auth_service.dart';
 import 'package:shtatzania_ime_new/widgets/custom_button.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shtatzania_ime_new/main.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
+import 'package:shtatzania_ime_new/services/locale_provider.dart';
 
 class CreatePostScreen extends StatefulWidget {
   const CreatePostScreen({super.key});
@@ -54,6 +56,9 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         final userName = userData?['fullName'] ?? userData?['displayName'] ?? 'Përdorues';
         final userPhotoUrl = userData?['photoUrl'];
 
+        // Get current language
+        final languageCode = Provider.of<LocaleProvider>(context, listen: false).locale?.languageCode ?? 'sq';
+
         // We use a snippet of content as title for backward compatibility in the DB
         // but it won't be shown in the UI as per requirements.
         final titleSnippet = content.length > 50 ? '${content.substring(0, 47)}...' : content;
@@ -68,6 +73,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
           'likes': 0,
           'commentCount': 0,
           'createdAt': FieldValue.serverTimestamp(),
+          'language': languageCode, // Save the current language
         });
 
         analyticsService.logForumPostCreated(_selectedCategory);

@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:shtatzania_ime_new/services/auth_service.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shtatzania_ime_new/services/auth_wrapper.dart';
+import 'package:shtatzania_ime_new/services/update_service.dart';
+import 'dart:async';
 
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key});
+  final bool isInitialized;
+  const SplashScreen({super.key, this.isInitialized = true});
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -13,7 +17,6 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   late AnimationController _controller;
   late Animation<double> _fadeAnimation;
   late Animation<double> _scaleAnimation;
-  final AuthService _authService = AuthService();
 
   @override
   void initState() {
@@ -36,13 +39,46 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   }
 
   _navigateToNext() async {
+    // 1. Always show Splash Screen first (minimum 3 seconds)
     await Future.delayed(const Duration(seconds: 3));
-    if (mounted) {
-      if (_authService.currentUser != null) {
-        Navigator.pushReplacementNamed(context, '/main');
-      } else {
-        Navigator.pushReplacementNamed(context, '/onboarding');
-      }
+    
+    // 2. Wait for background services initialization
+    while (!widget.isInitialized) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    
+    if (!mounted) return;
+
+    // 3. CHECK FOR UPDATES via Firebase Remote Config
+    final canProceed = await UpdateService().checkForUpdates(context);
+    
+    // If checkForUpdates returns false, it means a Force Update is active.
+    // The dialog is already showing and blocking the UI.
+    if (!canProceed) return;
+
+    if (!mounted) return;
+
+    // 4. Determine next screen
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final bool isFirstLaunch = prefs.getBool('is_first_launch') ?? true;
+
+      // Temporarily skip Language Selection and go directly to AuthWrapper
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => AuthWrapper(isFirstLaunch: isFirstLaunch),
+        ),
+      );
+    } catch (e) {
+      debugPrint("SplashScreen navigation error: $e");
+      // Fallback
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const AuthWrapper(isFirstLaunch: false),
+        ),
+      );
     }
   }
 

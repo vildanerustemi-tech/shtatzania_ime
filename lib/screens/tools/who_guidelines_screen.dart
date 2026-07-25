@@ -122,6 +122,8 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
                   color: AppTheme.textPrimary,
                   letterSpacing: -0.5,
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
       ),
       leading: IconButton(
@@ -171,20 +173,27 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "Sot, ${DateFormat('d MMMM', 'sq').format(DateTime.now())}",
-                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w500),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    event.title,
-                    style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
-                  ),
-                ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Sot, ${DateFormat('d MMMM', 'sq').format(DateTime.now())}",
+                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w500),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      event.title,
+                      style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 12),
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
@@ -210,6 +219,8 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
             Text(
               "Burimi: ${event.source}",
               style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 10, fontStyle: FontStyle.italic),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ],
@@ -287,17 +298,22 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: catColor.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        guideline.category,
-                        style: TextStyle(color: catColor, fontSize: 10, fontWeight: FontWeight.w800),
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: catColor.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          guideline.category,
+                          style: TextStyle(color: catColor, fontSize: 10, fontWeight: FontWeight.w800),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ),
+                    const SizedBox(width: 8),
                     Row(
                       children: [
                         Icon(Icons.timer_outlined, size: 14, color: AppTheme.textTertiary),
@@ -314,6 +330,8 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
                 Text(
                   guideline.titleSq,
                   style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -326,21 +344,28 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        const CircleAvatar(
-                          radius: 12,
-                          backgroundColor: AppTheme.backgroundColor,
-                          child: Icon(Icons.check_circle_rounded, size: 14, color: AppTheme.primaryColor),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          "Rekomanduar nga OBSH",
-                          style: TextStyle(color: AppTheme.textSecondary, fontSize: 11, fontWeight: FontWeight.w600),
-                        ),
-                      ],
+                    Expanded(
+                      child: Row(
+                        children: [
+                          const CircleAvatar(
+                            radius: 12,
+                            backgroundColor: AppTheme.backgroundColor,
+                            child: Icon(Icons.check_circle_rounded, size: 14, color: AppTheme.primaryColor),
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              "Rekomanduar nga OBSH",
+                              style: TextStyle(color: AppTheme.textSecondary, fontSize: 11, fontWeight: FontWeight.w600),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    if (guideline.importance == GuidelineImportance.critical)
+                    if (guideline.importance == GuidelineImportance.critical) ...[
+                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
@@ -352,6 +377,7 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
                           style: TextStyle(color: Colors.amber, fontSize: 9, fontWeight: FontWeight.bold),
                         ),
                       ),
+                    ],
                   ],
                 ),
               ],
@@ -364,45 +390,51 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
 
   Widget _buildEmptyState() {
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(32),
-            decoration: BoxDecoration(
-              color: AppTheme.primaryColor.withOpacity(0.05),
-              shape: BoxShape.circle,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(32),
+              decoration: BoxDecoration(
+                color: AppTheme.primaryColor.withOpacity(0.05),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(Icons.search_off_rounded, size: 64, color: AppTheme.primaryColor.withOpacity(0.3)),
             ),
-            child: Icon(Icons.search_off_rounded, size: 64, color: AppTheme.primaryColor.withOpacity(0.3)),
-          ),
-          const SizedBox(height: 24),
-          const Text(
-            "Asnjë rezultat",
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            "Provoni të kërkoni me fjalë të tjera.",
-            style: TextStyle(color: AppTheme.textSecondary),
-          ),
-        ],
+            const SizedBox(height: 24),
+            const Text(
+              "Asnjë rezultat",
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              "Provoni të kërkoni me fjalë të tjera.",
+              style: TextStyle(color: AppTheme.textSecondary),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildErrorState() {
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.error_outline, size: 60, color: Colors.redAccent),
-          const SizedBox(height: 16),
-          Text(_viewModel.errorMessage ?? "Ndodhi një gabim"),
-          ElevatedButton(
-            onPressed: () => _viewModel.init(),
-            child: const Text("Provo përsëri"),
-          )
-        ],
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.error_outline, size: 60, color: Colors.redAccent),
+            const SizedBox(height: 16),
+            Text(_viewModel.errorMessage ?? "Ndodhi një gabim", textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () => _viewModel.init(),
+              child: const Text("Provo përsëri"),
+            )
+          ],
+        ),
       ),
     );
   }

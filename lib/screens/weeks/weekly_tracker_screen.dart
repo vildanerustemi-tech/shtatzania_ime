@@ -101,6 +101,8 @@ class WeeklyTrackerScreen extends StatelessWidget {
                           Text(
                             'Java $week',
                             style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 18),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 2),
                           Text(
@@ -111,10 +113,13 @@ class WeeklyTrackerScreen extends StatelessWidget {
                               fontWeight: FontWeight.w600,
                               letterSpacing: 0.5,
                             ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
                       ),
                     ),
+                    const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
@@ -161,6 +166,8 @@ class WeeklyTrackerScreen extends StatelessWidget {
                             fontWeight: FontWeight.w600,
                             color: AppTheme.textPrimary.withOpacity(0.8),
                           ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],

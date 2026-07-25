@@ -82,6 +82,36 @@ class ForumSafetyService {
         .delete();
   }
 
+  // --- Hiding Content Logic ---
+
+  /// Fsheh një postim ose koment specifik për përdoruesin aktual.
+  Future<void> hideContent(String contentId) async {
+    final user = _authService.currentUser;
+    if (user == null) return;
+
+    await _db
+        .collection('users')
+        .doc(user.uid)
+        .collection('hiddenContent')
+        .doc(contentId)
+        .set({
+      'hiddenAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  /// Kthen një stream me ID-të e postimeve të fshehura.
+  Stream<List<String>> getHiddenContentStream() {
+    final user = _authService.currentUser;
+    if (user == null) return Stream.value([]);
+
+    return _db
+        .collection('users')
+        .doc(user.uid)
+        .collection('hiddenContent')
+        .snapshots()
+        .map((snapshot) => snapshot.docs.map((doc) => doc.id).toList());
+  }
+
   // --- Reporting Logic ---
 
   /// Reports a piece of content (post or comment).
@@ -94,6 +124,7 @@ class ForumSafetyService {
     final user = _authService.currentUser;
     if (user == null) return;
 
+    // 1. Dërgo raportimin te moderatorët
     await _db.collection('forum_reports').add({
       'reporterId': user.uid,
       'contentId': contentId,
@@ -103,6 +134,9 @@ class ForumSafetyService {
       'timestamp': FieldValue.serverTimestamp(),
       'status': 'pending',
     });
+
+    // 2. Fshihe automatikisht nga feed-i i personit që raporton
+    await hideContent(contentId);
   }
 
   // --- Consent Logic ---

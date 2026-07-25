@@ -112,12 +112,15 @@ class _GrowthTrackerScreenState extends State<GrowthTrackerScreen> {
   Widget _buildChartSection(List<GrowthEntry> logs) {
     return Column(
       children: [
-        Row(
-          children: [
-            _buildTab('Pesha', _selectedUnit == 'weight', () => setState(() => _selectedUnit = 'weight')),
-            const SizedBox(width: 12),
-            _buildTab('Gjatësia', _selectedUnit == 'height', () => setState(() => _selectedUnit = 'height')),
-          ],
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              _buildTab('Pesha', _selectedUnit == 'weight', () => setState(() => _selectedUnit = 'weight')),
+              const SizedBox(width: 12),
+              _buildTab('Gjatësia', _selectedUnit == 'height', () => setState(() => _selectedUnit = 'height')),
+            ],
+          ),
         ),
         const SizedBox(height: 16),
         PremiumCard(
@@ -193,26 +196,38 @@ class _GrowthTrackerScreenState extends State<GrowthTrackerScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         child: Row(
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  DateFormat('dd MMMM yyyy').format(log.date),
-                  style: const TextStyle(fontWeight: FontWeight.w900, color: BabyTheme.textPrimary, fontSize: 15),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Matja e muajit',
-                  style: TextStyle(color: BabyTheme.textSecondary, fontSize: 12, fontWeight: FontWeight.w700),
-                ),
-              ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    DateFormat('dd MMMM yyyy').format(log.date),
+                    style: const TextStyle(fontWeight: FontWeight.w900, color: BabyTheme.textPrimary, fontSize: 15),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Matja e muajit',
+                    style: TextStyle(color: BabyTheme.textSecondary, fontSize: 12, fontWeight: FontWeight.w700),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
             ),
-            const Spacer(),
+            const SizedBox(width: 12),
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text('${log.weight} kg', style: const TextStyle(fontWeight: FontWeight.w900, color: BabyTheme.primary, fontSize: 16)),
-                Text('${log.height} cm', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: BabyTheme.textSecondary)),
+                Text('${log.weight} kg', 
+                  style: const TextStyle(fontWeight: FontWeight.w900, color: BabyTheme.primary, fontSize: 16),
+                  maxLines: 1,
+                ),
+                Text('${log.height} cm', 
+                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: BabyTheme.textSecondary),
+                  maxLines: 1,
+                ),
               ],
             ),
           ],
@@ -246,33 +261,35 @@ class _GrowthTrackerScreenState extends State<GrowthTrackerScreen> {
         builder: (context, setModalState) => GlassCard(
           borderRadius: 32,
           padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom + 32, left: 24, right: 24, top: 32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2))),
-              const SizedBox(height: 24),
-              const Text('Shto Matje të Re', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-              const SizedBox(height: 32),
-              
-              _buildValueSelector('Pesha (kg)', weight, (v) => setModalState(() => weight = v), 1, 20),
-              const SizedBox(height: 24),
-              _buildValueSelector('Gjatësia (cm)', height, (v) => setModalState(() => height = v), 30, 100),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2))),
+                const SizedBox(height: 24),
+                const Text('Shto Matje të Re', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 32),
+                
+                _buildValueSelector('Pesha (kg)', weight, (v) => setModalState(() => weight = v), 1, 20),
+                const SizedBox(height: 24),
+                _buildValueSelector('Gjatësia (cm)', height, (v) => setModalState(() => height = v), 30, 100),
 
-              const SizedBox(height: 48),
-              ElevatedButton(
-                onPressed: () {
-                  _service.addGrowth(GrowthEntry(id: '', date: DateTime.now(), weight: weight, height: height));
-                  Navigator.pop(context);
-                  _adService.showInterstitial();
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: BabyTheme.primary,
-                  minimumSize: const Size(double.infinity, 64),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                const SizedBox(height: 48),
+                ElevatedButton(
+                  onPressed: () {
+                    _service.addGrowth(GrowthEntry(id: '', date: DateTime.now(), weight: weight, height: height));
+                    Navigator.pop(context);
+                    _adService.showInterstitial();
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: BabyTheme.primary,
+                    minimumSize: const Size(double.infinity, 64),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                  ),
+                  child: const Text('Ruaj Matjen', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Colors.white)),
                 ),
-                child: const Text('Ruaj Matjen', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Colors.white)),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -286,7 +303,8 @@ class _GrowthTrackerScreenState extends State<GrowthTrackerScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+            Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16))),
+            const SizedBox(width: 8),
             Text(val.toStringAsFixed(1), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 22, color: BabyTheme.primary)),
           ],
         ),

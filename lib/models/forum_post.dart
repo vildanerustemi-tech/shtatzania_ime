@@ -12,6 +12,7 @@ class ForumPost {
   final int commentCount;
   final DateTime createdAt;
   final DateTime? updatedAt;
+  final String language;
 
   ForumPost({
     required this.id,
@@ -25,10 +26,28 @@ class ForumPost {
     required this.commentCount,
     required this.createdAt,
     this.updatedAt,
+    this.language = 'sq',
   });
 
   factory ForumPost.fromFirestore(DocumentSnapshot doc) {
-    Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+    final data = doc.data() as Map<String, dynamic>? ?? {};
+    
+    // Robust date parsing to handle missing fields, nulls, or different types
+    // and prevent crashes for existing documents.
+    DateTime date;
+    dynamic rawCreatedAt = data['createdAt'];
+    
+    if (rawCreatedAt is Timestamp) {
+      date = rawCreatedAt.toDate();
+    } else if (rawCreatedAt is String) {
+      date = DateTime.tryParse(rawCreatedAt) ?? DateTime.now();
+    } else if (rawCreatedAt is int) {
+      date = DateTime.fromMillisecondsSinceEpoch(rawCreatedAt);
+    } else {
+      // Fallback for documents missing the createdAt field
+      date = DateTime.now();
+    }
+
     return ForumPost(
       id: doc.id,
       userId: data['userId'] ?? data['authorId'] ?? '',
@@ -39,8 +58,9 @@ class ForumPost {
       category: data['category'] ?? 'Të gjitha',
       likes: data['likes'] ?? 0,
       commentCount: data['commentCount'] ?? 0,
-      createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      createdAt: date,
       updatedAt: (data['updatedAt'] as Timestamp?)?.toDate(),
+      language: data['language'] ?? 'sq',
     );
   }
 }

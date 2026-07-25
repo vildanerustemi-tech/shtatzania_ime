@@ -5,7 +5,7 @@ import 'package:shtatzania_ime_new/services/ai_service.dart';
 import 'package:shtatzania_ime_new/services/social_service.dart';
 import 'package:shtatzania_ime_new/theme/baby_theme.dart';
 import 'package:shtatzania_ime_new/widgets/premium_widgets.dart';
-
+import 'package:firebase_auth/firebase_auth.dart';
 class CreatePostScreen extends StatefulWidget {
   const CreatePostScreen({super.key});
 
@@ -50,18 +50,30 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   }
 
   Future<void> _uploadPost() async {
-    if (_selectedFile == null || _captionController.text.isEmpty) return;
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (_selectedFile == null || _captionController.text.isEmpty || user == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Plotëso të gjitha fushat")),
+      );
+      return;
+    }
 
     setState(() => _isLoading = true);
+
     try {
       await _socialService.createPost(
-        caption: _captionController.text,
+        caption: _captionController.text.trim(),
         image: _selectedFile,
         type: 'image',
+        userId: user.uid, // 👈 SHUMË E RËNDËSISHME
       );
+
       if (mounted) Navigator.pop(context);
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Gabim: $e")));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Gabim: $e")),
+      );
     } finally {
       setState(() => _isLoading = false);
     }

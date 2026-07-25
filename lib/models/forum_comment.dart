@@ -9,6 +9,7 @@ class ForumComment {
   final String content;
   final DateTime createdAt;
   final DateTime? updatedAt;
+  final String language; // Added for multilingual support
 
   ForumComment({
     required this.id,
@@ -19,6 +20,7 @@ class ForumComment {
     required this.content,
     required this.createdAt,
     this.updatedAt,
+    this.language = 'sq', // Default to Albanian
   });
 
   factory ForumComment.fromFirestore(DocumentSnapshot doc) {
@@ -32,6 +34,7 @@ class ForumComment {
       content: data['content'] ?? data['comment'] ?? '',
       createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       updatedAt: (data['updatedAt'] as Timestamp?)?.toDate(),
+      language: data['language'] ?? 'sq',
     );
   }
 }

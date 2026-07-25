@@ -25,9 +25,17 @@ class AdService {
   static const String _iosInterstitial = 'ca-app-pub-2056549678369851/1742861070';
   static const String _iosRewarded = 'ca-app-pub-2056549678369851/8410291030';
 
-  static String get bannerAdUnitId => Platform.isAndroid ? _androidBanner : _iosBanner;
-  static String get interstitialAdUnitId => Platform.isAndroid ? _androidInterstitial : _iosInterstitial;
-  static String get rewardedAdUnitId => Platform.isAndroid ? _androidRewarded : _iosRewarded;
+  static String get bannerAdUnitId {
+    return Platform.isAndroid ? _androidBanner : _iosBanner;
+  }
+
+  static String get interstitialAdUnitId {
+    return Platform.isAndroid ? _androidInterstitial : _iosInterstitial;
+  }
+
+  static String get rewardedAdUnitId {
+    return Platform.isAndroid ? _androidRewarded : _iosRewarded;
+  }
 
   Future<void> init() async {
     await MobileAds.instance.initialize();
