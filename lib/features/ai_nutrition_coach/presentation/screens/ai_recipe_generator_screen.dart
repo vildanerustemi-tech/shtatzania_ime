@@ -18,6 +18,15 @@ class _AIRecpeGeneratorScreenState extends State<AIRecpeGeneratorScreen> {
   final _ingredientsController = TextEditingController();
   Recipe? _generatedRecipe;
 
+  // Premium Design System
+  static const kPrimary = Color(0xFFFF5F9E);
+  static const kBackground = Color(0xFFFFF7FA);
+  static const kWhite = Colors.white;
+  static const kTextDark = Color(0xFF1A1A1A);
+  static const kTextGrey = Color(0xFF757575);
+  static const kSuccess = Color(0xFF4CAF50);
+  static const kCardRadius = 28.0;
+
   void _generate() async {
     if (_ingredientsController.text.isEmpty) return;
     
@@ -41,161 +50,300 @@ class _AIRecpeGeneratorScreenState extends State<AIRecpeGeneratorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        title: const Text('Receta AI', style: TextStyle(fontWeight: FontWeight.w900)),
-        backgroundColor: Colors.white,
-        elevation: 0,
+    return Theme(
+      data: Theme.of(context).copyWith(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: kPrimary,
+          primary: kPrimary,
+          surface: kWhite,
+          background: kBackground,
+        ),
       ),
-      body: Consumer<NutritionController>(
-        builder: (context, controller, child) {
-          return SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Çfarë keni në frigorifer?',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: -0.5),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'Shkruani përbërësit dhe inteligjenca artificiale do të krijojë një recetë të shëndetshme posaçërisht për ju.',
-                  style: TextStyle(color: Colors.grey.shade600, fontSize: 15, height: 1.4),
-                ),
-                const SizedBox(height: 28),
-                TextField(
-                  controller: _ingredientsController,
-                  maxLines: 3,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-                  decoration: InputDecoration(
-                    hintText: 'psh. Vezë, spinaq, djathë, domate...',
-                    hintStyle: TextStyle(color: Colors.grey.shade400),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20),
-                      borderSide: BorderSide.none,
-                    ),
-                    filled: true,
-                    fillColor: Colors.grey.shade100,
-                    contentPadding: const EdgeInsets.all(20),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                ElevatedButton(
-                  onPressed: controller.isLoading ? null : _generate,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: BabyTheme.primary,
-                    minimumSize: const Size(double.infinity, 64),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                    elevation: 0,
-                  ),
-                  child: controller.isLoading 
-                    ? const CircularProgressIndicator(color: Colors.white)
-                    : const Text(
-                        'GJENERO RECETËN', 
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1)
-                      ),
-                ),
-                if (_generatedRecipe != null) ...[
-                  const SizedBox(height: 40),
-                  _buildRecipeDetails(_generatedRecipe!),
-                ],
-                const SizedBox(height: 40),
-              ],
+      child: Scaffold(
+        backgroundColor: kBackground,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: kTextDark, size: 20),
+            onPressed: () => Navigator.pop(context),
+          ),
+          title: const Text(
+            'Receta AI',
+            style: TextStyle(
+              color: kTextDark,
+              fontWeight: FontWeight.w900,
+              fontSize: 24,
+              letterSpacing: -1.0,
             ),
-          );
-        },
+          ),
+          centerTitle: false,
+        ),
+        body: Consumer<NutritionController>(
+          builder: (context, controller, child) {
+            return SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildHeader(),
+                  const SizedBox(height: 32),
+                  _buildInputSection(controller.isLoading),
+                  if (_generatedRecipe != null && !controller.isLoading) ...[
+                    const SizedBox(height: 40),
+                    _buildRecipeCard(_generatedRecipe!),
+                  ],
+                  const SizedBox(height: 40),
+                ],
+              ),
+            );
+          },
+        ),
+        bottomNavigationBar: const BannerAdWidget(),
       ),
-      bottomNavigationBar: const BannerAdWidget(),
     );
   }
 
-  Widget _buildRecipeDetails(Recipe recipe) {
+  Widget _buildHeader() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            const Icon(Icons.auto_awesome, color: BabyTheme.primary, size: 24),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                recipe.title,
-                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.black87),
-              ),
-            ),
-          ],
+        const Text(
+          'Gatuaj me ato që ke',
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
         ),
-        if (recipe.preparationTime.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Icon(Icons.timer_outlined, size: 16, color: Colors.grey.shade600),
-              const SizedBox(width: 6),
-              Text(
-                recipe.preparationTime,
-                style: TextStyle(color: Colors.grey.shade600, fontWeight: FontWeight.w600, fontSize: 14),
-              ),
-            ],
-          ),
-        ],
-        const SizedBox(height: 32),
-        _buildSectionTitle('Përbërësit'),
-        const SizedBox(height: 16),
-        ...recipe.ingredients.map((item) => _buildListItem(item, isBullet: true)),
-        const SizedBox(height: 32),
-        _buildSectionTitle('Mënyra e Përgatitjes'),
-        const SizedBox(height: 16),
-        ...recipe.steps.asMap().entries.map((entry) => _buildListItem(entry.value, index: entry.key + 1)),
-        if (recipe.nutritionBenefits != null && recipe.nutritionBenefits!.isNotEmpty) ...[
-          const SizedBox(height: 32),
-          _buildSectionTitle('Vlerat Ushqyese'),
-          const SizedBox(height: 16),
-          GlassCard(
-            padding: const EdgeInsets.all(20),
-            borderRadius: 20,
-            child: Text(
-              recipe.nutritionBenefits!,
-              style: const TextStyle(fontSize: 15, height: 1.6, color: Colors.black87),
-            ),
-          ),
-        ],
+        const SizedBox(height: 8),
+        Text(
+          'Shkruani përbërësit që keni në frigorifer dhe AI do të krijojë një recetë magjike për ju.',
+          style: TextStyle(color: kTextGrey, fontSize: 15, height: 1.5, fontWeight: FontWeight.w500),
+        ),
       ],
     );
   }
 
-  Widget _buildSectionTitle(String title) {
+  Widget _buildInputSection(bool isLoading) {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: kWhite,
+        borderRadius: BorderRadius.circular(kCardRadius),
+        boxShadow: [
+          BoxShadow(color: kPrimary.withOpacity(0.06), blurRadius: 20, offset: const Offset(0, 8)),
+        ],
+      ),
+      child: Column(
+        children: [
+          TextField(
+            controller: _ingredientsController,
+            maxLines: 3,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: kTextDark),
+            decoration: InputDecoration(
+              hintText: 'psh. Vezë, spinaq, djathë, domate...',
+              hintStyle: TextStyle(color: Colors.grey.shade400, fontWeight: FontWeight.w500),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(22),
+                borderSide: BorderSide.none,
+              ),
+              filled: true,
+              fillColor: kBackground,
+              contentPadding: const EdgeInsets.all(20),
+            ),
+          ),
+          const SizedBox(height: 24),
+          SizedBox(
+            width: double.infinity,
+            height: 64,
+            child: ElevatedButton(
+              onPressed: isLoading ? null : _generate,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: kPrimary,
+                foregroundColor: kWhite,
+                elevation: 8,
+                shadowColor: kPrimary.withOpacity(0.3),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+              ),
+              child: isLoading 
+                ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: kWhite, strokeWidth: 3))
+                : const Text(
+                    'GJENERO RECETËN', 
+                    style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1)
+                  ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRecipeCard(Recipe recipe) {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: kWhite,
+        borderRadius: BorderRadius.circular(32),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 25, offset: const Offset(0, 10)),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header with Icon
+          Padding(
+            padding: const EdgeInsets.all(28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(color: kPrimary.withOpacity(0.1), borderRadius: BorderRadius.circular(16)),
+                      child: const Icon(Icons.restaurant_menu_rounded, color: kPrimary, size: 28),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Text(
+                        recipe.title,
+                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    _buildRecipeBadge(Icons.timer_outlined, recipe.preparationTime.isNotEmpty ? recipe.preparationTime : '20-30 min'),
+                    const SizedBox(width: 12),
+                    _buildRecipeBadge(Icons.verified_user_rounded, 'Sigurt', color: kSuccess),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          
+          const Divider(height: 1),
+          
+          Padding(
+            padding: const EdgeInsets.all(28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildSubTitle('PËRBËRËSIT'),
+                const SizedBox(height: 16),
+                ...recipe.ingredients.map((item) => _buildCheckItem(item)),
+                
+                const SizedBox(height: 32),
+                _buildSubTitle('PËRGATITJA'),
+                const SizedBox(height: 16),
+                ...recipe.steps.asMap().entries.map((entry) => _buildStepItem(entry.key + 1, entry.value)),
+                
+                if (recipe.nutritionBenefits != null && recipe.nutritionBenefits!.isNotEmpty) ...[
+                  const SizedBox(height: 32),
+                  _buildSubTitle('PËRFITIMET'),
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: kBackground,
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(color: kPrimary.withOpacity(0.1), width: 1),
+                    ),
+                    child: Text(
+                      recipe.nutritionBenefits!,
+                      style: const TextStyle(fontSize: 14, height: 1.6, color: Color(0xFF424242), fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRecipeBadge(IconData icon, String text, {Color? color}) {
+    final displayColor = color ?? kTextGrey;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: displayColor.withOpacity(0.08),
+        borderRadius: BorderRadius.circular(100),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: displayColor),
+          const SizedBox(width: 6),
+          Text(
+            text,
+            style: TextStyle(color: displayColor, fontWeight: FontWeight.w700, fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSubTitle(String title) {
     return Text(
-      title.toUpperCase(),
+      title,
       style: const TextStyle(
-        fontSize: 13,
+        fontSize: 12,
         fontWeight: FontWeight.w900,
-        color: BabyTheme.primary,
+        color: kPrimary,
         letterSpacing: 1.5,
       ),
     );
   }
 
-  Widget _buildListItem(String text, {bool isBullet = false, int? index}) {
+  Widget _buildCheckItem(String text) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            margin: const EdgeInsets.only(top: 6),
-            width: index != null ? 24 : 8,
-            child: index != null
-                ? Text('$index.', style: const TextStyle(fontWeight: FontWeight.w900, color: BabyTheme.primary))
-                : const Icon(Icons.circle, size: 6, color: BabyTheme.primary),
+            margin: const EdgeInsets.only(top: 4),
+            child: Icon(Icons.check_circle_rounded, size: 16, color: kPrimary.withOpacity(0.4)),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: SelectableText(
+            child: Text(
               text,
-              style: const TextStyle(fontSize: 16, height: 1.5, fontWeight: FontWeight.w500),
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF424242)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStepItem(int number, String text) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(color: kPrimary, shape: BoxShape.circle),
+            child: Center(
+              child: Text(
+                '$number',
+                style: const TextStyle(color: kWhite, fontWeight: FontWeight.w900, fontSize: 13),
+              ),
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(fontSize: 15, height: 1.5, fontWeight: FontWeight.w600, color: Color(0xFF424242)),
             ),
           ),
         ],

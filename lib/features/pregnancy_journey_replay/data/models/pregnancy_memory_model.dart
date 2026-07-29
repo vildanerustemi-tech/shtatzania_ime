@@ -13,11 +13,11 @@ class PregnancyMemoryModel extends PregnancyMemory {
   });
 
   factory PregnancyMemoryModel.fromFirestore(DocumentSnapshot doc) {
-    final data = doc.data() as Map<String, dynamic>;
+    final data = doc.data() as Map<String, dynamic>? ?? {};
     return PregnancyMemoryModel(
       id: doc.id,
       userId: data['userId'] ?? '',
-      pregnancyWeek: data['week'] ?? 0,
+      pregnancyWeek: data['week'] is int ? data['week'] : int.tryParse(data['week']?.toString() ?? '0') ?? 0,
       type: MemoryType.values.firstWhere(
         (e) => e.toString().split('.').last == data['type'],
         orElse: () => MemoryType.note,

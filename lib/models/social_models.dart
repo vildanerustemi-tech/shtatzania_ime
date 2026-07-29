@@ -81,6 +81,7 @@ class SocialUser {
   final int followersCount;
   final int followingCount;
   final bool isPremium;
+  final bool isVerified;
 
   SocialUser({
     required this.uid,
@@ -91,6 +92,7 @@ class SocialUser {
     this.followersCount = 0,
     this.followingCount = 0,
     this.isPremium = false,
+    this.isVerified = false,
   });
 
   factory SocialUser.fromMap(Map<String, dynamic> map) {
@@ -103,6 +105,7 @@ class SocialUser {
       followersCount: map['followersCount'] ?? 0,
       followingCount: map['followingCount'] ?? 0,
       isPremium: map['isPremium'] ?? false,
+      isVerified: map['isVerified'] ?? false,
     );
   }
 
@@ -116,6 +119,7 @@ class SocialUser {
       'followersCount': followersCount,
       'followingCount': followingCount,
       'isPremium': isPremium,
+      'isVerified': isVerified,
     };
   }
 }

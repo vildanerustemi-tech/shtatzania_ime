@@ -32,18 +32,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
     "Si të fle më mirë?"
   ];
 
-  void _scrollToBottom() {
-    if (!_scrollController.hasClients) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollController.hasClients) {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-        );
-      }
-    });
-  }
+  // Removed _scrollToBottom as reverse: true handles this automatically
 
   Future<void> _handleSend([String? text]) async {
     final messageText = text ?? _controller.text.trim();
@@ -65,8 +54,6 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
         'text': messageText,
         'createdAt': FieldValue.serverTimestamp(),
       });
-
-      _scrollToBottom();
 
       // 2. Get AI Response
       final response = await _aiService.getResponse(
@@ -99,7 +86,6 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
-        _scrollToBottom();
       }
     }
   }
@@ -109,7 +95,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
         .collection('users')
         .doc(userId)
         .collection('ai_chats')
-        .orderBy('createdAt', descending: false)
+        .orderBy('createdAt', descending: true)
         .snapshots();
   }
 

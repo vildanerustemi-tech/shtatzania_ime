@@ -16,7 +16,9 @@ class JourneyTimelineWidget extends StatelessWidget {
       ..sort((a, b) => a.pregnancyWeek.compareTo(b.pregnancyWeek));
 
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       itemCount: sortedMemories.length,
       itemBuilder: (context, index) {
         final memory = sortedMemories[index];
@@ -80,7 +82,7 @@ class JourneyTimelineWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (memory.mediaUrl != null)
+          if (memory.mediaUrl != null && memory.mediaUrl!.isNotEmpty)
             ClipRRect(
               borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
               child: Image.network(
@@ -93,6 +95,14 @@ class JourneyTimelineWidget extends StatelessWidget {
                   color: Colors.grey.shade100,
                   child: const Icon(Icons.broken_image_outlined, color: Colors.grey),
                 ),
+                loadingBuilder: (context, child, loadingProgress) {
+                  if (loadingProgress == null) return child;
+                  return Container(
+                    height: 180,
+                    color: Colors.grey.shade100,
+                    child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                  );
+                },
               ),
             ),
           Padding(
@@ -107,7 +117,7 @@ class JourneyTimelineWidget extends StatelessWidget {
                     const SizedBox(width: 8),
                     Text(
                       DateFormat('dd MMM yyyy', 'sq').format(memory.createdAt),
-                      style: TextStyle(fontSize: 11, color: BabyTheme.textSecondary),
+                      style: const TextStyle(fontSize: 11, color: BabyTheme.textSecondary),
                     ),
                   ],
                 ),

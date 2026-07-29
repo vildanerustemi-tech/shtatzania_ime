@@ -14,6 +14,14 @@ class FavoriteNamesScreen extends StatefulWidget {
 }
 
 class _FavoriteNamesScreenState extends State<FavoriteNamesScreen> {
+  // Premium Design System
+  static const kPrimary = Color(0xFFFF5F9E);
+  static const kBackground = Color(0xFFFFF7FA);
+  static const kWhite = Colors.white;
+  static const kTextDark = Color(0xFF2D3142);
+  static const kTextGrey = Color(0xFF6B7280);
+  static const kCardRadius = 24.0;
+
   @override
   void initState() {
     super.initState();
@@ -25,137 +33,231 @@ class _FavoriteNamesScreenState extends State<FavoriteNamesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Emrat e Preferuar'),
+    return Theme(
+      data: Theme.of(context).copyWith(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: kPrimary),
       ),
-      body: Consumer<BabyNamesController>(
-        builder: (context, controller, child) {
-          if (controller.favorites.isEmpty) {
-            return _buildEmptyState();
-          }
+      child: Scaffold(
+        backgroundColor: kBackground,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: kTextDark, size: 20),
+            onPressed: () => Navigator.pop(context),
+          ),
+          title: const Text(
+            'Të preferuarat',
+            style: TextStyle(
+              color: kTextDark,
+              fontWeight: FontWeight.w900,
+              fontSize: 24,
+              letterSpacing: -1.0,
+            ),
+          ),
+          centerTitle: false,
+        ),
+        body: Consumer<BabyNamesController>(
+          builder: (context, controller, child) {
+            if (controller.favorites.isEmpty) {
+              return _buildEmptyState();
+            }
 
-          return ListView.builder(
-            padding: const EdgeInsets.all(20),
-            itemCount: controller.favorites.length,
-            itemBuilder: (context, index) {
-              final name = controller.favorites[index];
-              return _buildFavoriteItem(name);
-            },
-          );
-        },
+            return ListView.builder(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              itemCount: controller.favorites.length,
+              itemBuilder: (context, index) {
+                final name = controller.favorites[index];
+                return _buildFavoriteItem(name);
+              },
+            );
+          },
+        ),
       ),
     );
   }
 
   Widget _buildEmptyState() {
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.bookmark_border_rounded, size: 80, color: Colors.grey.shade300),
-          const SizedBox(height: 24),
-          const Text(
-            'Nuk keni asnjë emër të ruajtur',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.grey),
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'Emrat që pëlqeni do të shfaqen këtu.',
-            style: TextStyle(color: Colors.grey),
-          ),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.all(40),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(32),
+              decoration: BoxDecoration(color: kWhite, shape: BoxShape.circle),
+              child: const Icon(Icons.bookmark_border_rounded, size: 64, color: Color(0xFFF8DCE8)),
+            ),
+            const SizedBox(height: 32),
+            const Text(
+              'Nuk keni emra të ruajtur',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'Emrat që ju pëlqejnë do të shfaqen këtu për t\'i pasur gjithmonë me vete.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: kTextGrey, fontSize: 15, height: 1.5, fontWeight: FontWeight.w500),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildFavoriteItem(BabyName name) {
     final userId = FirebaseAuth.instance.currentUser?.uid ?? '';
-    Color genderColor = name.gender == 'djalë' ? Colors.blue : (name.gender == 'vajzë' ? Colors.pink : Colors.purple);
+    final Color genderColor = name.gender == 'djalë' 
+        ? const Color(0xFF42A5F5) 
+        : (name.gender == 'vajzë' ? const Color(0xFFFF5F9E) : const Color(0xFF7E57C2));
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: PremiumCard(
-        onTap: () => _showNameDetails(name),
-        child: Row(
-          children: [
-            Container(
-              width: 50,
-              height: 50,
-              decoration: BoxDecoration(
-                color: genderColor.withOpacity(0.1),
-                shape: BoxShape.circle,
-              ),
-              child: Center(
-                child: Text(
-                  name.name[0],
-                  style: TextStyle(color: genderColor, fontSize: 20, fontWeight: FontWeight.bold),
+      margin: const EdgeInsets.only(bottom: 16),
+      decoration: BoxDecoration(
+        color: kWhite,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 15, offset: const Offset(0, 6)),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => _showNameDetails(name),
+          borderRadius: BorderRadius.circular(24),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: genderColor.withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(
+                    child: Text(
+                      name.name[0],
+                      style: TextStyle(color: genderColor, fontSize: 24, fontWeight: FontWeight.w900),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    name.name,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name.name,
+                        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: kTextDark, letterSpacing: -0.3),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        name.origin,
+                        style: TextStyle(color: genderColor, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 0.5),
+                      ),
+                    ],
                   ),
-                  Text(
-                    name.origin,
-                    style: TextStyle(color: BabyTheme.textSecondary, fontSize: 12),
+                ),
+                IconButton(
+                  onPressed: () => context.read<BabyNamesController>().toggleFavorite(name, userId),
+                  icon: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(color: Colors.red.shade50, shape: BoxShape.circle),
+                    child: Icon(Icons.delete_outline_rounded, color: Colors.red.shade300, size: 20),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            IconButton(
-              onPressed: () => context.read<BabyNamesController>().toggleFavorite(name, userId),
-              icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 
   void _showNameDetails(BabyName name) {
+    final Color genderColor = name.gender == 'djalë' 
+        ? const Color(0xFF42A5F5) 
+        : (name.gender == 'vajzë' ? const Color(0xFFFF5F9E) : const Color(0xFF7E57C2));
+
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (context) => GlassCard(
-        borderRadius: 32,
-        padding: const EdgeInsets.all(24),
+      builder: (context) => Container(
+        decoration: const BoxDecoration(
+          color: kWhite,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        ),
+        padding: const EdgeInsets.fromLTRB(28, 16, 28, 40),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2))),
-            const SizedBox(height: 24),
-            Text(name.name, style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w900)),
-            const SizedBox(height: 16),
-            _buildDetailRow('Kuptimi', name.meaning),
-            _buildDetailRow('Origjina', name.origin),
-            _buildDetailRow('Popullariteti', name.popularity),
-            _buildDetailRow('Pse ta zgjidhni?', name.whyChoose),
+            Center(
+              child: Container(
+                width: 40,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.05),
+                  borderRadius: BorderRadius.circular(100),
+                ),
+              ),
+            ),
             const SizedBox(height: 32),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  name.name,
+                  style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -1.5),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: genderColor.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(100),
+                  ),
+                  child: Text(
+                    name.gender.toUpperCase(),
+                    style: TextStyle(color: genderColor, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.5),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 32),
+            _buildDetailSection('KUPTIMI', name.meaning, genderColor),
+            const SizedBox(height: 24),
+            _buildDetailSection('ORIGJINA', name.origin, genderColor),
+            const SizedBox(height: 24),
+            _buildDetailSection('POPULLARITETI', name.popularity, genderColor),
+            const SizedBox(height: 24),
+            _buildDetailSection('PSE TA ZGJIDHNI?', name.whyChoose, genderColor),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildDetailRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: const TextStyle(fontWeight: FontWeight.bold, color: BabyTheme.primary, fontSize: 12)),
-          const SizedBox(height: 4),
-          Text(value, style: const TextStyle(fontSize: 14, height: 1.4)),
-        ],
-      ),
+  Widget _buildDetailSection(String label, String value, Color color) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(fontWeight: FontWeight.w900, color: color, fontSize: 11, letterSpacing: 1.2),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          value,
+          style: const TextStyle(fontSize: 15, height: 1.6, color: Color(0xFF424242), fontWeight: FontWeight.w600),
+        ),
+      ],
     );
   }
 }

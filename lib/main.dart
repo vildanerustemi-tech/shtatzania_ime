@@ -50,6 +50,7 @@ import 'package:shtatzania_ime_new/screens/mom_baby/recovery_tracker_screen.dart
 import 'package:shtatzania_ime_new/screens/mom_baby/breastfeeding_assistant_screen.dart';
 import 'package:shtatzania_ime_new/screens/mom_baby/milestone_certificates_screen.dart';
 import 'package:shtatzania_ime_new/screens/mom_baby/routine_planner_screen.dart';
+import 'package:shtatzania_ime_new/screens/mom_baby/achievements_screen.dart';
 import 'package:shtatzania_ime_new/screens/social/social_feed_screen.dart';
 import 'package:shtatzania_ime_new/screens/social/tiktok_feed_screen.dart';
 import 'package:shtatzania_ime_new/screens/social/create_post_screen.dart';
@@ -380,6 +381,7 @@ class _PregnancyAppState extends State<PregnancyApp> {
           '/recovery-tracker': (context) => const RecoveryTrackerScreen(),
           '/breastfeeding-assistant': (context) => const BreastfeedingAssistantScreen(),
           '/milestone-certificates': (context) => const MilestoneCertificatesScreen(),
+          '/achievements': (context) => const AchievementsScreen(),
           '/routine-planner': (context) => const RoutinePlannerScreen(),
           '/social-feed': (context) => const SocialFeedScreen(),
           '/tiktok-feed': (context) => const TikTokFeedScreen(),

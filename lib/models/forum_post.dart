@@ -13,6 +13,7 @@ class ForumPost {
   final DateTime createdAt;
   final DateTime? updatedAt;
   final String language;
+  final List<String> likedBy;
 
   ForumPost({
     required this.id,
@@ -27,6 +28,7 @@ class ForumPost {
     required this.createdAt,
     this.updatedAt,
     this.language = 'sq',
+    this.likedBy = const [],
   });
 
   factory ForumPost.fromFirestore(DocumentSnapshot doc) {
@@ -61,6 +63,7 @@ class ForumPost {
       createdAt: date,
       updatedAt: (data['updatedAt'] as Timestamp?)?.toDate(),
       language: data['language'] ?? 'sq',
+      likedBy: List<String>.from(data['likedBy'] ?? []),
     );
   }
 }

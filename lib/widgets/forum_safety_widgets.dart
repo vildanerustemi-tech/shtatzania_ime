@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shtatzania_ime_new/theme/app_theme.dart';
 
 class ForumConsentPopup extends StatefulWidget {
   final VoidCallback onAccept;
@@ -17,62 +16,92 @@ class ForumConsentPopup extends StatefulWidget {
 
 class _ForumConsentPopupState extends State<ForumConsentPopup> {
   bool _isAccepted = false;
+  
+  static const kPrimary = Color(0xFFFF5F9E);
+  static const kBackground = Color(0xFFFFF7FA);
+  static const kTextDark = Color(0xFF2D3142);
+  static const kTextGrey = Color(0xFF6B7280);
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: AppTheme.backgroundColor,
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+      decoration: const BoxDecoration(
+        color: kBackground,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(40)),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 40),
       child: SafeArea(
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            const Spacer(),
             Container(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(28),
               decoration: BoxDecoration(
-                color: AppTheme.primaryColor.withOpacity(0.1),
+                color: kPrimary.withOpacity(0.1),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.gavel_rounded, size: 64, color: AppTheme.primaryColor),
+              child: const Icon(Icons.favorite_rounded, size: 54, color: kPrimary),
             ),
             const SizedBox(height: 32),
             const Text(
-              "Rregullat e Komunitetit",
+              "Mirësevini në Komunitet",
               style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w800,
-                color: AppTheme.textPrimary,
+                fontSize: 26,
+                fontWeight: FontWeight.w900,
+                color: kTextDark,
+                letterSpacing: -0.5,
               ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
             const Text(
-              "Ky komunitet është një hapësirë e sigurt për ndarjen e përvojave. Për të vazhduar, duhet të pajtoheni me rregullat tona. Ngacmimet, gjuha abuzive, spam dhe informacioni i rremë nuk lejohen.",
+              "Ky është një vend i sigurt për nënat. Ne vlerësojmë mirësinë, mbështetjen dhe respektin e ndërsjellë. Duke vazhduar, ju pranoni rregullat tona të sjelljes.",
               style: TextStyle(
                 fontSize: 15,
-                height: 1.5,
-                color: AppTheme.textSecondary,
+                height: 1.6,
+                color: kTextGrey,
+                fontWeight: FontWeight.w500,
               ),
               textAlign: TextAlign.center,
             ),
-            const Spacer(),
+            const SizedBox(height: 40),
             
             // Checkbox
             InkWell(
               onTap: () => setState(() => _isAccepted = !_isAccepted),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
+              borderRadius: BorderRadius.circular(16),
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: _isAccepted ? kPrimary : Colors.black.withOpacity(0.05),
+                    width: 1.5,
+                  ),
+                ),
                 child: Row(
                   children: [
-                    Checkbox(
-                      value: _isAccepted,
-                      activeColor: AppTheme.primaryColor,
-                      onChanged: (val) => setState(() => _isAccepted = val!),
+                    Container(
+                      width: 24,
+                      height: 24,
+                      decoration: BoxDecoration(
+                        color: _isAccepted ? kPrimary : Colors.transparent,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: _isAccepted ? kPrimary : kTextGrey.withOpacity(0.3),
+                          width: 2,
+                        ),
+                      ),
+                      child: _isAccepted 
+                          ? const Icon(Icons.check, size: 16, color: Colors.white)
+                          : null,
                     ),
+                    const SizedBox(width: 16),
                     const Expanded(
                       child: Text(
-                        "E pranoj dhe pajtohem me rregullat e komunitetit",
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+                        "I pranoj dhe i respektoj rregullat",
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: kTextDark),
                       ),
                     ),
                   ],
@@ -80,59 +109,26 @@ class _ForumConsentPopupState extends State<ForumConsentPopup> {
               ),
             ),
             
-            const SizedBox(height: 16),
+            const SizedBox(height: 32),
             
             // Buttons
             ElevatedButton(
               onPressed: _isAccepted ? widget.onAccept : null,
               style: ElevatedButton.styleFrom(
-                minimumSize: const Size(double.infinity, 56),
-                backgroundColor: AppTheme.primaryColor,
-                disabledBackgroundColor: AppTheme.primaryColor.withOpacity(0.3),
+                minimumSize: const Size(double.infinity, 64),
+                backgroundColor: kPrimary,
+                disabledBackgroundColor: kPrimary.withOpacity(0.3),
+                elevation: 0,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
               ),
-              child: const Text("Vazhdo", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+              child: const Text("FILLONI TANI", style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: 1.2)),
             ),
             const SizedBox(height: 12),
             TextButton(
               onPressed: widget.onDecline,
-              child: const Text("Anulo", style: TextStyle(color: AppTheme.textSecondary)),
-            ),
-            
-            const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _LinkButton(text: "Kushtet e Përdorimit", onTap: () {}),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8),
-                  child: Text("•", style: TextStyle(color: AppTheme.textTertiary)),
-                ),
-                _LinkButton(text: "Politika e Privatësisë", onTap: () {}),
-              ],
+              child: const Text("Jo tani", style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w700)),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _LinkButton extends StatelessWidget {
-  final String text;
-  final VoidCallback onTap;
-  const _LinkButton({required this.text, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontSize: 12,
-          color: AppTheme.primaryColor,
-          fontWeight: FontWeight.w600,
-          decoration: TextDecoration.underline,
         ),
       ),
     );
@@ -150,6 +146,9 @@ class ReportContentDialog extends StatefulWidget {
 
 class _ReportContentDialogState extends State<ReportContentDialog> {
   String? _selectedReason;
+  static const kPrimary = Color(0xFFFF5F9E);
+  static const kTextDark = Color(0xFF2D3142);
+  
   final List<String> _reasons = [
     'Gjuhë fyese',
     'Sjellje e papërshtatshme',
@@ -161,15 +160,16 @@ class _ReportContentDialogState extends State<ReportContentDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      title: const Text("Raporto Përmbajtjen", style: TextStyle(fontWeight: FontWeight.w800)),
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
+      title: const Text("Raporto", style: TextStyle(fontWeight: FontWeight.w900, color: kTextDark)),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: _reasons.map((reason) => RadioListTile<String>(
-          title: Text(reason, style: const TextStyle(fontSize: 14)),
+          title: Text(reason, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: kTextDark)),
           value: reason,
           groupValue: _selectedReason,
-          activeColor: AppTheme.primaryColor,
+          activeColor: kPrimary,
           onChanged: (val) => setState(() => _selectedReason = val),
           contentPadding: EdgeInsets.zero,
         )).toList(),
@@ -177,16 +177,17 @@ class _ReportContentDialogState extends State<ReportContentDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text("Anulo", style: TextStyle(color: AppTheme.textSecondary)),
+          child: const Text("Anulo", style: TextStyle(color: Color(0xFF6B7280), fontWeight: FontWeight.bold)),
         ),
         ElevatedButton(
           onPressed: _selectedReason == null ? null : () => widget.onReport(_selectedReason!),
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.primaryColor,
+            backgroundColor: kPrimary,
             elevation: 0,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           ),
-          child: const Text("Dërgo", style: TextStyle(color: Colors.white)),
+          child: const Text("Dërgo", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         ),
       ],
     );

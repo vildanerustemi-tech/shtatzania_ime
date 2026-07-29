@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -19,6 +18,14 @@ class AddBabyMemoryScreen extends StatefulWidget {
 }
 
 class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
+  // Premium Design System
+  static const kPrimary = Color(0xFFFF5F9E);
+  static const kBackground = Color(0xFFFFF7FA);
+  static const kWhite = Colors.white;
+  static const kTextDark = Color(0xFF2D3142);
+  static const kTextGrey = Color(0xFF6B7280);
+  static const kCardRadius = 28.0;
+
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
@@ -35,7 +42,6 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
       setState(() {
         _imageFile = File(image.path);
       });
-      // Trigger automatic AI analysis of the photo
       _analyzeSelectedPhoto(image);
     }
   }
@@ -62,15 +68,9 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
         setState(() {
           _descriptionController.text = result;
           if (_titleController.text.isEmpty) {
-            _titleController.text = 'Kujtim nga fotoja';
+            _titleController.text = 'Moment i çmuar';
           }
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('AI sugjeroi një përshkrim për foton! ✨'),
-            backgroundColor: BabyTheme.primary,
-          ),
-        );
       }
     } catch (e) {
       debugPrint('Error analyzing photo: $e');
@@ -89,7 +89,7 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
 
     setState(() {
       _isGeneratingAI = true;
-      _aiStatusMessage = 'AI po përpunon tekstin...';
+      _aiStatusMessage = 'AI po pasuron tregimin...';
     });
 
     try {
@@ -103,9 +103,6 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
         setState(() {
           _descriptionController.text = result;
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Kujtimi u përmirësua me sukses! ✨'), backgroundColor: BabyTheme.primary),
-        );
       }
     } catch (e) {
       if (mounted) {
@@ -119,15 +116,11 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
   }
 
   void _save() async {
+    if (context.read<MemoryBookController>().isLoading || _isGeneratingAI) return;
     if (!_formKey.currentState!.validate()) return;
 
     final userId = FirebaseAuth.instance.currentUser?.uid;
-    if (userId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Duhet të jeni të kyçur për të ruajtur një kujtim')),
-      );
-      return;
-    }
+    if (userId == null) return;
 
     final memory = BabyMemory(
       id: '',
@@ -145,18 +138,9 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
     if (mounted) {
       if (controller.error != null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gabim gjatë ruajtjes: ${controller.error}'),
-            backgroundColor: Colors.redAccent,
-          ),
+          SnackBar(content: Text('Gabim: ${controller.error}'), backgroundColor: Colors.redAccent),
         );
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Kujtimi u ruajt me sukses!'),
-            backgroundColor: Colors.green,
-          ),
-        );
         Navigator.pop(context);
       }
     }
@@ -171,80 +155,70 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Shto Kujtim')),
-      body: Consumer<MemoryBookController>(
-        builder: (context, controller, child) {
-          return Stack(
-            children: [
-              SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildImagePicker(),
-                      const SizedBox(height: 24),
-                      _buildCategorySelector(),
-                      const SizedBox(height: 24),
-                      _buildDescriptionField(),
-                      const SizedBox(height: 12),
-                      _buildAIButton(),
-                      const SizedBox(height: 24),
-                      _buildTitleField(),
-                      const SizedBox(height: 24),
-                      _buildDatePicker(),
-                      const SizedBox(height: 40),
-                      _buildSaveButton(controller),
-                    ],
-                  ),
+    return Theme(
+      data: Theme.of(context).copyWith(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: kPrimary),
+      ),
+      child: Scaffold(
+        backgroundColor: kBackground,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: kTextDark, size: 20),
+            onPressed: () => Navigator.pop(context),
+          ),
+          title: const Text(
+            'Kujtim i ri',
+            style: TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 22, letterSpacing: -0.5),
+          ),
+          centerTitle: true,
+        ),
+        body: Stack(
+          children: [
+            SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildImagePicker(),
+                    const SizedBox(height: 32),
+                    _buildSectionLabel('KATEGORIA'),
+                    const SizedBox(height: 16),
+                    _buildCategorySelector(),
+                    const SizedBox(height: 32),
+                    _buildSectionLabel('DETALET E KUJTIMIT'),
+                    const SizedBox(height: 16),
+                    _buildDescriptionField(),
+                    _buildAIActionRow(),
+                    const SizedBox(height: 24),
+                    _buildTitleField(),
+                    const SizedBox(height: 24),
+                    _buildDatePicker(),
+                    const SizedBox(height: 48),
+                    _buildSaveButton(),
+                    const SizedBox(height: 60),
+                  ],
                 ),
               ),
-              if (controller.isLoading || _isGeneratingAI)
-                _buildModernLoadingOverlay(controller.isLoading ? 'Duke ruajtur kujtimin...' : _aiStatusMessage),
-            ],
-          );
-        },
+            ),
+            if (_isGeneratingAI)
+              _buildAIOverlay(),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildModernLoadingOverlay(String message) {
-    return Container(
-      color: Colors.black.withOpacity(0.3),
-      child: Center(
-        child: GlassCard(
-          borderRadius: 32,
-          padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const CircularProgressIndicator(
-                color: BabyTheme.primary,
-                strokeWidth: 5,
-              ),
-              const SizedBox(height: 24),
-              Text(
-                message,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: BabyTheme.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Ju lutem prisni pak...',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: BabyTheme.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+  Widget _buildSectionLabel(String label) {
+    return Text(
+      label,
+      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: kPrimary, letterSpacing: 1.5),
     );
   }
 
@@ -252,24 +226,34 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
     return GestureDetector(
       onTap: _pickImage,
       child: Container(
-        height: 200,
+        height: 240,
         width: double.infinity,
         decoration: BoxDecoration(
-          color: Colors.grey.shade100,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Colors.grey.shade300),
+          color: kWhite,
+          borderRadius: BorderRadius.circular(32),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 20, offset: const Offset(0, 10)),
+          ],
+          border: Border.all(color: kPrimary.withOpacity(0.1), width: 2),
         ),
         child: _imageFile != null
             ? ClipRRect(
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(30),
                 child: Image.file(_imageFile!, fit: BoxFit.cover),
               )
-            : const Column(
+            : Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.add_a_photo_rounded, size: 40, color: Colors.grey),
-                  SizedBox(height: 8),
-                  Text('Shto një foto', style: TextStyle(color: Colors.grey)),
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(color: kPrimary.withOpacity(0.08), shape: BoxShape.circle),
+                    child: const Icon(Icons.add_a_photo_rounded, size: 40, color: kPrimary),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Shto një foto të mrekullueshme',
+                    style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w700, fontSize: 15),
+                  ),
                 ],
               ),
       ),
@@ -277,99 +261,206 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
   }
 
   Widget _buildCategorySelector() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text('Kategoria', style: TextStyle(fontWeight: FontWeight.bold)),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: MemoryCategory.values.map((cat) {
-            bool isSelected = _selectedCategory == cat;
-            return ChoiceChip(
-              label: Text(cat.toString().split('.').last.toUpperCase()),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
+      child: Row(
+        children: MemoryCategory.values.map((cat) {
+          bool isSelected = _selectedCategory == cat;
+          String label = cat.toString().split('.').last.toUpperCase();
+          return Padding(
+            padding: const EdgeInsets.only(right: 10),
+            child: ChoiceChip(
+              label: Text(label),
               selected: isSelected,
               onSelected: (val) => setState(() => _selectedCategory = cat),
-              selectedColor: BabyTheme.primary.withOpacity(0.2),
+              backgroundColor: kWhite,
+              selectedColor: kPrimary,
               labelStyle: TextStyle(
-                color: isSelected ? BabyTheme.primary : Colors.grey,
-                fontWeight: FontWeight.bold,
+                color: isSelected ? kWhite : kTextGrey,
+                fontWeight: FontWeight.w900,
                 fontSize: 10,
+                letterSpacing: 1,
               ),
-            );
-          }).toList(),
-        ),
-      ],
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100), side: BorderSide.none),
+              elevation: isSelected ? 4 : 0,
+              pressElevation: 0,
+            ),
+          );
+        }).toList(),
+      ),
     );
   }
 
   Widget _buildDescriptionField() {
-    return TextFormField(
-      controller: _descriptionController,
-      maxLines: 4,
-      decoration: const InputDecoration(
-        labelText: 'Çfarë ndodhi?',
-        hintText: 'Përshkruani këtë moment të veçantë...',
-        border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
-        alignLabelWithHint: true,
+    return Container(
+      decoration: BoxDecoration(
+        color: kWhite,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 15, offset: const Offset(0, 6)),
+        ],
       ),
-      validator: (val) => val == null || val.isEmpty ? 'Ju lutem shkruani diçka' : null,
+      child: TextFormField(
+        controller: _descriptionController,
+        maxLines: 5,
+        style: const TextStyle(fontWeight: FontWeight.w600, color: kTextDark, fontSize: 16),
+        decoration: InputDecoration(
+          hintText: 'Përshkruani këtë moment të veçantë...',
+          hintStyle: TextStyle(color: Colors.grey.shade400, fontWeight: FontWeight.w500),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
+          filled: true,
+          fillColor: kWhite,
+          contentPadding: const EdgeInsets.all(24),
+        ),
+        validator: (val) => val == null || val.isEmpty ? 'Ju lutem shkruani diçka' : null,
+      ),
     );
   }
 
-  Widget _buildAIButton() {
-    return Align(
-      alignment: Alignment.centerRight,
-      child: TextButton.icon(
-        onPressed: _isGeneratingAI ? null : _generateAIContent,
-        icon: _isGeneratingAI 
-            ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-            : const Icon(Icons.auto_awesome, size: 18),
-        label: const Text('PËRMIRËSO ME AI'),
-        style: TextButton.styleFrom(foregroundColor: BabyTheme.primary),
+  Widget _buildAIActionRow() {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12, right: 4),
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: TextButton.icon(
+          onPressed: _isGeneratingAI ? null : _generateAIContent,
+          icon: const Icon(Icons.auto_awesome_rounded, size: 18, color: kPrimary),
+          label: const Text(
+            'PËRMIRËSO ME AI',
+            style: TextStyle(color: kPrimary, fontWeight: FontWeight.w900, fontSize: 12, letterSpacing: 1),
+          ),
+          style: TextButton.styleFrom(
+            backgroundColor: kPrimary.withOpacity(0.08),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
+          ),
+        ),
       ),
     );
   }
 
   Widget _buildTitleField() {
-    return TextFormField(
-      controller: _titleController,
-      decoration: const InputDecoration(
-        labelText: 'Titulli i Kujtimit',
-        border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
+    return Container(
+      decoration: BoxDecoration(
+        color: kWhite,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 10, offset: const Offset(0, 4)),
+        ],
+      ),
+      child: TextFormField(
+        controller: _titleController,
+        style: const TextStyle(fontWeight: FontWeight.w800, color: kTextDark),
+        decoration: InputDecoration(
+          labelText: 'Titulli i Kujtimit',
+          labelStyle: TextStyle(color: kTextGrey, fontWeight: FontWeight.w700),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
+          filled: true,
+          fillColor: kWhite,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+        ),
       ),
     );
   }
 
   Widget _buildDatePicker() {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      title: const Text('Data', style: TextStyle(fontWeight: FontWeight.bold)),
-      subtitle: Text(DateFormat('dd MMMM yyyy', 'sq').format(_selectedDate)),
-      trailing: const Icon(Icons.calendar_today_rounded, color: BabyTheme.primary),
-      onTap: () async {
-        final date = await showDatePicker(
-          context: context,
-          initialDate: _selectedDate,
-          firstDate: DateTime(2020),
-          lastDate: DateTime.now(),
+    return Container(
+      decoration: BoxDecoration(
+        color: kWhite,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 10, offset: const Offset(0, 4)),
+        ],
+      ),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+        title: const Text('Data', style: TextStyle(fontWeight: FontWeight.w900, color: kTextDark)),
+        subtitle: Text(DateFormat('dd MMMM yyyy', 'sq').format(_selectedDate), style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w600)),
+        trailing: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(color: kPrimary.withOpacity(0.1), shape: BoxShape.circle),
+          child: const Icon(Icons.calendar_today_rounded, color: kPrimary, size: 20),
+        ),
+        onTap: () async {
+          final date = await showDatePicker(
+            context: context,
+            initialDate: _selectedDate,
+            firstDate: DateTime(2020),
+            lastDate: DateTime.now(),
+          );
+          if (date != null) setState(() => _selectedDate = date);
+        },
+      ),
+    );
+  }
+
+  Widget _buildSaveButton() {
+    return Consumer<MemoryBookController>(
+      builder: (context, controller, child) {
+        final bool isBusy = controller.isLoading || _isGeneratingAI;
+        return Container(
+          width: double.infinity,
+          height: 64,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: [
+              BoxShadow(color: kPrimary.withOpacity(0.3), blurRadius: 20, offset: const Offset(0, 10)),
+            ],
+          ),
+          child: ElevatedButton(
+            onPressed: isBusy ? null : _save,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: kPrimary,
+              foregroundColor: kWhite,
+              elevation: 0,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+            ),
+            child: isBusy
+                ? const SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(color: kWhite, strokeWidth: 3),
+                  )
+                : const Text('RUAJ KUJTIMIN', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1.5)),
+          ),
         );
-        if (date != null) setState(() => _selectedDate = date);
       },
     );
   }
 
-  Widget _buildSaveButton(MemoryBookController controller) {
-    return ElevatedButton(
-      onPressed: controller.isLoading ? null : _save,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: BabyTheme.primary,
-        minimumSize: const Size(double.infinity, 60),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        elevation: 0,
+  Widget _buildAIOverlay() {
+    return Container(
+      color: Colors.black.withOpacity(0.4),
+      child: Center(
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 40),
+          padding: const EdgeInsets.all(32),
+          decoration: BoxDecoration(
+            color: kWhite,
+            borderRadius: BorderRadius.circular(32),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const CircularProgressIndicator(color: kPrimary, strokeWidth: 3),
+              const SizedBox(height: 24),
+              Text(
+                _aiStatusMessage,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: kTextDark),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Inteligjenca Artificiale po krijon magji...',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: kTextGrey, fontSize: 14, fontWeight: FontWeight.w500),
+              ),
+            ],
+          ),
+        ),
       ),
-      child: const Text('RUAJ KUJTIMIN', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
     );
   }
 }

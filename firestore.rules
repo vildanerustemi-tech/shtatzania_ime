@@ -11,7 +11,12 @@ service cloud.firestore {
     // User profile rules
     match /users/{userId} {
       allow read: if isSignedIn();
-      allow write: if isSignedIn() && request.auth.uid == userId;
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow update: if isSignedIn() && (
+        request.auth.uid == userId ||
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['followersCount'])
+      );
+      allow delete: if isSignedIn() && request.auth.uid == userId;
 
       // Allow access to subcollections
       match /following/{followingId} {
@@ -21,7 +26,7 @@ service cloud.firestore {
 
       match /followers/{followerId} {
         allow read: if isSignedIn();
-        allow write: if isSignedIn(); // SocialService updates both sides
+        allow write: if isSignedIn() && request.auth.uid == followerId;
       }
 
       match /{allSubcollections=**} {

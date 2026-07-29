@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:shtatzania_ime_new/models/daily_coach_model.dart';
 import 'package:shtatzania_ime_new/services/daily_coach_service.dart';
 import 'package:shtatzania_ime_new/theme/baby_theme.dart';
@@ -18,16 +19,43 @@ class DailyAICoachScreen extends StatefulWidget {
 class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
   final DailyCoachService _service = DailyCoachService();
   DailyCoachAdvice? _advice;
+  List<DailyCoachAdvice> _history = [];
   bool _isLoading = true;
+  bool _isLoadingHistory = false;
   String? _error;
+
+  // Premium Design System
+  static const kPrimary = Color(0xFFFF5F9E);
+  static const kBackground = Color(0xFFFFF7FA);
+  static const kWhite = Colors.white;
+  static const kTextDark = Color(0xFF2D3142);
+  static const kTextGrey = Color(0xFF6B7280);
+  
+  // Wellness Accent Colors
+  static const kSoftLavender = Color(0xFFF3E5F5);
+  static const kLavender = Color(0xFF9C27B0);
+  static const kSoftBlue = Color(0xFFE3F2FD);
+  static const kBlue = Color(0xFF2196F3);
+  static const kSoftMint = Color(0xFFE8F5E9);
+  static const kMint = Color(0xFF4CAF50);
+  static const kSoftPeach = Color(0xFFFFF3E0);
+  static const kPeach = Color(0xFFFF9800);
+  
+  static const kCardRadius = 32.0;
 
   @override
   void initState() {
     super.initState();
-    _loadTodayAdvice();
+    _loadAllData();
+  }
+
+  Future<void> _loadAllData() async {
+    await _loadTodayAdvice();
+    await _loadHistory();
   }
 
   Future<void> _loadTodayAdvice() async {
+    if (!mounted) return;
     setState(() {
       _isLoading = true;
       _error = null;
@@ -48,6 +76,22 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
           _isLoading = false;
         });
       }
+    }
+  }
+
+  Future<void> _loadHistory() async {
+    if (!mounted) return;
+    setState(() => _isLoadingHistory = true);
+    try {
+      final history = await _service.getAdviceHistory();
+      if (mounted) {
+        setState(() {
+          _history = history;
+          _isLoadingHistory = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _isLoadingHistory = false);
     }
   }
 
@@ -75,47 +119,126 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: CustomScrollView(
-        slivers: [
-          _buildAppBar(),
-          SliverToBoxAdapter(
-            child: _isLoading 
-              ? _buildLoadingState()
-              : _error != null 
-                ? _buildErrorState()
-                : _buildContent(),
-          ),
-        ],
+    return Theme(
+      data: Theme.of(context).copyWith(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: kPrimary,
+          primary: kPrimary,
+          surface: kWhite,
+          background: kBackground,
+        ),
       ),
-      bottomNavigationBar: const BannerAdWidget(),
+      child: Scaffold(
+        backgroundColor: kBackground,
+        body: CustomScrollView(
+          physics: const BouncingScrollPhysics(),
+          slivers: [
+            _buildAppBar(),
+            SliverToBoxAdapter(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 600),
+                child: _isLoading 
+                  ? _buildShimmerState()
+                  : _error != null 
+                    ? _buildErrorState()
+                    : _buildContent(),
+              ),
+            ),
+            if (!_isLoading && _advice != null && _history.isNotEmpty)
+              _buildHistorySection(),
+            const SliverToBoxAdapter(child: SizedBox(height: 120)),
+          ],
+        ),
+        bottomNavigationBar: const BannerAdWidget(),
+      ),
     );
   }
 
   Widget _buildAppBar() {
     return SliverAppBar(
-      expandedHeight: 180,
+      expandedHeight: 240,
       pinned: true,
-      backgroundColor: const Color(0xFFFFE4E8),
+      stretch: true,
+      backgroundColor: kBackground,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      leading: IconButton(
+        icon: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(color: kWhite.withOpacity(0.9), shape: BoxShape.circle),
+          child: const Icon(Icons.arrow_back_ios_new_rounded, color: kTextDark, size: 18),
+        ),
+        onPressed: () => Navigator.pop(context),
+      ),
       flexibleSpace: FlexibleSpaceBar(
-        title: Text(
-          "Këshilltari AI",
-          style: const TextStyle(
+        stretchModes: const [StretchMode.zoomBackground, StretchMode.blurBackground],
+        title: const Text(
+          "AI Coach",
+          style: TextStyle(
             fontWeight: FontWeight.w900,
-            color: Color(0xFFFF85A1),
-            fontSize: 24,
+            color: kTextDark,
+            fontSize: 20,
+            letterSpacing: -1.0,
           ),
         ),
+        centerTitle: true,
         background: Stack(
+          alignment: Alignment.center,
           children: [
             Positioned(
-              right: -20,
-              top: 40,
-              child: Opacity(
-                opacity: 0.1,
-                child: Icon(Icons.auto_awesome_rounded, size: 200, color: BabyTheme.primary),
+              right: -40,
+              top: -40,
+              child: Icon(Icons.auto_awesome_rounded, size: 280, color: kPrimary.withOpacity(0.05)),
+            ),
+            Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [kPrimary.withOpacity(0.08), kBackground],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
               ),
+            ),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const SizedBox(height: 20),
+                Hero(
+                  tag: 'ai_coach_avatar',
+                  child: Container(
+                    width: 100,
+                    height: 100,
+                    decoration: BoxDecoration(
+                      color: kWhite,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(color: kPrimary.withOpacity(0.15), blurRadius: 30, offset: const Offset(0, 15)),
+                      ],
+                    ),
+                    child: Center(
+                      child: Image.asset(
+                        'assets/icon/3d/daily_ai_coach.png',
+                        width: 65,
+                        height: 65,
+                        errorBuilder: (c,e,s) => const Icon(Icons.psychology_rounded, size: 50, color: kPrimary),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: kPrimary.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(100),
+                  ),
+                  child: Text(
+                    "JAVA ${widget.week}",
+                    style: const TextStyle(color: kPrimary, fontWeight: FontWeight.w900, fontSize: 11, letterSpacing: 1),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -124,33 +247,43 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
         if (_advice != null)
           IconButton(
             onPressed: _toggleFavorite,
-            icon: Icon(
-              _advice!.isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-              color: const Color(0xFFFF85A1),
+            icon: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(color: kWhite.withOpacity(0.9), shape: BoxShape.circle),
+              child: Icon(
+                _advice!.isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                color: kPrimary,
+                size: 20,
+              ),
             ),
           ),
         IconButton(
           onPressed: _loadTodayAdvice,
-          icon: const Icon(Icons.refresh_rounded, color: Color(0xFFFF85A1)),
+          icon: Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(color: kWhite.withOpacity(0.9), shape: BoxShape.circle),
+            child: const Icon(Icons.refresh_rounded, color: kPrimary, size: 20),
+          ),
         ),
+        const SizedBox(width: 8),
       ],
     );
   }
 
-  Widget _buildLoadingState() {
+  Widget _buildShimmerState() {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 100),
+      padding: const EdgeInsets.all(20),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const CircularProgressIndicator(color: Color(0xFFFF85A1)),
+          const PremiumSkeleton(width: double.infinity, height: 180, borderRadius: kCardRadius),
+          const SizedBox(height: 40),
+          const PremiumSkeleton(width: 140, height: 18),
           const SizedBox(height: 20),
-          Text(
-            "AI Coach po përgatit këshillat për ty...",
-            style: TextStyle(
-              color: BabyTheme.textSecondary,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+          ...List.generate(4, (index) => Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: PremiumSkeleton(width: double.infinity, height: 130, borderRadius: 24),
+          )),
         ],
       ),
     );
@@ -158,24 +291,35 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
 
   Widget _buildErrorState() {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 100, horizontal: 40),
+      padding: const EdgeInsets.symmetric(vertical: 80, horizontal: 40),
       child: Column(
         children: [
-          const Icon(Icons.error_outline_rounded, size: 60, color: Colors.redAccent),
-          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(color: Colors.red.shade50, shape: BoxShape.circle),
+            child: Icon(Icons.cloud_off_rounded, size: 60, color: Colors.red.shade300),
+          ),
+          const SizedBox(height: 32),
           Text(
             _error!,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontWeight: FontWeight.w500),
+            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: kTextDark),
           ),
-          const SizedBox(height: 24),
-          ElevatedButton(
-            onPressed: _loadTodayAdvice,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: BabyTheme.primary,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          const SizedBox(height: 40),
+          SizedBox(
+            width: double.infinity,
+            height: 64,
+            child: ElevatedButton(
+              onPressed: _loadTodayAdvice,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: kPrimary,
+                foregroundColor: kWhite,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                elevation: 10,
+                shadowColor: kPrimary.withOpacity(0.4),
+              ),
+              child: const Text("PROVO PËRSËRI", style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1)),
             ),
-            child: const Text("Provo përsëri", style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -183,136 +327,416 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
   }
 
   Widget _buildContent() {
-    if (_advice == null) return const SizedBox.shrink();
+    if (_advice == null) return _buildEmptyState();
 
     return Padding(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          _buildMotivationalHero(),
+          const SizedBox(height: 40),
+          _buildSectionLabel('KËSHILLAT PËR SOT'),
+          const SizedBox(height: 20),
           _buildCoachSection(
-            "👶 Zhvillimi i bebit",
+            "Zhvillimi i bebit",
             _advice!.babyDevelopment,
-            const Color(0xFFF3E5F5),
-            const Color(0xFF9C27B0),
-            "assets/icon/3d/baby.png",
+            kSoftLavender,
+            kLavender,
+            Icons.child_care_rounded,
+            "Rritja",
           ),
           _buildCoachSection(
-            "🤰 Këshillë për nënën",
+            "Për nënën",
             _advice!.motherTip,
-            const Color(0xFFE3F2FD),
-            const Color(0xFF2196F3),
-            "assets/icon/3d/reminder.png",
+            kSoftBlue,
+            kBlue,
+            Icons.pregnant_woman_rounded,
+            "Kujdesi",
           ),
           _buildCoachSection(
-            "🥗 Ushqimi",
+            "Ushqimi",
             _advice!.foodRecommendation,
-            const Color(0xFFE8F5E9),
-            const Color(0xFF4CAF50),
-            "assets/icon/3d/food.png",
+            kSoftMint,
+            kMint,
+            Icons.restaurant_rounded,
+            "Shëndeti",
           ),
           _buildCoachSection(
-            "💧 Aktiviteti",
+            "Aktiviteti",
             _advice!.activityAdvice,
-            const Color(0xFFFFF3E0),
-            const Color(0xFFFF9800),
-            "assets/icon/3d/exercise.png",
-          ),
-          
-          const SizedBox(height: 24),
-          GlassCard(
-            borderRadius: 24,
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              children: [
-                const Icon(Icons.favorite_rounded, color: Color(0xFFFF85A1), size: 32),
-                const SizedBox(height: 12),
-                Text(
-                  _advice!.motivationalMessage,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    fontStyle: FontStyle.italic,
-                    color: Color(0xFF4A4A4A),
-                  ),
-                ),
-              ],
-            ),
+            kSoftPeach,
+            kPeach,
+            Icons.fitness_center_rounded,
+            "Energjia",
           ),
           const SizedBox(height: 40),
-          const Center(
-            child: Text(
-              "Këshilltari AI i Ditës nuk zëvendëson këshillat mjekësore.\nNë raste shqetësimesh, konsultohuni me mjekun tuaj.",
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 10, color: Colors.grey, fontWeight: FontWeight.w500),
-            ),
-          ),
-          const SizedBox(height: 40),
+          _buildHealthDisclaimer(),
         ],
       ),
     );
   }
 
-  Widget _buildCoachSection(String title, String text, Color bgColor, Color iconColor, String iconAsset) {
+  Widget _buildSectionLabel(String label) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Text(
+        label,
+        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: kPrimary, letterSpacing: 1.5),
+      ),
+    );
+  }
+
+  Widget _buildMotivationalHero() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(32),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [kPrimary, Color(0xFFFF85B3)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(kCardRadius),
+        boxShadow: [
+          BoxShadow(color: kPrimary.withOpacity(0.35), blurRadius: 25, offset: const Offset(0, 12)),
+        ],
+      ),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: kWhite.withOpacity(0.2), shape: BoxShape.circle),
+            child: const Icon(Icons.auto_awesome_rounded, color: kWhite, size: 28),
+          ),
+          const SizedBox(height: 24),
+          Text(
+            _advice!.motivationalMessage,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              fontStyle: FontStyle.italic,
+              color: kWhite,
+              height: 1.6,
+              letterSpacing: -0.2,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            "- Coach AI",
+            style: TextStyle(color: kWhite.withOpacity(0.7), fontWeight: FontWeight.w900, fontSize: 10, letterSpacing: 1),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCoachSection(String title, String text, Color softColor, Color iconColor, IconData icon, String badge) {
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
       decoration: BoxDecoration(
-        color: bgColor.withOpacity(0.4),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: bgColor.withOpacity(0.6), width: 1),
+        color: kWhite,
+        borderRadius: BorderRadius.circular(kCardRadius),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 15, offset: const Offset(0, 6)),
+        ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.6),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(4.0),
-                  child: Image.asset(
-                    iconAsset,
-                    fit: BoxFit.contain,
-                    filterQuality: FilterQuality.high,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(kCardRadius),
+          onTap: () {},
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(color: iconColor.withOpacity(0.1), borderRadius: BorderRadius.circular(16)),
+                          child: Icon(icon, color: iconColor, size: 22),
+                        ),
+                        const SizedBox(width: 16),
+                        Text(
+                          title,
+                          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: kTextDark),
+                        ),
+                      ],
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: softColor.withOpacity(0.5),
+                        borderRadius: BorderRadius.circular(100),
+                      ),
+                      child: Text(
+                        badge.toUpperCase(),
+                        style: TextStyle(color: iconColor, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  text,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    height: 1.6,
+                    color: Color(0xFF424242),
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-              ),
+              ],
             ),
-            const SizedBox(width: 16),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHistorySection() {
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+      sliver: SliverList(
+        delegate: SliverChildListDelegate([
+          _buildSectionLabel('HISTORIKU I KËSHILLAVE'),
+          const SizedBox(height: 24),
+          ..._history.where((h) => h.id != _advice?.id).map((h) => _buildTimelineHistoryItem(h)),
+        ]),
+      ),
+    );
+  }
+
+  Widget _buildTimelineHistoryItem(DailyCoachAdvice advice) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 24),
+      child: IntrinsicHeight(
+        child: Row(
+          children: [
+            Column(
+              children: [
+                Container(
+                  width: 14,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    color: kPrimary.withOpacity(0.5),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: kWhite, width: 3),
+                  ),
+                ),
+                Expanded(
+                  child: Container(
+                    width: 2,
+                    color: kPrimary.withOpacity(0.1),
+                    margin: const EdgeInsets.symmetric(vertical: 4),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(width: 20),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w900,
-                      color: iconColor,
+              child: Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: kWhite,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 15, offset: const Offset(0, 5)),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          DateFormat('dd MMMM', 'sq').format(advice.date),
+                          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: kTextDark),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(color: kBackground, borderRadius: BorderRadius.circular(8)),
+                          child: Text(
+                            "JAVA ${advice.pregnancyWeek}",
+                            style: const TextStyle(color: kPrimary, fontWeight: FontWeight.w900, fontSize: 9),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    text,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      height: 1.5,
-                      color: Color(0xFF2D2D2D),
-                      fontWeight: FontWeight.w500,
+                    const SizedBox(height: 12),
+                    Text(
+                      advice.motivationalMessage,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 14, color: kTextGrey, fontWeight: FontWeight.w600, height: 1.4),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 16),
+                    GestureDetector(
+                      onTap: () => _showHistoryDetails(advice),
+                      child: Row(
+                        children: [
+                          const Text("Lexo të plotë", style: TextStyle(color: kPrimary, fontWeight: FontWeight.w900, fontSize: 13)),
+                          const SizedBox(width: 4),
+                          const Icon(Icons.arrow_forward_ios_rounded, size: 12, color: kPrimary),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  void _showHistoryDetails(DailyCoachAdvice advice) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        height: MediaQuery.of(context).size.height * 0.85,
+        decoration: const BoxDecoration(
+          color: kBackground,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        ),
+        child: Column(
+          children: [
+            const SizedBox(height: 16),
+            Container(width: 40, height: 5, decoration: BoxDecoration(color: Colors.black.withOpacity(0.05), borderRadius: BorderRadius.circular(100))),
+            const SizedBox(height: 24),
+            Expanded(
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              DateFormat('dd MMMM, yyyy', 'sq').format(advice.date),
+                              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark),
+                            ),
+                            Text(
+                              "Këshilla e kaluar",
+                              style: TextStyle(color: kPrimary, fontWeight: FontWeight.w800, fontSize: 14, letterSpacing: 0.5),
+                            ),
+                          ],
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          decoration: BoxDecoration(color: kPrimary, borderRadius: BorderRadius.circular(100)),
+                          child: Text("JAVA ${advice.pregnancyWeek}", style: const TextStyle(color: kWhite, fontWeight: FontWeight.w900, fontSize: 11)),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 40),
+                    _buildCoachSection("Zhvillimi i bebit", advice.babyDevelopment, kSoftLavender, kLavender, Icons.child_care_rounded, "Analizë"),
+                    _buildCoachSection("Për nënën", advice.motherTip, kSoftBlue, kBlue, Icons.pregnant_woman_rounded, "Kujdesi"),
+                    _buildCoachSection("Ushqimi", advice.foodRecommendation, kSoftMint, kMint, Icons.restaurant_rounded, "Nutricioni"),
+                    _buildCoachSection("Aktiviteti", advice.activityAdvice, kSoftPeach, kPeach, Icons.fitness_center_rounded, "Lëvizja"),
+                    const SizedBox(height: 40),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 80, horizontal: 40),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(40),
+            decoration: BoxDecoration(
+              color: kWhite,
+              shape: BoxShape.circle,
+              boxShadow: [BoxShadow(color: kPrimary.withOpacity(0.05), blurRadius: 20)],
+            ),
+            child: const Icon(Icons.psychology_alt_rounded, size: 80, color: Color(0xFFF8DCE8)),
+          ),
+          const SizedBox(height: 40),
+          const Text(
+            'Këshilla mungon',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Lejoni AI të përgatisë këshillat e personalizuara për rrugëtimin tuaj.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: kTextGrey, fontSize: 16, height: 1.5, fontWeight: FontWeight.w500),
+          ),
+          const SizedBox(height: 48),
+          SizedBox(
+            width: double.infinity,
+            height: 64,
+            child: ElevatedButton(
+              onPressed: _loadTodayAdvice,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: kPrimary,
+                foregroundColor: kWhite,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                elevation: 8,
+                shadowColor: kPrimary.withOpacity(0.4),
+              ),
+              child: const Text('GJENERO KËSHILLËN', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1.5)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHealthDisclaimer() {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE3F2FD),
+        borderRadius: BorderRadius.circular(kCardRadius - 4),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.info_outline_rounded, color: Color(0xFF1976D2), size: 24),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'UDHËZIM PROFESIONAL',
+                  style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF1976D2), fontSize: 11, letterSpacing: 1.2),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'AI Coach ofron informacion vetëm për qëllime edukative. Gjithmonë konsultohuni me mjekun tuaj për çdo vendim mjekësor.',
+                  style: TextStyle(fontSize: 13, height: 1.5, color: Colors.blue.shade900, fontWeight: FontWeight.w500),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

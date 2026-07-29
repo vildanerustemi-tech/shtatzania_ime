@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import '../../domain/entities/pregnancy_memory.dart';
@@ -31,16 +32,35 @@ class JourneyController extends ChangeNotifier {
   List<PregnancyReplay> _replays = [];
   List<PregnancyReplay> get replays => _replays;
 
+  StreamSubscription? _memoriesSubscription;
+  StreamSubscription? _replaysSubscription;
+
   void loadJourney(String userId) {
-    getMemoriesUseCase.execute(userId).listen((data) {
-      _memories = data;
-      notifyListeners();
-    });
+    _memoriesSubscription?.cancel();
+    _replaysSubscription?.cancel();
+
+    _memoriesSubscription = getMemoriesUseCase.execute(userId).listen(
+      (data) {
+        _memories = data;
+        _error = null;
+        notifyListeners();
+      },
+      onError: (e) {
+        _error = e.toString();
+        notifyListeners();
+      },
+    );
     
-    getReplaysUseCase.execute(userId).listen((data) {
-      _replays = data;
-      notifyListeners();
-    });
+    _replaysSubscription = getReplaysUseCase.execute(userId).listen(
+      (data) {
+        _replays = data;
+        notifyListeners();
+      },
+      onError: (e) {
+        _error = e.toString();
+        notifyListeners();
+      },
+    );
   }
 
   Future<void> addMemory({
@@ -107,5 +127,12 @@ class JourneyController extends ChangeNotifier {
       _error = e.toString();
       notifyListeners();
     }
+  }
+
+  @override
+  void dispose() {
+    _memoriesSubscription?.cancel();
+    _replaysSubscription?.cancel();
+    super.dispose();
   }
 }

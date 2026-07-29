@@ -13,14 +13,38 @@ class WaterTrackerScreen extends StatefulWidget {
   State<WaterTrackerScreen> createState() => _WaterTrackerScreenState();
 }
 
-class _WaterTrackerScreenState extends State<WaterTrackerScreen> {
+class _WaterTrackerScreenState extends State<WaterTrackerScreen> with SingleTickerProviderStateMixin {
+  // Premium Design System
+  static const kPrimary = Color(0xFFFF5F9E);
+  static const kWaterBlue = Color(0xFF4FC3F7);
+  static const kBackground = Color(0xFFFFF7FA);
+  static const kWhite = Colors.white;
+  static const kTextDark = Color(0xFF1A1A1A);
+  static const kTextGrey = Color(0xFF757575);
+  static const kCardRadius = 32.0;
+
   double _currentIntake = 0.0;
-  final double _goal = 2.5; // Default goal for pregnant women
+  final double _goal = 2.5;
+  late AnimationController _animationController;
+  late Animation<double> _progressAnimation;
 
   @override
   void initState() {
     super.initState();
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    );
+    _progressAnimation = Tween<double>(begin: 0, end: 0).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeOutCubic),
+    );
     _loadTodayIntake();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
   }
 
   void _loadTodayIntake() {
@@ -37,7 +61,11 @@ class _WaterTrackerScreenState extends State<WaterTrackerScreen> {
     }
     setState(() {
       _currentIntake = total;
+      _progressAnimation = Tween<double>(begin: 0, end: (_currentIntake / _goal).clamp(0.0, 1.0)).animate(
+        CurvedAnimation(parent: _animationController, curve: Curves.easeOutCubic),
+      );
     });
+    _animationController.forward(from: 0);
   }
 
   void _addWater(double amount) async {
@@ -56,127 +84,279 @@ class _WaterTrackerScreenState extends State<WaterTrackerScreen> {
     );
 
     await context.read<NutritionController>().addEntry(entry);
+    
     setState(() {
+      double oldIntake = _currentIntake;
       _currentIntake += amount;
+      _progressAnimation = Tween<double>(
+        begin: (oldIntake / _goal).clamp(0.0, 1.0),
+        end: (_currentIntake / _goal).clamp(0.0, 1.0)
+      ).animate(
+        CurvedAnimation(parent: _animationController, curve: Curves.easeOutBack),
+      );
     });
+    _animationController.forward(from: 0);
   }
 
   @override
   Widget build(BuildContext context) {
-    double progress = (_currentIntake / _goal).clamp(0.0, 1.0);
-
-    return Scaffold(
-      appBar: AppBar(title: const Text('Gjurmuesi i Ujit')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          children: [
-            _buildProgressCard(progress),
-            const SizedBox(height: 40),
-            _buildQuickAdd(),
-            const SizedBox(height: 48),
-            _buildTipsCard(),
-          ],
+    return Theme(
+      data: Theme.of(context).copyWith(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: kWaterBlue),
+      ),
+      child: Scaffold(
+        backgroundColor: kBackground,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: kTextDark, size: 20),
+            onPressed: () => Navigator.pop(context),
+          ),
+          title: const Text(
+            'Hidratimi',
+            style: TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 24, letterSpacing: -1.0),
+          ),
+          centerTitle: false,
+        ),
+        body: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+          child: Column(
+            children: [
+              _buildProgressCard(),
+              const SizedBox(height: 32),
+              _buildQuickAddSection(),
+              const SizedBox(height: 32),
+              _buildHistorySection(),
+              const SizedBox(height: 32),
+              _buildEducationCard(),
+              const SizedBox(height: 40),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildProgressCard(double progress) {
-    return GlassCard(
+  Widget _buildProgressCard() {
+    return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(32),
+      decoration: BoxDecoration(
+        color: kWhite,
+        borderRadius: BorderRadius.circular(kCardRadius),
+        boxShadow: [
+          BoxShadow(color: kWaterBlue.withOpacity(0.1), blurRadius: 30, offset: const Offset(0, 15)),
+        ],
+      ),
       child: Column(
         children: [
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              SizedBox(
-                width: 200,
-                height: 200,
-                child: CircularProgressIndicator(
-                  value: progress,
-                  strokeWidth: 15,
-                  backgroundColor: Colors.blue.shade50,
-                  color: Colors.blue,
-                  strokeCap: StrokeCap.round,
-                ),
-              ),
-              Column(
+          AnimatedBuilder(
+            animation: _progressAnimation,
+            builder: (context, child) {
+              return Stack(
+                alignment: Alignment.center,
                 children: [
-                  const Icon(Icons.water_drop_rounded, color: Colors.blue, size: 40),
-                  const SizedBox(height: 8),
-                  Text(
-                    '${_currentIntake.toStringAsFixed(1)} L',
-                    style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w900),
+                  SizedBox(
+                    width: 200,
+                    height: 200,
+                    child: CircularProgressIndicator(
+                      value: _progressAnimation.value,
+                      strokeWidth: 14,
+                      backgroundColor: kWaterBlue.withOpacity(0.1),
+                      color: kWaterBlue,
+                      strokeCap: StrokeCap.round,
+                    ),
                   ),
-                  Text(
-                    'nga ${_goal} L',
-                    style: TextStyle(color: BabyTheme.textSecondary, fontWeight: FontWeight.w600),
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.water_drop_rounded, color: kWaterBlue.withOpacity(0.5), size: 32),
+                      const SizedBox(height: 8),
+                      Text(
+                        '${_currentIntake.toStringAsFixed(1)}',
+                        style: const TextStyle(fontSize: 48, fontWeight: FontWeight.w900, letterSpacing: -2, color: kTextDark),
+                      ),
+                      Text(
+                        'litra sot',
+                        style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w700, fontSize: 16),
+                      ),
+                    ],
                   ),
                 ],
-              ),
-            ],
+              );
+            },
           ),
           const SizedBox(height: 32),
-          Text(
-            progress >= 1.0 ? 'Urime! Keni arritur objektivin.' : 'Vazhdoni kështu! Hidratimi është kyç.',
-            style: const TextStyle(fontWeight: FontWeight.bold),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            decoration: BoxDecoration(
+              color: kWaterBlue.withOpacity(0.08),
+              borderRadius: BorderRadius.circular(100),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.flag_rounded, color: kWaterBlue, size: 18),
+                const SizedBox(width: 8),
+                Text(
+                  'Synimi: ${_goal}L në ditë',
+                  style: const TextStyle(color: kWaterBlue, fontWeight: FontWeight.w800, fontSize: 14),
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildQuickAdd() {
+  Widget _buildQuickAddSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Shto shpejt', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+        const Text(
+          'Shto konsumin',
+          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: kTextDark, letterSpacing: -0.5),
+        ),
         const SizedBox(height: 16),
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _buildAddButton(0.25, '250ml'),
-            _buildAddButton(0.5, '500ml'),
-            _buildAddButton(0.75, '750ml'),
+            _buildAddButton(0.25, '250ml', '🥤'),
+            const SizedBox(width: 16),
+            _buildAddButton(0.5, '500ml', '🥛'),
+            const SizedBox(width: 16),
+            _buildAddButton(0.75, '750ml', '🍾'),
           ],
         ),
       ],
     );
   }
 
-  Widget _buildAddButton(double amount, String label) {
-    return GestureDetector(
-      onTap: () => _addWater(amount),
-      child: PremiumCard(
-        width: 100,
-        padding: const EdgeInsets.symmetric(vertical: 20),
-        child: Column(
-          children: [
-            const Icon(Icons.local_drink_rounded, color: Colors.blue),
-            const SizedBox(height: 8),
-            Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
-          ],
+  Widget _buildAddButton(double amount, String label, String emoji) {
+    return Expanded(
+      child: Material(
+        color: kWhite,
+        borderRadius: BorderRadius.circular(24),
+        child: InkWell(
+          onTap: () => _addWater(amount),
+          borderRadius: BorderRadius.circular(24),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 20),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: Colors.black.withOpacity(0.03), width: 1),
+              boxShadow: [
+                BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 10, offset: const Offset(0, 4)),
+              ],
+            ),
+            child: Column(
+              children: [
+                Text(emoji, style: const TextStyle(fontSize: 24)),
+                const SizedBox(height: 8),
+                Text(label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: kTextDark)),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildTipsCard() {
+  Widget _buildHistorySection() {
+    final todayEntries = context.read<NutritionController>().entries.where((e) {
+      final today = DateTime.now();
+      return e.createdAt.year == today.year && e.createdAt.month == today.month && e.createdAt.day == today.day && e.waterIntake != null;
+    }).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Historia e sotme',
+          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: kTextDark, letterSpacing: -0.5),
+        ),
+        const SizedBox(height: 16),
+        Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: kWhite,
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: [
+              BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 20, offset: const Offset(0, 8)),
+            ],
+          ),
+          child: todayEntries.isEmpty 
+            ? Padding(
+                padding: const EdgeInsets.all(32),
+                child: Center(child: Text('Nuk ka regjistrime për sot', style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w600))),
+              )
+            : ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(20),
+                itemCount: todayEntries.length,
+                separatorBuilder: (_, __) => const Divider(height: 24, indent: 48),
+                itemBuilder: (context, index) {
+                  final e = todayEntries.reversed.toList()[index];
+                  return Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(color: kWaterBlue.withOpacity(0.1), shape: BoxShape.circle),
+                        child: const Icon(Icons.water_drop_rounded, color: kWaterBlue, size: 18),
+                      ),
+                      const SizedBox(width: 16),
+                      Text('${e.waterIntake}L Ujë', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: kTextDark)),
+                      const Spacer(),
+                      Text(
+                        '${e.createdAt.hour}:${e.createdAt.minute.toString().padLeft(2, '0')}',
+                        style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w600, fontSize: 12),
+                      ),
+                    ],
+                  );
+                },
+              ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEducationCard() {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.blue.shade50,
-        borderRadius: BorderRadius.circular(20),
+        gradient: LinearGradient(
+          colors: [kWaterBlue.withOpacity(0.8), kWaterBlue],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(kCardRadius),
+        boxShadow: [
+          BoxShadow(color: kWaterBlue.withOpacity(0.3), blurRadius: 20, offset: const Offset(0, 10)),
+        ],
       ),
       child: const Row(
         children: [
-          Icon(Icons.lightbulb_outline_rounded, color: Colors.blue),
-          SizedBox(width: 16),
+          Icon(Icons.tips_and_updates_rounded, color: kWhite, size: 32),
+          SizedBox(width: 20),
           Expanded(
-            child: Text(
-              'Gjatë shtatzënisë rekomandohet të pini të paktën 8-10 gota ujë në ditë.',
-              style: TextStyle(fontSize: 13, color: Colors.blue),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Pse është i rëndësishëm hidratimi?',
+                  style: TextStyle(color: kWhite, fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: -0.3),
+                ),
+                SizedBox(height: 6),
+                Text(
+                  'Uji ndihmon në formimin e lëngut amniotik, prodhimin e gjakut shtesë dhe largimin e toksinave.',
+                  style: TextStyle(color: kWhite, fontSize: 12, fontWeight: FontWeight.w500, height: 1.4),
+                ),
+              ],
             ),
           ),
         ],

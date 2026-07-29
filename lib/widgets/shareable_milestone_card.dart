@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:shtatzania_ime_new/theme/baby_theme.dart';
-import 'package:shtatzania_ime_new/widgets/premium_widgets.dart';
 
 class ShareableMilestoneCard extends StatelessWidget {
   final String babyName;
@@ -17,157 +15,166 @@ class ShareableMilestoneCard extends StatelessWidget {
     required this.category,
   });
 
+  // Premium Design System Colors
+  static const kPrimary = Color(0xFFFF5F9E);
+  static const kGold = Color(0xFFD4AF37);
+  static const kCream = Color(0xFFFFFDF7);
+  static const kTextDark = Color(0xFF2D3142);
+  static const kBackground = Color(0xFFFFF7FA);
+
   @override
   Widget build(BuildContext context) {
-    // This widget is designed to be captured at 1080x1920 resolution.
-    // We design it for a 360x640 canvas (1/3 scale) which matches typical phone aspect ratios.
     return Container(
-      width: 360,
-      height: 640,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            BabyTheme.primary,
-            BabyTheme.secondary,
-            BabyTheme.accent,
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+      width: 1080,
+      height: 1920,
+      decoration: const BoxDecoration(
+        color: kBackground,
       ),
       child: Stack(
         children: [
           // Background Aesthetic Patterns
           Positioned(
-            top: -100,
-            right: -100,
+            top: -200,
+            right: -200,
             child: CircleAvatar(
-              radius: 150,
-              backgroundColor: Colors.white.withOpacity(0.1),
+              radius: 500,
+              backgroundColor: kPrimary.withOpacity(0.03),
             ),
           ),
           Positioned(
-            bottom: 50,
-            left: -50,
+            bottom: -100,
+            left: -100,
             child: Icon(
               Icons.auto_awesome_rounded,
-              size: 250,
-              color: Colors.white.withOpacity(0.05),
+              size: 600,
+              color: kGold.withOpacity(0.02),
             ),
           ),
           
           // Main Content Layer
           Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 30),
-              child: GlassCard(
-                borderRadius: 40,
-                padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),
-                opacity: 0.15,
-                blur: 25,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Icon Badge
-                    Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        _getCategoryIcon(category),
-                        size: 48,
-                        color: BabyTheme.primary,
-                      ),
+            child: Container(
+              width: 920,
+              padding: const EdgeInsets.all(60),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(80),
+                border: Border.all(color: kGold.withOpacity(0.2), width: 8),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 100,
+                    offset: const Offset(0, 40),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Luxury Badge
+                  Container(
+                    padding: const EdgeInsets.all(40),
+                    decoration: BoxDecoration(
+                      color: kPrimary.withOpacity(0.05),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: kGold.withOpacity(0.3), width: 2),
                     ),
-                    const SizedBox(height: 32),
-                    
-                    Text(
-                      'MOMENT I PAHARREUESHËM',
-                      style: TextStyle(
-                        color: Colors.white.withOpacity(0.9),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 4,
-                      ),
+                    child: Icon(
+                      _getCategoryIcon(category),
+                      size: 100,
+                      color: kPrimary,
                     ),
-                    const SizedBox(height: 16),
-                    
-                    Text(
-                      milestoneTitle.toUpperCase(),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 32,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -1,
-                        height: 1.1,
-                      ),
+                  ),
+                  const SizedBox(height: 60),
+                  
+                  const Text(
+                    'MOMENT I PAHARREUESHËM',
+                    style: TextStyle(
+                      color: kGold,
+                      fontSize: 28,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 10,
                     ),
-                    const SizedBox(height: 32),
-                    
-                    // Divider
-                    Container(
-                      height: 4,
-                      width: 50,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.5),
-                        borderRadius: BorderRadius.circular(2),
-                      ),
+                  ),
+                  const SizedBox(height: 40),
+                  
+                  Text(
+                    milestoneTitle.toUpperCase(),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: kTextDark,
+                      fontSize: 84,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -2,
+                      height: 1.1,
                     ),
-                    const SizedBox(height: 32),
-                    
-                    Text(
-                      babyName,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.5,
+                  ),
+                  const SizedBox(height: 60),
+                  
+                  // Decorative Divider
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(width: 120, height: 3, color: kGold.withOpacity(0.2)),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 20),
+                        child: Icon(Icons.favorite_rounded, color: kPrimary, size: 40),
                       ),
+                      Container(width: 120, height: 3, color: kGold.withOpacity(0.2)),
+                    ],
+                  ),
+                  const SizedBox(height: 60),
+                  
+                  Text(
+                    babyName,
+                    style: const TextStyle(
+                      color: kPrimary,
+                      fontSize: 72,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 2,
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      DateFormat('dd MMMM yyyy', 'sq').format(date),
-                      style: TextStyle(
-                        color: Colors.white.withOpacity(0.8),
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    DateFormat('dd MMMM yyyy', 'sq').format(date),
+                    style: TextStyle(
+                      color: kTextDark.withOpacity(0.6),
+                      fontSize: 42,
+                      fontWeight: FontWeight.w700,
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 40),
+                ],
               ),
             ),
           ),
           
           // App Branding Footer
           Positioned(
-            bottom: 40,
+            bottom: 120,
             left: 0,
             right: 0,
             child: Column(
               children: [
-                const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 24),
-                const SizedBox(height: 12),
+                const Icon(Icons.auto_awesome_rounded, color: kGold, size: 48),
+                const SizedBox(height: 24),
                 const Text(
                   'SHTATZANIA IME',
                   style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
+                    color: kTextDark,
+                    fontSize: 32,
                     fontWeight: FontWeight.w900,
-                    letterSpacing: 5,
+                    letterSpacing: 12,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 12),
                 Text(
-                  'Shoqëruesi juaj në çdo hap',
+                  'Kujtimet që mbeten përgjithmonë',
                   style: TextStyle(
-                    color: Colors.white.withOpacity(0.7),
-                    fontSize: 11,
+                    color: kTextDark.withOpacity(0.5),
+                    fontSize: 24,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: 1,
+                    letterSpacing: 2,
                   ),
                 ),
               ],
@@ -185,7 +192,7 @@ class ShareableMilestoneCard extends StatelessWidget {
       case 'social': return Icons.emoji_emotions_rounded;
       case 'cognitive': return Icons.psychology_rounded;
       case 'certificate': return Icons.workspace_premium_rounded;
-      default: return Icons.star_rounded;
+      default: return Icons.auto_awesome_rounded;
     }
   }
 }

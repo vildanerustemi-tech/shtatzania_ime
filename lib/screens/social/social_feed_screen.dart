@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:shtatzania_ime_new/models/social_models.dart';
 import 'package:shtatzania_ime_new/services/social_service.dart';
-import 'package:shtatzania_ime_new/theme/baby_theme.dart';
 import 'package:shtatzania_ime_new/widgets/premium_widgets.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
 import 'package:intl/intl.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:share_plus/share_plus.dart';
 import 'create_post_screen.dart';
 import 'social_profile_screen.dart';
 
@@ -20,6 +20,14 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
   late TabController _tabController;
   final SocialService _socialService = SocialService();
 
+  // Premium Design System Colors
+  static const kPrimary = Color(0xFFFF5F9E);
+  static const kBackground = Color(0xFFFFF7FA);
+  static const kWhite = Colors.white;
+  static const kTextDark = Color(0xFF2D3142);
+  static const kTextGrey = Color(0xFF6B7280);
+  static const kCardRadius = 28.0;
+
   @override
   void initState() {
     super.initState();
@@ -27,35 +35,86 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
   }
 
   @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Theme(
-      data: BabyTheme.theme,
+      data: Theme.of(context).copyWith(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: kPrimary,
+          primary: kPrimary,
+          surface: kWhite,
+          background: kBackground,
+        ),
+      ),
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: kBackground,
         appBar: AppBar(
-          title: const Text('Moments', style: TextStyle(letterSpacing: -1, fontWeight: FontWeight.w900, fontSize: 24)),
+          backgroundColor: kBackground,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          toolbarHeight: 70,
+          title: const Text(
+            'Moments',
+            style: TextStyle(
+              color: kTextDark,
+              fontWeight: FontWeight.w900,
+              fontSize: 30,
+              letterSpacing: -1.2,
+            ),
+          ),
           centerTitle: false,
           actions: [
-            IconButton(
-              icon: const Icon(Icons.add_box_outlined, size: 28),
-              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreatePostScreen())),
-            ),
-            IconButton(
-              icon: const Icon(Icons.favorite_border_rounded, size: 28),
-              onPressed: () {}, // Notifications/Activity center
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: IconButton(
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreatePostScreen())),
+                icon: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: kPrimary,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: kPrimary.withOpacity(0.3),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(Icons.add_rounded, color: Colors.white, size: 24),
+                ),
+              ),
             ),
           ],
-          bottom: TabBar(
-            controller: _tabController,
-            indicatorColor: BabyTheme.primary,
-            indicatorWeight: 3,
-            labelColor: BabyTheme.primary,
-            unselectedLabelColor: Colors.grey,
-            labelStyle: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14),
-            tabs: const [
-              Tab(text: 'PËR TY'),
-              Tab(text: 'TRENDING'),
-            ],
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(60),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: TabBar(
+                controller: _tabController,
+                isScrollable: true,
+                dividerColor: Colors.transparent,
+                indicatorColor: kPrimary,
+                indicatorWeight: 4,
+                indicatorSize: TabBarIndicatorSize.label,
+                indicatorPadding: const EdgeInsets.only(top: 45),
+                labelColor: kTextDark,
+                unselectedLabelColor: kTextGrey.withOpacity(0.4),
+                labelStyle: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17, letterSpacing: -0.5),
+                unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                tabs: const [
+                  Tab(text: 'PËR TY'),
+                  Tab(text: 'TRENDING'),
+                ],
+              ),
+            ),
           ),
         ),
         body: TabBarView(
@@ -70,146 +129,555 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
   }
 
   Widget _buildFeed({required bool isTrending}) {
-    return StreamBuilder<List<SocialPost>>(
-      stream: isTrending ? _socialService.getTrendingPosts() : _socialService.getFeedPosts(),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        final posts = snapshot.data ?? [];
-
-        if (posts.isEmpty) {
-          return _buildEmptyState();
-        }
-
-        return ListView.builder(
-          physics: const BouncingScrollPhysics(),
-          itemCount: posts.length,
-          itemBuilder: (context, index) {
-            final post = posts[index];
-            Widget postWidget = _buildPostCard(post);
-            
-            if (index > 0 && index % 5 == 0) {
-              return Column(
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 8),
-                    child: BannerAdWidget(),
-                  ),
-                  postWidget,
-                ],
-              );
+    return StreamBuilder<List<String>>(
+      stream: _socialService.getBlockedUsersStream(),
+      builder: (context, blockedSnapshot) {
+        final blockedUsers = blockedSnapshot.data ?? [];
+        return StreamBuilder<List<SocialPost>>(
+          stream: isTrending ? _socialService.getTrendingPosts() : _socialService.getFeedPosts(),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator(color: kPrimary));
             }
-            return postWidget;
+            final allPosts = snapshot.data ?? [];
+            final posts = allPosts.where((p) => !blockedUsers.contains(p.userId)).toList();
+
+            if (posts.isEmpty) {
+              return _buildEmptyState();
+            }
+
+            return ListView.builder(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(vertical: 20),
+              itemCount: posts.length + 1,
+              itemBuilder: (context, index) {
+                if (index == 0) {
+                  return _buildCreatePostPreview();
+                }
+
+                final postIndex = index - 1;
+                final post = posts[postIndex];
+                Widget postWidget = _buildPostCard(post, postIndex);
+                
+                if (postIndex > 0 && postIndex % 5 == 0) {
+                  return Column(
+                    children: [
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: BannerAdWidget(),
+                      ),
+                      postWidget,
+                    ],
+                  );
+                }
+                return postWidget;
+              },
+            );
           },
         );
       },
     );
   }
 
-  Widget _buildPostCard(SocialPost post) {
-    final bool isLiked = post.likedBy.contains(_socialService.currentUserId);
-
+  Widget _buildCreatePostPreview() {
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      color: Colors.white,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      margin: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: kWhite,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 15, offset: const Offset(0, 6)),
+        ],
+      ),
+      child: Row(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(12.0),
-            child: Row(
-              children: [
-                GestureDetector(
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SocialProfileScreen(uid: post.userId))),
-                  child: CircleAvatar(
-                    radius: 18,
-                    backgroundColor: BabyTheme.primary.withOpacity(0.1),
-                    backgroundImage: post.userPhotoUrl != null ? CachedNetworkImageProvider(post.userPhotoUrl!) : null,
-                    child: post.userPhotoUrl == null ? const Icon(Icons.person, size: 20) : null,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                GestureDetector(
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SocialProfileScreen(uid: post.userId))),
-                  child: Text(post.userName, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14)),
-                ),
-                const Spacer(),
-                const Icon(Icons.more_vert_rounded, color: Colors.grey, size: 20),
-              ],
+          Container(
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: kPrimary.withOpacity(0.2), width: 1.5),
+            ),
+            child: CircleAvatar(
+              radius: 20,
+              backgroundColor: kBackground,
+              child: const Icon(Icons.person, color: kPrimary, size: 24),
             ),
           ),
-          if (post.imageUrl != null)
-            CachedNetworkImage(
-              imageUrl: post.imageUrl!,
-              width: double.infinity,
-              fit: BoxFit.cover,
-              placeholder: (context, url) => Container(height: 350, color: Colors.grey.shade50),
-            ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-            child: Row(
-              children: [
-                IconButton(
-                  icon: Icon(isLiked ? Icons.favorite_rounded : Icons.favorite_border_rounded, 
-                    color: isLiked ? Colors.redAccent : Colors.black87, size: 28),
-                  onPressed: () => _socialService.toggleLike(post.id, post.likedBy),
+          const SizedBox(width: 14),
+          Expanded(
+            child: GestureDetector(
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreatePostScreen())),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                decoration: BoxDecoration(
+                  color: kBackground,
+                  borderRadius: BorderRadius.circular(100),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.chat_bubble_outline_rounded, size: 26),
-                  onPressed: () => _showCommentsSheet(post),
+                child: Text(
+                  'Ndaj një moment me ne...',
+                  style: TextStyle(color: kTextGrey.withOpacity(0.6), fontWeight: FontWeight.w600, fontSize: 14),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.send_rounded, size: 26),
-                  onPressed: () {},
-                ),
-                const Spacer(),
-                IconButton(
-                  icon: const Icon(Icons.bookmark_border_rounded, size: 28),
-                  onPressed: () {},
-                ),
-              ],
+              ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (post.likesCount > 0)
-                  Text('${post.likesCount} pëlqime', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
-                const SizedBox(height: 6),
-                RichText(
-                  text: TextSpan(
-                    style: const TextStyle(color: Colors.black87, fontSize: 14, height: 1.3),
-                    children: [
-                      TextSpan(text: '${post.userName} ', style: const TextStyle(fontWeight: FontWeight.w900)),
-                      TextSpan(text: post.caption),
-                    ],
-                  ),
-                ),
-                if (post.commentsCount > 0)
-                  GestureDetector(
-                    onTap: () => _showCommentsSheet(post),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Text('Shiko të gjitha ${post.commentsCount} komentet', 
-                        style: const TextStyle(color: Colors.grey, fontSize: 14, fontWeight: FontWeight.w500)),
-                    ),
-                  ),
-                const SizedBox(height: 2),
-                Text(
-                  DateFormat('dd MMMM', 'sq').format(post.createdAt).toUpperCase(),
-                  style: const TextStyle(color: Colors.grey, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.5),
-                ),
-                const SizedBox(height: 20),
-              ],
-            ),
+          const SizedBox(width: 12),
+          IconButton(
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreatePostScreen())),
+            icon: const Icon(Icons.photo_library_rounded, color: kPrimary, size: 24),
           ),
-          Divider(height: 1, color: Colors.grey.shade100),
         ],
       ),
     );
+  }
+
+  Widget _buildPostCard(SocialPost post, int index) {
+    final String currentUserId = _socialService.currentUserId;
+    final bool isLiked = post.likedBy.contains(currentUserId);
+    final bool isOwner = post.userId == currentUserId;
+
+    return TweenAnimationBuilder(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: Duration(milliseconds: 400 + (index % 3 * 100)),
+      builder: (context, value, child) {
+        return Opacity(
+          opacity: value,
+          child: Transform.translate(
+            offset: Offset(0, 30 * (1 - value)),
+            child: child,
+          ),
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.only(left: 20, right: 20, bottom: 28),
+        decoration: BoxDecoration(
+          color: kWhite,
+          borderRadius: BorderRadius.circular(kCardRadius),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 24,
+              offset: const Offset(0, 12),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // User Header
+            Padding(
+              padding: const EdgeInsets.all(18.0),
+              child: Row(
+                children: [
+                  GestureDetector(
+                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SocialProfileScreen(uid: post.userId))),
+                    child: Hero(
+                      tag: 'avatar_${post.id}',
+                      child: Container(
+                        padding: const EdgeInsets.all(2.5),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: const LinearGradient(
+                            colors: [kPrimary, Color(0xFFFFB2D1)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                        ),
+                        child: CircleAvatar(
+                          radius: 24,
+                          backgroundColor: kWhite,
+                          child: CircleAvatar(
+                            radius: 22,
+                            backgroundColor: kBackground,
+                            backgroundImage: post.userPhotoUrl != null ? CachedNetworkImageProvider(post.userPhotoUrl!) : null,
+                            child: post.userPhotoUrl == null ? const Icon(Icons.person, color: kPrimary, size: 24) : null,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SocialProfileScreen(uid: post.userId))),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            post.userName,
+                            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: kTextDark, letterSpacing: -0.5),
+                          ),
+                          Text(
+                            DateFormat('dd MMMM, HH:mm', 'sq').format(post.createdAt),
+                            style: TextStyle(color: kTextGrey.withOpacity(0.7), fontSize: 12, fontWeight: FontWeight.w600),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  _buildPostMenu(post, isOwner),
+                ],
+              ),
+            ),
+            
+            // Post Image
+            if (post.imageUrl != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Hero(
+                  tag: 'post_image_${post.id}',
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(24),
+                    child: CachedNetworkImage(
+                      imageUrl: post.imageUrl!,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      placeholder: (context, url) => Container(
+                        height: 350,
+                        decoration: BoxDecoration(
+                          color: kBackground,
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        child: const Center(child: CircularProgressIndicator(strokeWidth: 2, color: kPrimary)),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            
+            // Actions
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+              child: Row(
+                children: [
+                  _buildActionButton(
+                    icon: isLiked ? Icons.favorite_rounded : Icons.favorite_outline_rounded,
+                    color: isLiked ? Colors.redAccent : kTextDark,
+                    onPressed: () => _socialService.toggleLike(post.id),
+                    label: post.likesCount > 0 ? post.likesCount.toString() : null,
+                    isSelected: isLiked,
+                  ),
+                  _buildActionButton(
+                    icon: Icons.chat_bubble_outline_rounded,
+                    color: kTextDark,
+                    onPressed: () => _showCommentsSheet(post),
+                    label: post.commentsCount > 0 ? post.commentsCount.toString() : null,
+                  ),
+                  _buildActionButton(
+                    icon: Icons.ios_share_rounded,
+                    color: kTextDark,
+                    onPressed: () => _sharePost(post),
+                  ),
+                  const Spacer(),
+                  StreamBuilder<bool>(
+                    stream: _socialService.isPostSaved(post.id),
+                    builder: (context, snapshot) {
+                      final bool isSaved = snapshot.data ?? false;
+                      return _buildActionButton(
+                        icon: isSaved ? Icons.bookmark_rounded : Icons.bookmark_outline_rounded,
+                        color: isSaved ? kPrimary : kTextDark,
+                        onPressed: () => _socialService.toggleSavePost(post),
+                        isSelected: isSaved,
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+            
+            // Caption
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 4, 22, 22),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  RichText(
+                    text: TextSpan(
+                      style: const TextStyle(color: kTextDark, fontSize: 15, height: 1.5, letterSpacing: -0.2),
+                      children: [
+                        TextSpan(
+                          text: '${post.userName} ',
+                          style: const TextStyle(fontWeight: FontWeight.w900),
+                        ),
+                        TextSpan(
+                          text: post.caption,
+                          style: const TextStyle(fontWeight: FontWeight.w500),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (post.commentsCount > 0)
+                    GestureDetector(
+                      onTap: () => _showCommentsSheet(post),
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: Text(
+                          'Shiko të gjitha ${post.commentsCount} komentet',
+                          style: TextStyle(color: kPrimary.withOpacity(0.85), fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: -0.3),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActionButton({
+    required IconData icon, 
+    required Color color, 
+    required VoidCallback onPressed, 
+    String? label,
+    bool isSelected = false,
+  }) {
+    return InkWell(
+      onTap: onPressed,
+      borderRadius: BorderRadius.circular(16),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnimatedScale(
+              scale: isSelected ? 1.2 : 1.0,
+              duration: const Duration(milliseconds: 200),
+              child: Icon(
+                icon, 
+                color: isSelected ? color : kTextDark.withOpacity(0.8), 
+                size: 26,
+              ),
+            ),
+            if (label != null) ...[
+              const SizedBox(width: 8),
+              Text(
+                label, 
+                style: TextStyle(
+                  fontWeight: FontWeight.w900, 
+                  fontSize: 15,
+                  color: isSelected ? color : kTextDark.withOpacity(0.8),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPostMenu(SocialPost post, bool isOwner) {
+    return PopupMenuButton<String>(
+      icon: Icon(Icons.more_horiz_rounded, color: kTextGrey.withOpacity(0.5), size: 26),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      elevation: 12,
+      shadowColor: Colors.black.withOpacity(0.1),
+      offset: const Offset(0, 45),
+      onSelected: (value) {
+        if (value == 'delete') _deletePost(post);
+        if (value == 'report') _reportPost(post);
+        if (value == 'block') _blockUser(post);
+        if (value == 'share') _sharePost(post);
+      },
+      itemBuilder: (context) => [
+        if (isOwner)
+          PopupMenuItem(
+            value: 'delete',
+            child: Row(children: [
+              Icon(Icons.delete_outline_rounded, color: Colors.red.shade400, size: 22),
+              const SizedBox(width: 14),
+              const Text('Fshi Postimin', style: TextStyle(color: Colors.red, fontWeight: FontWeight.w700))
+            ]),
+          ),
+        PopupMenuItem(
+          value: 'report',
+          child: Row(children: [
+            Icon(Icons.flag_outlined, size: 22, color: kTextDark),
+            const SizedBox(width: 14),
+            const Text('Raporto', style: TextStyle(fontWeight: FontWeight.w700, color: kTextDark))
+          ]),
+        ),
+        if (!isOwner)
+          PopupMenuItem(
+            value: 'block',
+            child: Row(children: [
+              Icon(Icons.block_outlined, size: 22, color: Colors.redAccent),
+              const SizedBox(width: 14),
+              const Text('Blloko Përdoruesin', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.redAccent))
+            ]),
+          ),
+        PopupMenuItem(
+          value: 'share',
+          child: Row(children: [
+            Icon(Icons.ios_share_rounded, size: 22, color: kTextDark),
+            const SizedBox(width: 14),
+            const Text('Shpërndaj', style: TextStyle(fontWeight: FontWeight.w700, color: kTextDark))
+          ]),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(40.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(36),
+              decoration: BoxDecoration(
+                color: kWhite,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: kPrimary.withOpacity(0.12), 
+                    blurRadius: 32, 
+                    offset: const Offset(0, 12)
+                  )
+                ],
+              ),
+              child: const Icon(Icons.auto_stories_rounded, size: 80, color: kPrimary),
+            ),
+            const SizedBox(height: 36),
+            const Text(
+              'Asnjë moment ende',
+              style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24, color: kTextDark, letterSpacing: -0.5),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Bëhu e para që ndan një moment të veçantë me komunitetin tonë të ngrohtë.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: kTextGrey, fontSize: 17, fontWeight: FontWeight.w500, height: 1.5),
+            ),
+            const SizedBox(height: 48),
+            SizedBox(
+              width: double.infinity,
+              height: 64,
+              child: ElevatedButton(
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreatePostScreen())),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: kPrimary,
+                  foregroundColor: kWhite,
+                  elevation: 10,
+                  shadowColor: kPrimary.withOpacity(0.4),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                ),
+                child: const Text('KRIJO POSTIMIN E PARË', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _deletePost(SocialPost post) async {
+    final bool? confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
+        title: const Text('Fshi Postimin?', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 22)),
+        content: const Text('A jeni të sigurt që dëshironi ta fshini këtë moment përgjithmonë?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('ANULO', style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w800))),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('FSHI', style: TextStyle(color: Colors.red, fontWeight: FontWeight.w900))),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      await _socialService.deletePost(post.id);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('Postimi u fshi me sukses.', style: TextStyle(fontWeight: FontWeight.w700)),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            backgroundColor: kTextDark,
+          ),
+        );
+      }
+    }
+  }
+
+  void _reportPost(SocialPost post) async {
+    final TextEditingController reasonController = TextEditingController();
+    final bool? confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
+        title: const Text('Raporto Postimin', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 22)),
+        content: TextField(
+          controller: reasonController,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+          decoration: InputDecoration(
+            hintText: 'Pse po e raportoni këtë postim?',
+            filled: true,
+            fillColor: kBackground,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+          ),
+          autofocus: true,
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('ANULO', style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w800))),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('RAPORTO', style: TextStyle(color: kPrimary, fontWeight: FontWeight.w900))),
+        ],
+      ),
+    );
+
+    if (confirm == true && reasonController.text.trim().isNotEmpty) {
+      await _socialService.reportPost(post, reasonController.text.trim());
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('Postimi u raportua. Faleminderit.', style: TextStyle(fontWeight: FontWeight.w700)),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: kPrimary,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          ),
+        );
+      }
+    }
+  }
+
+  void _blockUser(SocialPost post) async {
+    final bool? confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
+        title: const Text('Blloko Përdoruesin?', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 22)),
+        content: Text('Nuk do të shihni më postimet e @${post.userName}. Kjo mund të anulohet te rregullimet.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('ANULO', style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w800))),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('BLLOKO', style: TextStyle(color: Colors.red, fontWeight: FontWeight.w900))),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      await _socialService.blockUser(post.userId, post.userName);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Përdoruesi @${post.userName} u bllokua.', style: const TextStyle(fontWeight: FontWeight.w700)),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: Colors.redAccent,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+        );
+      }
+    }
+  }
+
+  void _sharePost(SocialPost post) {
+    String text = "${post.userName}: ${post.caption}";
+    if (post.imageUrl != null) {
+      text += "\n\n${post.imageUrl}";
+    }
+    Share.share(text);
   }
 
   void _showCommentsSheet(SocialPost post) {
@@ -219,55 +687,101 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => GlassCard(
-        borderRadius: 32,
+      builder: (context) => Container(
+        decoration: const BoxDecoration(
+          color: kWhite,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(36)),
+        ),
         padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
         child: Container(
-          height: MediaQuery.of(context).size.height * 0.75,
-          padding: const EdgeInsets.symmetric(vertical: 20),
+          height: MediaQuery.of(context).size.height * 0.8,
+          padding: const EdgeInsets.symmetric(vertical: 24),
           child: Column(
             children: [
-              Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2))),
+              Container(width: 45, height: 6, decoration: BoxDecoration(color: Colors.black.withOpacity(0.06), borderRadius: BorderRadius.circular(100))),
+              const SizedBox(height: 28),
+              const Text('Komentet', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24, color: kTextDark, letterSpacing: -0.8)),
               const SizedBox(height: 20),
-              const Text('Komentet', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
-              const SizedBox(height: 16),
               Expanded(
                 child: StreamBuilder<List<SocialComment>>(
                   stream: _socialService.getComments(post.id),
                   builder: (context, snapshot) {
                     final comments = snapshot.data ?? [];
-                    if (comments.isEmpty) return const Center(child: Text("Nuk ka komente ende. Bëhu i pari!"));
+                    if (comments.isEmpty) {
+                      return Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(28),
+                              decoration: BoxDecoration(color: kBackground, shape: BoxShape.circle),
+                              child: Icon(Icons.chat_bubble_outline_rounded, size: 56, color: kTextGrey.withOpacity(0.2)),
+                            ),
+                            const SizedBox(height: 20),
+                            Text("Asnjë koment ende.", style: TextStyle(color: kTextGrey.withOpacity(0.6), fontWeight: FontWeight.w700, fontSize: 17, letterSpacing: -0.3)),
+                          ],
+                        ),
+                      );
+                    }
                     return ListView.builder(
+                      physics: const BouncingScrollPhysics(),
                       itemCount: comments.length,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: const EdgeInsets.symmetric(horizontal: 22),
                       itemBuilder: (context, index) {
                         final c = comments[index];
                         return Padding(
-                          padding: const EdgeInsets.only(bottom: 16),
+                          padding: const EdgeInsets.only(bottom: 28),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              CircleAvatar(
-                                radius: 16,
-                                backgroundImage: c.userPhotoUrl != null ? NetworkImage(c.userPhotoUrl!) : null,
-                                child: c.userPhotoUrl == null ? const Icon(Icons.person, size: 18) : null,
+                              GestureDetector(
+                                onTap: () {
+                                  Navigator.pop(context);
+                                  Navigator.push(context, MaterialPageRoute(builder: (_) => SocialProfileScreen(uid: c.userId)));
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.all(2),
+                                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: kPrimary.withOpacity(0.15), width: 1.5)),
+                                  child: CircleAvatar(
+                                    radius: 22,
+                                    backgroundColor: kBackground,
+                                    backgroundImage: c.userPhotoUrl != null ? CachedNetworkImageProvider(c.userPhotoUrl!) : null,
+                                    child: c.userPhotoUrl == null ? const Icon(Icons.person, size: 22, color: kPrimary) : null,
+                                  ),
+                                ),
                               ),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: 16),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    RichText(
-                                      text: TextSpan(
-                                        style: const TextStyle(color: Colors.black87, fontSize: 13, height: 1.4),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                                      decoration: BoxDecoration(
+                                        color: kBackground,
+                                        borderRadius: const BorderRadius.only(
+                                          topRight: Radius.circular(24),
+                                          bottomLeft: Radius.circular(24),
+                                          bottomRight: Radius.circular(24),
+                                        ),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          TextSpan(text: '${c.userName} ', style: const TextStyle(fontWeight: FontWeight.w900)),
-                                          TextSpan(text: c.text),
+                                          Text(c.userName, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: kPrimary, letterSpacing: -0.3)),
+                                          const SizedBox(height: 6),
+                                          Text(c.text, style: const TextStyle(fontSize: 16, height: 1.5, color: kTextDark, fontWeight: FontWeight.w500)),
                                         ],
                                       ),
                                     ),
-                                    const SizedBox(height: 4),
-                                    Text(DateFormat('HH:mm').format(c.createdAt), style: const TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.bold)),
+                                    const SizedBox(height: 8),
+                                    Padding(
+                                      padding: const EdgeInsets.only(left: 6),
+                                      child: Text(
+                                        DateFormat('dd MMM, HH:mm', 'sq').format(c.createdAt),
+                                        style: TextStyle(fontSize: 11, color: kTextGrey.withOpacity(0.6), fontWeight: FontWeight.w800),
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -280,53 +794,58 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
                 ),
               ),
               Container(
-                padding: const EdgeInsets.all(16.0),
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
                 decoration: BoxDecoration(
-                  border: Border(top: BorderSide(color: Colors.grey.shade100)),
+                  color: kWhite,
+                  boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 24, offset: const Offset(0, -8))],
                 ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: commentController,
-                        decoration: InputDecoration(
-                          hintText: 'Shto një koment...',
-                          filled: true,
-                          fillColor: Colors.grey.shade50,
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                child: SafeArea(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 22),
+                          decoration: BoxDecoration(
+                            color: kBackground,
+                            borderRadius: BorderRadius.circular(32),
+                            border: Border.all(color: Colors.black.withOpacity(0.03), width: 1),
+                          ),
+                          child: TextField(
+                            controller: commentController,
+                            style: const TextStyle(fontWeight: FontWeight.w700, color: kTextDark, fontSize: 16),
+                            decoration: const InputDecoration(
+                              hintText: 'Shto një koment të ëmbël...',
+                              border: InputBorder.none,
+                              hintStyle: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.grey),
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    IconButton(
-                      icon: const Icon(Icons.arrow_circle_up_rounded, color: BabyTheme.primary, size: 36),
-                      onPressed: () {
-                        if (commentController.text.isNotEmpty) {
-                          _socialService.addComment(post.id, commentController.text);
-                          commentController.clear();
-                        }
-                      },
-                    )
-                  ],
+                      const SizedBox(width: 14),
+                      GestureDetector(
+                        onTap: () async {
+                          if (commentController.text.trim().isNotEmpty) {
+                            await _socialService.addComment(post.id, commentController.text.trim());
+                            commentController.clear();
+                          }
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: const BoxDecoration(
+                            color: kPrimary, 
+                            shape: BoxShape.circle,
+                            boxShadow: [BoxShadow(color: kPrimary, blurRadius: 10, offset: Offset(0, 4), spreadRadius: -2)],
+                          ),
+                          child: const Icon(Icons.send_rounded, color: kWhite, size: 22),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildEmptyState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.photo_library_outlined, size: 80, color: Colors.grey.withOpacity(0.1)),
-          const SizedBox(height: 16),
-          const Text('Nuk ka postime ende', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey, fontSize: 16)),
-        ],
       ),
     );
   }

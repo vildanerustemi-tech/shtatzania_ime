@@ -82,7 +82,7 @@ class MomBabyScreen extends StatelessWidget {
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.white,
       flexibleSpace: FlexibleSpaceBar(
-        titlePadding: const EdgeInsets.only(left: 24, bottom: 16, right: 100), // Added right padding to avoid overlap with actions
+        titlePadding: const EdgeInsets.only(left: 24, bottom: 16, right: 100), 
         title: Text(
           isBabyMode ? 'Baby Mode' : 'Mom & Baby',
           style: BabyTheme.theme.textTheme.titleLarge?.copyWith(fontSize: 22, fontWeight: FontWeight.w900),
@@ -308,7 +308,7 @@ class MomBabyScreen extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: _HealthToolCard(title: 'Arritjet', icon: Icons.emoji_events_rounded, color: Colors.amber, route: '/milestones')),
+            Expanded(child: _HealthToolCard(title: 'Arritjet', icon: Icons.emoji_events_rounded, color: Colors.amber, route: '/achievements')),
             const SizedBox(width: 16),
             Expanded(child: _HealthToolCard(title: 'Kujtimet', icon: Icons.auto_stories_rounded, color: Colors.pinkAccent, route: '/memory-book')),
           ],

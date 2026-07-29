@@ -17,6 +17,14 @@ class ScanHistoryScreen extends StatefulWidget {
 }
 
 class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
+  // Premium Design System
+  static const kPrimary = Color(0xFFFF5F9E);
+  static const kBackground = Color(0xFFFFF7FA);
+  static const kWhite = Colors.white;
+  static const kTextDark = Color(0xFF1A1A1A);
+  static const kTextGrey = Color(0xFF757575);
+  static const kCardRadius = 28.0;
+
   @override
   void initState() {
     super.initState();
@@ -28,49 +36,84 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.onlyFavorites ? 'Produktet e Preferuara' : 'Historiku i Skanimeve'),
+    return Theme(
+      data: Theme.of(context).copyWith(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: kPrimary),
       ),
-      body: Consumer<ShoppingController>(
-        builder: (context, controller, child) {
-          final history = widget.onlyFavorites 
-              ? controller.scanHistory.where((s) => s.isFavorite).toList()
-              : controller.scanHistory;
+      child: Scaffold(
+        backgroundColor: kBackground,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: kTextDark, size: 20),
+            onPressed: () => Navigator.pop(context),
+          ),
+          title: Text(
+            widget.onlyFavorites ? 'Preferuar' : 'Historia',
+            style: const TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 24, letterSpacing: -1.0),
+          ),
+          centerTitle: false,
+        ),
+        body: Consumer<ShoppingController>(
+          builder: (context, controller, child) {
+            final history = widget.onlyFavorites 
+                ? controller.scanHistory.where((s) => s.isFavorite).toList()
+                : controller.scanHistory;
 
-          if (history.isEmpty) {
-            return _buildEmptyState();
-          }
+            if (history.isEmpty) {
+              return _buildEmptyState();
+            }
 
-          return ListView.builder(
-            padding: const EdgeInsets.all(20),
-            itemCount: history.length,
-            itemBuilder: (context, index) {
-              final scan = history[index];
-              return _buildHistoryItem(scan);
-            },
-          );
-        },
+            return ListView.builder(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              itemCount: history.length,
+              itemBuilder: (context, index) {
+                final scan = history[index];
+                return _buildHistoryItem(scan);
+              },
+            );
+          },
+        ),
       ),
     );
   }
 
   Widget _buildEmptyState() {
+    final bool isFav = widget.onlyFavorites;
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            widget.onlyFavorites ? Icons.star_outline_rounded : Icons.history_rounded, 
-            size: 80, 
-            color: Colors.grey.shade300
-          ),
-          const SizedBox(height: 24),
-          Text(
-            widget.onlyFavorites ? 'Nuk keni produkte të preferuara' : 'Nuk keni asnjë skanim ende',
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.grey),
-          ),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.all(40),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(32),
+              decoration: BoxDecoration(color: kWhite, shape: BoxShape.circle),
+              child: Icon(
+                isFav ? Icons.star_outline_rounded : Icons.history_rounded, 
+                size: 64, 
+                color: const Color(0xFFF8DCE8)
+              ),
+            ),
+            const SizedBox(height: 32),
+            Text(
+              isFav ? 'Nuk ka të preferuara' : 'Historia është bosh',
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              isFav 
+                ? 'Shtoni produktet tuaja të preferuara duke i skanuar ato.' 
+                : 'Filloni të skanoni produktet për të parë historikun tuaj këtu.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: kTextGrey, fontSize: 15, height: 1.5, fontWeight: FontWeight.w500),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -79,47 +122,78 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
     final analysis = scan.analysis;
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      child: PremiumCard(
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => ProductAnalysisResultScreen(scan: scan),
-            ),
-          );
-        },
-        child: Row(
-          children: [
-            if (scan.imageUrl != null)
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.network(scan.imageUrl!, width: 60, height: 60, fit: BoxFit.cover),
-              )
-            else
-              Container(
-                width: 60, height: 60,
-                decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(12)),
-                child: const Icon(Icons.shopping_bag_outlined, color: Colors.grey),
+      decoration: BoxDecoration(
+        color: kWhite,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 15, offset: const Offset(0, 6)),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => ProductAnalysisResultScreen(scan: scan),
               ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    analysis.productName,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                    maxLines: 1, overflow: TextOverflow.ellipsis,
+            );
+          },
+          borderRadius: BorderRadius.circular(24),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Hero(
+                  tag: 'product_img_${scan.id}',
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: scan.imageUrl != null
+                        ? Image.network(scan.imageUrl!, width: 70, height: 70, fit: BoxFit.cover)
+                        : Container(
+                            width: 70, height: 70,
+                            decoration: BoxDecoration(color: kBackground, borderRadius: BorderRadius.circular(16)),
+                            child: const Icon(Icons.shopping_bag_outlined, color: kPrimary),
+                          ),
                   ),
-                  Text(
-                    '${analysis.category} • ${DateFormat('dd MMM yyyy').format(scan.createdAt)}',
-                    style: TextStyle(color: BabyTheme.textSecondary, fontSize: 12),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              analysis.productName,
+                              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: kTextDark, letterSpacing: -0.3),
+                              maxLines: 1, overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          if (scan.isFavorite)
+                            const Icon(Icons.star_rounded, color: Color(0xFFFFD54F), size: 18),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        analysis.category,
+                        style: TextStyle(color: kPrimary, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 0.5),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        DateFormat('dd MMMM, yyyy', 'sq').format(scan.createdAt),
+                        style: TextStyle(color: kTextGrey, fontSize: 11, fontWeight: FontWeight.w600),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(width: 8),
+                const Icon(Icons.chevron_right_rounded, color: Colors.grey, size: 24),
+              ],
             ),
-            const Icon(Icons.chevron_right_rounded, color: Colors.grey),
-          ],
+          ),
         ),
       ),
     );

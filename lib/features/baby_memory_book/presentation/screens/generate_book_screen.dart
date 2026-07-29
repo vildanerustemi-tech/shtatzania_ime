@@ -1,80 +1,245 @@
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:intl/intl.dart';
 import '../../../../theme/baby_theme.dart';
 import '../../../../widgets/premium_widgets.dart';
 import '../../domain/entities/baby_memory_book.dart';
-import 'package:share_plus/share_plus.dart';
+import '../../domain/entities/baby_memory.dart';
 
-class GenerateBookScreen extends StatelessWidget {
+class GenerateBookScreen extends StatefulWidget {
   final BabyMemoryBook book;
 
   const GenerateBookScreen({super.key, required this.book});
 
+  @override
+  State<GenerateBookScreen> createState() => _GenerateBookScreenState();
+}
+
+class _GenerateBookScreenState extends State<GenerateBookScreen> {
+  // Premium Design System Colors
+  static const kPrimary = Color(0xFFFF5F9E);
+  static const kBackground = Color(0xFFFFF7FA);
+  static const kWhite = Colors.white;
+  static const kTextDark = Color(0xFF2D3142);
+  static const kTextGrey = Color(0xFF6B7280);
+  static const kCardRadius = 32.0;
+
   void _shareBook() {
-    final text = 'Libri i Kujtimeve të Bebit tim: ${book.title}\n\n'
-        '${book.generatedStory}\n\n'
+    final text = 'Libri i Kujtimeve të Bebit tim: ${widget.book.title}\n\n'
+        '${widget.book.generatedStory}\n\n'
         'Krijuar me dashuri në aplikacionin "Shtatzania Ime" me ndihmën e AI.';
     Share.share(text);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Libri juaj AI'),
-        actions: [
-          IconButton(
-            onPressed: _shareBook,
-            icon: const Icon(Icons.share_rounded),
-          ),
-        ],
+    return Theme(
+      data: Theme.of(context).copyWith(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: kPrimary),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          children: [
-            _buildCoverCard(),
-            const SizedBox(height: 32),
-            _buildStorySection(),
-            const SizedBox(height: 32),
-            _buildMemoryHighlights(),
-            const SizedBox(height: 40),
-            _buildExportButton(context),
-            const SizedBox(height: 40),
+      child: Scaffold(
+        backgroundColor: kBackground,
+        body: CustomScrollView(
+          physics: const BouncingScrollPhysics(),
+          slivers: [
+            _buildSliverAppBar(),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 10, 24, 60),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildBookCover(),
+                    const SizedBox(height: 48),
+                    _buildSectionHeader('HISTORIA E JETËS', Icons.auto_awesome_rounded),
+                    const SizedBox(height: 20),
+                    _buildStoryCard(),
+                    const SizedBox(height: 48),
+                    _buildSectionHeader('KAPITUJT E KUJTIMEVE', Icons.collections_bookmark_rounded),
+                    const SizedBox(height: 20),
+                    _buildChapterGrid(),
+                    const SizedBox(height: 48),
+                    _buildExportSection(),
+                    const SizedBox(height: 40),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildCoverCard() {
-    return PremiumCard(
-      padding: EdgeInsets.zero,
+  Widget _buildSliverAppBar() {
+    return SliverAppBar(
+      expandedHeight: 0,
+      floating: true,
+      pinned: true,
+      backgroundColor: kBackground,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back_ios_new_rounded, color: kTextDark, size: 20),
+        onPressed: () => Navigator.pop(context),
+      ),
+      title: const Text(
+        'Libri im AI',
+        style: TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 22, letterSpacing: -0.5),
+      ),
+      actions: [
+        IconButton(
+          onPressed: _shareBook,
+          icon: Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(color: kPrimary.withOpacity(0.1), shape: BoxShape.circle),
+            child: const Icon(Icons.ios_share_rounded, color: kPrimary, size: 20),
+          ),
+        ),
+        const SizedBox(width: 8),
+      ],
+    );
+  }
+
+  Widget _buildSectionHeader(String title, IconData icon) {
+    return Row(
+      children: [
+        Icon(icon, color: kPrimary, size: 18),
+        const SizedBox(width: 10),
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w900,
+            color: kPrimary,
+            letterSpacing: 1.5,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBookCover() {
+    return Center(
+      child: Hero(
+        tag: 'book_cover',
+        child: Container(
+          width: double.infinity,
+          height: 420,
+          decoration: BoxDecoration(
+            color: kWhite,
+            borderRadius: BorderRadius.circular(kCardRadius),
+            boxShadow: [
+              BoxShadow(color: kPrimary.withOpacity(0.15), blurRadius: 40, offset: const Offset(0, 20)),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(kCardRadius),
+            child: Stack(
+              children: [
+                // Decorative background
+                Positioned.fill(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [kPrimary.withOpacity(0.2), kBackground, kPrimary.withOpacity(0.05)],
+                      ),
+                    ),
+                  ),
+                ),
+                // Cover Art / Illustration placeholder
+                Positioned(
+                  top: 40,
+                  left: 0,
+                  right: 0,
+                  child: Icon(Icons.auto_stories_rounded, size: 120, color: kPrimary.withOpacity(0.1)),
+                ),
+                // Title Area
+                Positioned(
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  child: Container(
+                    padding: const EdgeInsets.all(32),
+                    decoration: BoxDecoration(
+                      color: kWhite,
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          widget.book.title.toUpperCase(),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w900,
+                            color: kTextDark,
+                            letterSpacing: 1,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: kPrimary.withOpacity(0.08),
+                            borderRadius: BorderRadius.circular(100),
+                          ),
+                          child: const Text(
+                            'KRIJUAR NGA AI ME DASHURI',
+                            style: TextStyle(
+                              color: kPrimary,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 10,
+                              letterSpacing: 1.2,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Text(
+                          'Data e krijimit: ${DateFormat('dd MMMM, yyyy', 'sq').format(widget.book.createdAt)}',
+                          style: TextStyle(color: kTextGrey, fontSize: 12, fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStoryCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(32),
+      decoration: BoxDecoration(
+        color: kWhite,
+        borderRadius: BorderRadius.circular(kCardRadius),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 20, offset: const Offset(0, 10)),
+        ],
+      ),
       child: Column(
         children: [
-          Container(
-            height: 250,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [BabyTheme.primary.withOpacity(0.2), BabyTheme.primary.withOpacity(0.05)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-            ),
-            child: const Icon(Icons.auto_stories_rounded, size: 100, color: BabyTheme.primary),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              children: [
-                Text(
-                  book.title.toUpperCase(),
-                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 2),
-                ),
-                const SizedBox(height: 8),
-                const Text('Një rrugëtim i mrekullueshëm', style: TextStyle(color: Colors.grey, fontStyle: FontStyle.italic)),
-              ],
+          const Icon(Icons.format_quote_rounded, color: kPrimary, size: 40),
+          const SizedBox(height: 16),
+          Text(
+            widget.book.generatedStory,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 17,
+              height: 1.8,
+              color: Color(0xFF424242),
+              fontWeight: FontWeight.w500,
+              fontStyle: FontStyle.italic,
             ),
           ),
         ],
@@ -82,71 +247,150 @@ class GenerateBookScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStorySection() {
+  Widget _buildChapterGrid() {
+    // Group memories by category as "Chapters"
+    final Map<MemoryCategory, List<BabyMemory>> grouped = {};
+    for (var m in widget.book.memories) {
+      grouped.putIfAbsent(m.category, () => []).add(m);
+    }
+
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text('Historia e Bebit', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 16),
-        GlassCard(
-          padding: const EdgeInsets.all(24),
-          child: Text(
-            book.generatedStory,
-            style: const TextStyle(fontSize: 16, height: 1.6, color: Colors.black87),
-          ),
-        ),
-      ],
+      children: grouped.entries.map((entry) {
+        return _buildChapterCard(entry.key, entry.value);
+      }).toList(),
     );
   }
 
-  Widget _buildMemoryHighlights() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text('Momentet Kryesore', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 16),
-        SizedBox(
-          height: 150,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            itemCount: book.memories.take(5).length,
-            itemBuilder: (context, index) {
-              final memory = book.memories[index];
-              return Container(
-                width: 150,
-                margin: const EdgeInsets.only(right: 12),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  image: memory.mediaUrl != null 
-                    ? DecorationImage(image: NetworkImage(memory.mediaUrl!), fit: BoxFit.cover)
-                    : null,
-                  color: BabyTheme.primary.withOpacity(0.1),
-                ),
-                child: memory.mediaUrl == null 
-                  ? Center(child: Text(memory.title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold)))
-                  : null,
-              );
-            },
-          ),
-        ),
-      ],
-    );
-  }
+  Widget _buildChapterCard(MemoryCategory category, List<BabyMemory> memories) {
+    final String label = category.toString().split('.').last.toUpperCase();
+    final IconData icon = _getCategoryIcon(category);
+    final Color color = _getCategoryColor(category);
 
-  Widget _buildExportButton(BuildContext context) {
-    return ElevatedButton.icon(
-      onPressed: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Eksportimi në PDF do të jetë i disponueshëm së shpejti!')),
-        );
-      },
-      icon: const Icon(Icons.picture_as_pdf_rounded, color: Colors.white),
-      label: const Text('EKSPORTONI NË PDF', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-      style: ElevatedButton.styleFrom(
-        backgroundColor: BabyTheme.primary,
-        minimumSize: const Size(double.infinity, 60),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      decoration: BoxDecoration(
+        color: kWhite,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(color: color.withOpacity(0.05), blurRadius: 15, offset: const Offset(0, 6)),
+        ],
+      ),
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          tilePadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+          leading: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: color.withOpacity(0.1), shape: BoxShape.circle),
+            child: Icon(icon, color: color, size: 24),
+          ),
+          title: Text(
+            label,
+            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: kTextDark),
+          ),
+          subtitle: Text(
+            '${memories.length} kujtime',
+            style: TextStyle(color: kTextGrey, fontSize: 12, fontWeight: FontWeight.w600),
+          ),
+          children: [
+            SizedBox(
+              height: 140,
+              child: ListView.builder(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                itemCount: memories.length,
+                itemBuilder: (context, index) {
+                  final memory = memories[index];
+                  return Container(
+                    width: 100,
+                    margin: const EdgeInsets.only(right: 12),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      image: memory.mediaUrl != null 
+                        ? DecorationImage(image: NetworkImage(memory.mediaUrl!), fit: BoxFit.cover)
+                        : null,
+                      color: kBackground,
+                    ),
+                    child: memory.mediaUrl == null 
+                      ? Center(child: Icon(icon, color: color.withOpacity(0.3)))
+                      : null,
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
+  }
+
+  Widget _buildExportSection() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(28),
+      decoration: BoxDecoration(
+        color: kTextDark,
+        borderRadius: BorderRadius.circular(kCardRadius),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 20, offset: const Offset(0, 10)),
+        ],
+      ),
+      child: Column(
+        children: [
+          const Icon(Icons.picture_as_pdf_rounded, color: kWhite, size: 40),
+          const SizedBox(height: 16),
+          const Text(
+            'Ruaj si Dokument',
+            style: TextStyle(color: kWhite, fontSize: 18, fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Shkarkoni librin e kujtimeve në format PDF për ta printuar ose ruajtur përgjithmonë.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: kWhite.withOpacity(0.7), fontSize: 13, height: 1.4),
+          ),
+          const SizedBox(height: 24),
+          SizedBox(
+            width: double.infinity,
+            height: 56,
+            child: ElevatedButton(
+              onPressed: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Eksportimi në PDF do të jetë i disponueshëm së shpejti!')),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: kPrimary,
+                foregroundColor: kWhite,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                elevation: 0,
+              ),
+              child: const Text('EKSPORTONI LIBRIN', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, letterSpacing: 1)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  IconData _getCategoryIcon(MemoryCategory category) {
+    switch (category) {
+      case MemoryCategory.pregnancy: return Icons.pregnant_woman_rounded;
+      case MemoryCategory.birth: return Icons.child_friendly_rounded;
+      case MemoryCategory.growth: return Icons.trending_up_rounded;
+      case MemoryCategory.milestone: return Icons.stars_rounded;
+      case MemoryCategory.family: return Icons.people_rounded;
+    }
+  }
+
+  Color _getCategoryColor(MemoryCategory category) {
+    switch (category) {
+      case MemoryCategory.pregnancy: return const Color(0xFFFF5F9E);
+      case MemoryCategory.birth: return const Color(0xFF42A5F5);
+      case MemoryCategory.growth: return const Color(0xFF66BB6A);
+      case MemoryCategory.milestone: return const Color(0xFFFFA726);
+      case MemoryCategory.family: return const Color(0xFF7E57C2);
+    }
   }
 }

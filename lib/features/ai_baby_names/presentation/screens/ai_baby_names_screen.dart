@@ -17,6 +17,14 @@ class AIBabyNamesScreen extends StatefulWidget {
 }
 
 class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
+  // Premium Design System
+  static const kPrimary = Color(0xFFFF5F9E);
+  static const kBackground = Color(0xFFFFF7FA);
+  static const kWhite = Colors.white;
+  static const kTextDark = Color(0xFF2D3142);
+  static const kTextGrey = Color(0xFF6B7280);
+  static const kCardRadius = 28.0;
+
   String _selectedGender = 'vajzë';
   String _selectedOrigin = 'Shqiptar';
   String _selectedStyle = 'Modern';
@@ -61,12 +69,15 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
     if (mounted) {
       if (controller.error != null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gabim: ${controller.error}')),
+          SnackBar(
+            content: Text('Gabim: ${controller.error}'),
+            backgroundColor: Colors.redAccent,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
         );
       } else {
-        // Show Interstitial Ad after completed action
         AdService().showInterstitialAd();
-        
         Navigator.push(
           context,
           MaterialPageRoute(builder: (context) => const NameDiscoveryScreen()),
@@ -77,51 +88,93 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('AI Emra Bebe'),
-        actions: [
-          IconButton(
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const FavoriteNamesScreen()),
+    return Theme(
+      data: Theme.of(context).copyWith(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: kPrimary,
+          primary: kPrimary,
+          surface: kWhite,
+          background: kBackground,
+        ),
+      ),
+      child: Scaffold(
+        backgroundColor: kBackground,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          title: const Text(
+            'Emrat AI',
+            style: TextStyle(
+              color: kTextDark,
+              fontWeight: FontWeight.w900,
+              fontSize: 28,
+              letterSpacing: -1.0,
             ),
-            icon: const Icon(Icons.bookmark_rounded),
           ),
-        ],
-      ),
-      body: Consumer<BabyNamesController>(
-        builder: (context, controller, child) {
-          if (controller.isLoading) {
-            return _buildLoadingState();
-          }
-
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildHeader(),
-                const SizedBox(height: 32),
-                _buildGenderSelector(),
-                const SizedBox(height: 24),
-                _buildOriginSelector(),
-                const SizedBox(height: 24),
-                _buildStyleSelector(),
-                const SizedBox(height: 24),
-                _buildMeaningSelector(),
-                const SizedBox(height: 32),
-                _buildCoupleMatchingToggle(),
-                if (_showCoupleMatching) _buildCoupleMatchingInputs(),
-                const SizedBox(height: 48),
-                _buildGenerateButton(),
-                const SizedBox(height: 40),
-              ],
+          centerTitle: false,
+          actions: [
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: IconButton(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const FavoriteNamesScreen()),
+                ),
+                icon: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: kPrimary.withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.bookmark_rounded, color: kPrimary, size: 24),
+                ),
+              ),
             ),
-          );
-        },
+          ],
+        ),
+        body: Consumer<BabyNamesController>(
+          builder: (context, controller, child) {
+            if (controller.isLoading) {
+              return _buildLoadingState();
+            }
+
+            return SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildHeader(),
+                  const SizedBox(height: 32),
+                  _buildSectionLabel('GJINIA'),
+                  const SizedBox(height: 16),
+                  _buildGenderSelector(),
+                  const SizedBox(height: 32),
+                  _buildSectionLabel('ORIGJINA'),
+                  const SizedBox(height: 16),
+                  _buildOriginSelector(),
+                  const SizedBox(height: 32),
+                  _buildSectionLabel('STILI I EMRIT'),
+                  const SizedBox(height: 16),
+                  _buildStyleSelector(),
+                  const SizedBox(height: 32),
+                  _buildSectionLabel('KUPTIMI I PREFERUAR'),
+                  const SizedBox(height: 16),
+                  _buildMeaningSelector(),
+                  const SizedBox(height: 32),
+                  _buildCoupleMatchingSection(),
+                  const SizedBox(height: 48),
+                  _buildGenerateButton(),
+                  const SizedBox(height: 60),
+                ],
+              ),
+            );
+          },
+        ),
+        bottomNavigationBar: const BannerAdWidget(),
       ),
-      bottomNavigationBar: const BannerAdWidget(),
     );
   }
 
@@ -129,37 +182,34 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Gjej emrin perfekt',
-          style: TextStyle(
-            fontSize: 28,
-            fontWeight: FontWeight.w900,
-            color: BabyTheme.primary,
-          ),
-        ),
-        const SizedBox(height: 8),
         const Text(
-          'Zbuloni emra kuptimplotë me ndihmën e Inteligjencës Artificiale',
-          style: TextStyle(fontSize: 16, color: BabyTheme.textSecondary),
+          'Gjej emrin perfekt',
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Zbuloni emra kuptimplotë me ndihmën e AI.',
+          style: TextStyle(fontSize: 15, color: kTextGrey, fontWeight: FontWeight.w500),
         ),
       ],
     );
   }
 
+  Widget _buildSectionLabel(String label) {
+    return Text(
+      label,
+      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: kPrimary, letterSpacing: 1.5),
+    );
+  }
+
   Widget _buildGenderSelector() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
       children: [
-        const SectionHeader(title: 'Gjinia'),
-        Row(
-          children: [
-            _buildGenderOption('Djalë', 'djalë', Icons.male_rounded, Colors.blue),
-            const SizedBox(width: 12),
-            _buildGenderOption('Vajzë', 'vajzë', Icons.female_rounded, Colors.pink),
-            const SizedBox(width: 12),
-            _buildGenderOption('Uniseks', 'uniseks', Icons.transgender_rounded, Colors.purple),
-          ],
-        ),
+        _buildGenderOption('Djalë', 'djalë', Icons.male_rounded, const Color(0xFF42A5F5)),
+        const SizedBox(width: 12),
+        _buildGenderOption('Vajzë', 'vajzë', Icons.female_rounded, kPrimary),
+        const SizedBox(width: 12),
+        _buildGenderOption('Uniseks', 'uniseks', Icons.transgender_rounded, const Color(0xFF7E57C2)),
       ],
     );
   }
@@ -170,26 +220,27 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
       child: GestureDetector(
         onTap: () => setState(() => _selectedGender = value),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: 16),
+          duration: const Duration(milliseconds: 300),
+          padding: const EdgeInsets.symmetric(vertical: 20),
           decoration: BoxDecoration(
-            color: isSelected ? color.withOpacity(0.1) : Colors.white,
-            borderRadius: BorderRadius.circular(20),
+            color: isSelected ? color.withOpacity(0.1) : kWhite,
+            borderRadius: BorderRadius.circular(22),
             border: Border.all(
-              color: isSelected ? color : Colors.grey.shade200,
+              color: isSelected ? color : Colors.black.withOpacity(0.05),
               width: 2,
             ),
-            boxShadow: isSelected ? [BoxShadow(color: color.withOpacity(0.2), blurRadius: 10)] : [],
+            boxShadow: isSelected ? [BoxShadow(color: color.withOpacity(0.15), blurRadius: 15, offset: const Offset(0, 8))] : [],
           ),
           child: Column(
             children: [
-              Icon(icon, color: isSelected ? color : Colors.grey, size: 28),
-              const SizedBox(height: 8),
+              Icon(icon, color: isSelected ? color : kTextGrey.withOpacity(0.5), size: 32),
+              const SizedBox(height: 12),
               Text(
                 label,
                 style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: isSelected ? color : Colors.grey,
+                  fontWeight: FontWeight.w900,
+                  color: isSelected ? color : kTextGrey,
+                  fontSize: 14,
                 ),
               ),
             ],
@@ -200,64 +251,46 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
   }
 
   Widget _buildOriginSelector() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SectionHeader(title: 'Origjina'),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: _origins.map((o) => _buildFilterChip(o, _selectedOrigin == o, () {
-            setState(() => _selectedOrigin = o);
-          })).toList(),
-        ),
-      ],
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: _origins.map((o) => _buildFilterChip(o, _selectedOrigin == o, () {
+        setState(() => _selectedOrigin = o);
+      })).toList(),
     );
   }
 
   Widget _buildStyleSelector() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SectionHeader(title: 'Stili'),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: _styles.map((s) => _buildFilterChip(s, _selectedStyle == s, () {
-            setState(() => _selectedStyle = s);
-          })).toList(),
-        ),
-      ],
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: _styles.map((s) => _buildFilterChip(s, _selectedStyle == s, () {
+        setState(() => _selectedStyle = s);
+      })).toList(),
     );
   }
 
   Widget _buildMeaningSelector() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SectionHeader(title: 'Kuptimi preferuar'),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: _meanings.map((m) {
-            bool isSelected = _selectedMeanings.contains(m['label']);
-            return _buildFilterChip(
-              m['label'],
-              isSelected,
-              () {
-                setState(() {
-                  if (isSelected) {
-                    _selectedMeanings.remove(m['label']);
-                  } else {
-                    _selectedMeanings.add(m['label']);
-                  }
-                });
-              },
-              icon: m['icon'],
-            );
-          }).toList(),
-        ),
-      ],
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: _meanings.map((m) {
+        bool isSelected = _selectedMeanings.contains(m['label']);
+        return _buildFilterChip(
+          m['label'],
+          isSelected,
+          () {
+            setState(() {
+              if (isSelected) {
+                _selectedMeanings.remove(m['label']);
+              } else {
+                _selectedMeanings.add(m['label']);
+              }
+            });
+          },
+          icon: m['icon'],
+        );
+      }).toList(),
     );
   }
 
@@ -265,29 +298,30 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        duration: const Duration(milliseconds: 300),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         decoration: BoxDecoration(
-          color: isSelected ? BabyTheme.primary : Colors.white,
-          borderRadius: BorderRadius.circular(30),
+          color: isSelected ? kPrimary : kWhite,
+          borderRadius: BorderRadius.circular(100),
           border: Border.all(
-            color: isSelected ? BabyTheme.primary : Colors.grey.shade200,
+            color: isSelected ? kPrimary : Colors.black.withOpacity(0.05),
+            width: 1.5,
           ),
-          boxShadow: isSelected ? [BoxShadow(color: BabyTheme.primary.withOpacity(0.3), blurRadius: 8, offset: const Offset(0, 4))] : [],
+          boxShadow: isSelected ? [BoxShadow(color: kPrimary.withOpacity(0.3), blurRadius: 12, offset: const Offset(0, 6))] : [],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 16, color: isSelected ? Colors.white : Colors.grey),
-              const SizedBox(width: 8),
+              Icon(icon, size: 18, color: isSelected ? kWhite : kPrimary.withOpacity(0.6)),
+              const SizedBox(width: 10),
             ],
             Text(
               label,
               style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: isSelected ? Colors.white : Colors.black87,
-                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: isSelected ? kWhite : kTextDark,
+                fontSize: 14,
               ),
             ),
           ],
@@ -296,85 +330,132 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
     );
   }
 
-  Widget _buildCoupleMatchingToggle() {
-    return GestureDetector(
-      onTap: () => setState(() => _showCoupleMatching = !_showCoupleMatching),
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: BabyTheme.primary.withOpacity(0.2)),
-        ),
-        child: Row(
-          children: [
-            const Icon(Icons.people_alt_rounded, color: BabyTheme.primary),
-            const SizedBox(width: 16),
-            const Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Përshtatje për çiftin', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                  Text('Gjeni emra bazuar në pëlqimet e të dyve', style: TextStyle(fontSize: 12, color: Colors.grey)),
-                ],
-              ),
+  Widget _buildCoupleMatchingSection() {
+    return Column(
+      children: [
+        GestureDetector(
+          onTap: () => setState(() => _showCoupleMatching = !_showCoupleMatching),
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: kWhite,
+              borderRadius: BorderRadius.circular(kCardRadius),
+              boxShadow: [
+                BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 20, offset: const Offset(0, 8)),
+              ],
             ),
-            Icon(_showCoupleMatching ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded, color: Colors.grey),
-          ],
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(color: kPrimary.withOpacity(0.1), borderRadius: BorderRadius.circular(16)),
+                  child: const Icon(Icons.people_alt_rounded, color: kPrimary),
+                ),
+                const SizedBox(width: 20),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Përshtatje për çiftin', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: kTextDark)),
+                      SizedBox(height: 4),
+                      Text('Bazuar në pëlqimet e të dyve', style: TextStyle(fontSize: 13, color: kTextGrey, fontWeight: FontWeight.w500)),
+                    ],
+                  ),
+                ),
+                Icon(_showCoupleMatching ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded, color: kTextGrey),
+              ],
+            ),
+          ),
         ),
-      ),
+        if (_showCoupleMatching) 
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 400),
+            curve: Curves.easeInOut,
+            margin: const EdgeInsets.only(top: 20),
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: kWhite,
+              borderRadius: BorderRadius.circular(kCardRadius),
+              boxShadow: [
+                BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 20, offset: const Offset(0, 8)),
+              ],
+            ),
+            child: Column(
+              children: [
+                _buildTextField(
+                  controller: _motherPrefsController,
+                  label: 'Emrat e preferuar të nënës',
+                  hint: 'psh. Arba, Bora, Dea',
+                  icon: Icons.female_rounded,
+                  color: Colors.pink.shade300,
+                ),
+                const SizedBox(height: 20),
+                _buildTextField(
+                  controller: _fatherPrefsController,
+                  label: 'Emrat e preferuar të babait',
+                  hint: 'psh. Drini, Luan, Genti',
+                  icon: Icons.male_rounded,
+                  color: Colors.blue.shade300,
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 
-  Widget _buildCoupleMatchingInputs() {
-    return Padding(
-      padding: const EdgeInsets.only(top: 16),
-      child: Column(
-        children: [
-          TextField(
-            controller: _motherPrefsController,
-            decoration: InputDecoration(
-              labelText: 'Emrat e preferuar të nënës',
-              hintText: 'psh. Arba, Bora, Dea',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-              prefixIcon: const Icon(Icons.female, color: Colors.pink),
-            ),
+  Widget _buildTextField({required TextEditingController controller, required String label, required String hint, required IconData icon, required Color color}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label.toUpperCase(), style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: 11, letterSpacing: 1.2)),
+        const SizedBox(height: 12),
+        TextField(
+          controller: controller,
+          style: const TextStyle(fontWeight: FontWeight.w600, color: kTextDark),
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: TextStyle(color: Colors.grey.shade400, fontWeight: FontWeight.w500),
+            filled: true,
+            fillColor: kBackground,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
+            prefixIcon: Icon(icon, color: color, size: 22),
+            contentPadding: const EdgeInsets.all(20),
           ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _fatherPrefsController,
-            decoration: InputDecoration(
-              labelText: 'Emrat e preferuar të babait',
-              hintText: 'psh. Drini, Luan, Genti',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-              prefixIcon: const Icon(Icons.male, color: Colors.blue),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   Widget _buildGenerateButton() {
-    return ElevatedButton(
-      onPressed: _generateNames,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: BabyTheme.primary,
-        minimumSize: const Size(double.infinity, 64),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        elevation: 8,
-        shadowColor: BabyTheme.primary.withOpacity(0.4),
-      ),
-      child: const Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.auto_awesome_rounded, color: Colors.white),
-          SizedBox(width: 12),
-          Text(
-            'GJENERO EMRA ME AI',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: 1.2),
-          ),
+    return Container(
+      width: double.infinity,
+      height: 64,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(color: kPrimary.withOpacity(0.3), blurRadius: 20, offset: const Offset(0, 10)),
         ],
+      ),
+      child: ElevatedButton(
+        onPressed: _generateNames,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: kPrimary,
+          foregroundColor: kWhite,
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        ),
+        child: const Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.auto_awesome_rounded, color: kWhite, size: 24),
+            SizedBox(width: 12),
+            Text(
+              'GJENERO EMRA ME AI',
+              style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1.5),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -384,16 +465,16 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const CircularProgressIndicator(color: BabyTheme.primary),
-          const SizedBox(height: 24),
+          const CircularProgressIndicator(color: kPrimary, strokeWidth: 3),
+          const SizedBox(height: 32),
           const Text(
             'AI po kërkon emrat perfektë...',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: BabyTheme.primary),
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Kjo mund të zgjasë pak sekonda',
-            style: TextStyle(color: BabyTheme.textSecondary),
+          Text(
+            'Personalizimi sipas stilit tuaj',
+            style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w600, fontSize: 15),
           ),
         ],
       ),

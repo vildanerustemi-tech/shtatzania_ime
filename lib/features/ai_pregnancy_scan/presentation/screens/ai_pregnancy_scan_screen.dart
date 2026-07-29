@@ -27,6 +27,14 @@ class AIPregnancyScanScreen extends StatefulWidget {
 class _AIPregnancyScanScreenState extends State<AIPregnancyScanScreen> {
   final ImagePicker _picker = ImagePicker();
 
+  // Premium Design System
+  static const kPrimary = Color(0xFFFF5F9E);
+  static const kBackground = Color(0xFFFFF7FA);
+  static const kWhite = Colors.white;
+  static const kTextDark = Color(0xFF2D3142);
+  static const kTextGrey = Color(0xFF6B7280);
+  static const kCardRadius = 28.0;
+
   Future<void> _pickImage(ImageSource source) async {
     final XFile? image = await _picker.pickImage(source: source);
     if (image != null) {
@@ -77,7 +85,6 @@ class _AIPregnancyScanScreenState extends State<AIPregnancyScanScreen> {
     );
 
     if (result != null && mounted) {
-      // Show Interstitial Ad after completed action
       AdService().showInterstitialAd();
       
       Navigator.push(
@@ -88,7 +95,12 @@ class _AIPregnancyScanScreenState extends State<AIPregnancyScanScreen> {
       );
     } else if (controller.error != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gabim: ${controller.error}')),
+        SnackBar(
+          content: Text('Gabim: ${controller.error}'),
+          backgroundColor: Colors.redAccent,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
       );
     }
   }
@@ -96,141 +108,194 @@ class _AIPregnancyScanScreenState extends State<AIPregnancyScanScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.aiPregnancyScan),
-        actions: [
-          IconButton(
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const ScanHistoryScreen()),
+    return Theme(
+      data: Theme.of(context).copyWith(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: kPrimary,
+          primary: kPrimary,
+          surface: kWhite,
+          background: kBackground,
+        ),
+      ),
+      child: Scaffold(
+        backgroundColor: kBackground,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          title: Text(
+            l10n.aiPregnancyScan,
+            style: const TextStyle(
+              color: kTextDark,
+              fontWeight: FontWeight.w900,
+              fontSize: 24,
+              letterSpacing: -1.0,
             ),
-            icon: const Icon(Icons.history_rounded),
           ),
-        ],
-      ),
-      body: Consumer<AIScanController>(
-        builder: (context, controller, child) {
-          if (controller.isAnalyzing) {
-            return _buildLoadingState();
-          }
-
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildHeader(l10n),
-                const SizedBox(height: 32),
-                _buildUploadSection(),
-                const SizedBox(height: 48),
-                _buildDisclaimer(),
-              ],
+          centerTitle: false,
+          actions: [
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: IconButton(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const ScanHistoryScreen()),
+                ),
+                icon: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: kPrimary.withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.history_rounded, color: kPrimary, size: 24),
+                ),
+              ),
             ),
-          );
-        },
+          ],
+        ),
+        body: Consumer<AIScanController>(
+          builder: (context, controller, child) {
+            if (controller.isAnalyzing) {
+              return _buildLoadingState();
+            }
+
+            return SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildHeader(),
+                  const SizedBox(height: 32),
+                  _buildSectionLabel('MËNYRAT E NGARKIMIT'),
+                  const SizedBox(height: 16),
+                  _buildUploadSection(),
+                  const SizedBox(height: 48),
+                  _buildHealthDisclaimer(),
+                  const SizedBox(height: 60),
+                ],
+              ),
+            );
+          },
+        ),
+        bottomNavigationBar: const BannerAdWidget(),
       ),
-      bottomNavigationBar: const BannerAdWidget(),
     );
   }
 
-  Widget _buildHeader(AppLocalizations l10n) {
+  Widget _buildHeader() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          l10n.aiPregnancyScan,
-          style: TextStyle(
-            fontSize: 28,
-            fontWeight: FontWeight.w900,
-            color: BabyTheme.primary,
-          ),
-        ),
-        const SizedBox(height: 8),
         const Text(
-          'Kuptoni raportet tuaja të shtatzënisë me ndihmën e AI',
-          style: TextStyle(
-            fontSize: 16,
-            color: BabyTheme.textSecondary,
-          ),
+          'Interpretimi i Rezultateve',
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Ngarkoni analizat tuaja laboratorike për një shpjegim të detajuar nga AI.',
+          style: TextStyle(fontSize: 15, color: kTextGrey, fontWeight: FontWeight.w500),
         ),
       ],
+    );
+  }
+
+  Widget _buildSectionLabel(String label) {
+    return Text(
+      label,
+      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: kPrimary, letterSpacing: 1.5),
     );
   }
 
   Widget _buildUploadSection() {
     return Column(
       children: [
-        _buildUploadCard(
-          title: 'Kamera',
-          subtitle: 'Bëni një foto të raportit',
+        _buildPremiumActionCard(
+          title: 'Skano me Kamerë',
+          subtitle: 'Bëni një foto raportit tuaj',
           icon: Icons.camera_alt_rounded,
+          color: const Color(0xFF42A5F5),
           onTap: () => _pickImage(ImageSource.camera),
-          color: Colors.blue,
         ),
         const SizedBox(height: 16),
-        _buildUploadCard(
-          title: 'Galeria',
-          subtitle: 'Zgjidhni një foto ekzistuese',
+        _buildPremiumActionCard(
+          title: 'Ngarko nga Galeria',
+          subtitle: 'Zgjidhni imazhin e analizave',
           icon: Icons.photo_library_rounded,
+          color: const Color(0xFF7E57C2),
           onTap: () => _pickImage(ImageSource.gallery),
-          color: Colors.purple,
         ),
         const SizedBox(height: 16),
-        _buildUploadCard(
+        _buildPremiumActionCard(
           title: 'Dokument PDF',
           subtitle: 'Ngarkoni raportin në PDF',
           icon: Icons.picture_as_pdf_rounded,
+          color: const Color(0xFFE57373),
           onTap: _pickFile,
-          color: Colors.redAccent,
         ),
       ],
     );
   }
 
-  Widget _buildUploadCard({
+  Widget _buildPremiumActionCard({
     required String title,
     required String subtitle,
     required IconData icon,
-    required VoidCallback onTap,
     required Color color,
+    required VoidCallback onTap,
   }) {
-    return PremiumCard(
-      onTap: onTap,
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Icon(icon, color: color, size: 32),
+    return Container(
+      decoration: BoxDecoration(
+        color: kWhite,
+        borderRadius: BorderRadius.circular(kCardRadius),
+        boxShadow: [
+          BoxShadow(
+            color: color.withOpacity(0.08),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
           ),
-          const SizedBox(width: 20),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(kCardRadius),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Row(
               children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: color.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Icon(icon, color: color, size: 32),
+                ),
+                const SizedBox(width: 20),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: kTextDark),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        subtitle,
+                        style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: kTextGrey),
+                      ),
+                    ],
                   ),
                 ),
-                Text(
-                  subtitle,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: BabyTheme.textSecondary,
-                  ),
-                ),
+                const Icon(Icons.arrow_forward_ios_rounded, color: Colors.grey, size: 16),
               ],
             ),
           ),
-          const Icon(Icons.arrow_forward_ios_rounded, size: 16, color: Colors.grey),
-        ],
+        ),
       ),
     );
   }
@@ -240,49 +305,58 @@ class _AIPregnancyScanScreenState extends State<AIPregnancyScanScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const CircularProgressIndicator(color: BabyTheme.primary),
-          const SizedBox(height: 24),
-          const Text(
-            'AI po analizon raportin tuaj...',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: BabyTheme.primary,
+          Container(
+            padding: const EdgeInsets.all(32),
+            decoration: BoxDecoration(
+              color: kWhite,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(color: kPrimary.withOpacity(0.1), blurRadius: 30, offset: const Offset(0, 10)),
+              ],
             ),
+            child: const CircularProgressIndicator(color: kPrimary, strokeWidth: 3),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 40),
           const Text(
-            'Kjo mund të zgjasë deri në 1 minutë',
-            style: TextStyle(color: BabyTheme.textSecondary),
+            'AI po analizon raportin...',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Kjo mund të zgjasë pak momente.\nJu lutem mos e mbyllni aplikacionin.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: kTextGrey, fontSize: 15, height: 1.5, fontWeight: FontWeight.w500),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildDisclaimer() {
-    return GlassCard(
-      padding: const EdgeInsets.all(20),
-      color: Colors.orange.shade50,
-      child: const Column(
+  Widget _buildHealthDisclaimer() {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF3E0),
+        borderRadius: BorderRadius.circular(kCardRadius),
+        border: Border.all(color: Colors.orange.shade200, width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.info_outline_rounded, color: Colors.orange),
-              SizedBox(width: 12),
+              Icon(Icons.warning_amber_rounded, color: Colors.orange.shade900, size: 24),
+              const SizedBox(width: 12),
               Text(
-                'E RËNDËSISHME',
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  color: Colors.orange,
-                ),
+                'UDHËZIM I RËNDËSISHËM',
+                style: TextStyle(fontWeight: FontWeight.w900, color: Colors.orange.shade900, fontSize: 12, letterSpacing: 1.2),
               ),
             ],
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 16),
           Text(
-            'Ky asistent AI shërben vetëm për qëllime edukative. Ai nuk zëvendëson mjekun tuaj. Asnjëherë mos merrni vendime mjekësore bazuar vetëm në këtë analizë. Në rast urgjence, kontaktoni menjëherë mjekun tuaj.',
-            style: TextStyle(fontSize: 13, height: 1.5, color: Colors.black87),
+            'Ky interpretim ofrohet vetëm për qëllime edukative. Ai nuk zëvendëson këshillën mjekësore profesionale. Konsultohuni gjithmonë me mjekun tuaj për çdo rezultat laboratorik.',
+            style: TextStyle(fontSize: 14, height: 1.6, color: Colors.orange.shade900, fontWeight: FontWeight.w600),
           ),
         ],
       ),

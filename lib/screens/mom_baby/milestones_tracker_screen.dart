@@ -12,8 +12,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shtatzania_ime_new/models/baby_tracker_models.dart';
 import 'package:shtatzania_ime_new/services/baby_tracker_service.dart';
 import 'package:shtatzania_ime_new/services/ad_service.dart';
-import 'package:shtatzania_ime_new/theme/baby_theme.dart';
-import 'package:shtatzania_ime_new/widgets/premium_widgets.dart';
 import 'package:shtatzania_ime_new/widgets/shareable_milestone_card.dart';
 import 'story_generator_screen.dart';
 import 'package:shtatzania_ime_new/features/baby_memory_book/presentation/screens/add_baby_memory_screen.dart';
@@ -30,6 +28,14 @@ class _MilestonesTrackerScreenState extends State<MilestonesTrackerScreen> {
   final AdService _adService = AdService();
   final ScreenshotController _screenshotController = ScreenshotController();
   late ConfettiController _confettiController;
+
+  // Premium Design System Colors
+  static const kPrimary = Color(0xFFFF5F9E);
+  static const kBackground = Color(0xFFFFF7FA);
+  static const kWhite = Colors.white;
+  static const kGold = Color(0xFFD4AF37);
+  static const kTextDark = Color(0xFF2D3142);
+  static const kTextGrey = Color(0xFF6B7280);
 
   final List<Map<String, dynamic>> _milestonesData = [
     {'title': 'Buzëqeshja e parë', 'cat': 'social', 'age': 2, 'tip': 'Buzëqeshja sociale zakonisht fillon rreth muajit të dytë.'},
@@ -84,7 +90,7 @@ class _MilestonesTrackerScreenState extends State<MilestonesTrackerScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => const Center(child: CircularProgressIndicator()),
+      builder: (context) => const Center(child: CircularProgressIndicator(color: kPrimary)),
     );
 
     try {
@@ -92,6 +98,7 @@ class _MilestonesTrackerScreenState extends State<MilestonesTrackerScreen> {
         MediaQuery(
           data: const MediaQueryData(size: Size(1080, 1920)),
           child: Material(
+            type: MaterialType.transparency,
             child: ShareableMilestoneCard(
               babyName: babyName,
               milestoneTitle: title,
@@ -115,11 +122,15 @@ class _MilestonesTrackerScreenState extends State<MilestonesTrackerScreen> {
             await Gal.putImage(path);
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Arritja u ruajt me sukses në galeri!')),
+                SnackBar(
+                  content: const Text('Arritja u ruajt me sukses në galeri! ✨'),
+                  backgroundColor: const Color(0xFF4CAF50),
+                  behavior: SnackBarBehavior.floating,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                ),
               );
             }
           } catch (e) {
-            debugPrint("SAVE ERROR (iOS/Android): $e");
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Dështoi ruajtja: Ju lutem kontrolloni lejet e galerisë.')),
@@ -136,7 +147,6 @@ class _MilestonesTrackerScreenState extends State<MilestonesTrackerScreen> {
         }
       }
     } catch (e) {
-      debugPrint("ACTION ERROR: $e");
       if (mounted) {
         if (Navigator.canPop(context)) Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gabim: ${e.toString()}')));
@@ -147,7 +157,10 @@ class _MilestonesTrackerScreenState extends State<MilestonesTrackerScreen> {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: BabyTheme.theme,
+      data: Theme.of(context).copyWith(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: kPrimary),
+      ),
       child: Stack(
         children: [
           StreamBuilder<DocumentSnapshot>(
@@ -162,22 +175,33 @@ class _MilestonesTrackerScreenState extends State<MilestonesTrackerScreen> {
               }
 
               return Scaffold(
-                appBar: AppBar(title: const Text('Arritjet e Bebes')),
-                body: StreamBuilder<List<MilestoneEntry>>(
-                  stream: _service.getMilestones(),
-                  builder: (context, snapshot) {
-                    final milestones = snapshot.data ?? [];
-                    return ListView.builder(
-                      padding: const EdgeInsets.all(24),
-                      itemCount: _milestonesData.length,
-                      itemBuilder: (context, index) {
-                        final data = _milestonesData[index];
-                        final entry = milestones.firstWhere((m) => m.title == data['title'], 
-                          orElse: () => MilestoneEntry(id: '', title: data['title'], category: data['cat']));
-                        return _buildMilestoneRow(data, entry, babyName);
+                backgroundColor: kBackground,
+                body: CustomScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  slivers: [
+                    _buildSliverAppBar(),
+                    StreamBuilder<List<MilestoneEntry>>(
+                      stream: _service.getMilestones(),
+                      builder: (context, snapshot) {
+                        final milestones = snapshot.data ?? [];
+                        
+                        return SliverPadding(
+                          padding: const EdgeInsets.fromLTRB(24, 8, 24, 100),
+                          sliver: SliverList(
+                            delegate: SliverChildBuilderDelegate(
+                              (context, index) {
+                                final data = _milestonesData[index];
+                                final entry = milestones.firstWhere((m) => m.title == data['title'], 
+                                  orElse: () => MilestoneEntry(id: '', title: data['title'], category: data['cat']));
+                                return _buildMilestoneCard(data, entry, babyName, index);
+                              },
+                              childCount: _milestonesData.length,
+                            ),
+                          ),
+                        );
                       },
-                    );
-                  },
+                    ),
+                  ],
                 ),
               );
             },
@@ -188,7 +212,7 @@ class _MilestonesTrackerScreenState extends State<MilestonesTrackerScreen> {
               confettiController: _confettiController,
               blastDirectionality: BlastDirectionality.explosive,
               shouldLoop: false,
-              colors: const [Colors.pink, Colors.blue, Colors.purple, Colors.yellow],
+              colors: const [kPrimary, Color(0xFF42A5F5), Colors.purple, kGold],
             ),
           ),
         ],
@@ -196,33 +220,156 @@ class _MilestonesTrackerScreenState extends State<MilestonesTrackerScreen> {
     );
   }
 
-  Widget _buildMilestoneRow(Map<String, dynamic> data, MilestoneEntry entry, String babyName) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: PremiumCard(
-        onTap: () => _showDetailSheet(data, entry, babyName),
-        child: Row(
-          children: [
-            Icon(entry.isCompleted ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, 
-              color: entry.isCompleted ? BabyTheme.success : Colors.grey.shade300,
-              size: 28,
+  Widget _buildSliverAppBar() {
+    return SliverAppBar(
+      expandedHeight: 180.0,
+      floating: false,
+      pinned: true,
+      backgroundColor: kBackground,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      leading: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: CircleAvatar(
+          backgroundColor: kWhite,
+          child: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: kTextDark, size: 20),
+            onPressed: () => Navigator.pop(context),
+          ),
+        ),
+      ),
+      flexibleSpace: FlexibleSpaceBar(
+        title: const Text(
+          'Timeline i Arritjeve',
+          style: TextStyle(
+            color: kTextDark,
+            fontWeight: FontWeight.w900,
+            fontSize: 22,
+            letterSpacing: -0.5,
+          ),
+        ),
+        centerTitle: false,
+        titlePadding: const EdgeInsets.only(left: 60, bottom: 20),
+        background: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [kPrimary.withOpacity(0.1), kBackground],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
             ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                right: -30,
+                top: 20,
+                child: Opacity(
+                  opacity: 0.1,
+                  child: Icon(Icons.auto_awesome_rounded, size: 180, color: kPrimary),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMilestoneCard(Map<String, dynamic> data, MilestoneEntry entry, String babyName, int index) {
+    final bool isCompleted = entry.isCompleted;
+    
+    return TweenAnimationBuilder(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: Duration(milliseconds: 400 + (index * 100)),
+      builder: (context, value, child) => Opacity(
+        opacity: value,
+        child: Transform.translate(
+          offset: Offset(0, 20 * (1 - value)),
+          child: child,
+        ),
+      ),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 20),
+        decoration: BoxDecoration(
+          color: kWhite,
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 15,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () => _showDetailSheet(data, entry, babyName),
+            borderRadius: BorderRadius.circular(28),
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Row(
                 children: [
-                  Text(data['title'], style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
-                  if (entry.isCompleted && entry.date != null)
-                    Text(
-                      DateFormat('dd MMMM yyyy', 'sq').format(entry.date!),
-                      style: TextStyle(color: BabyTheme.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+                  Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Container(
+                        width: 60,
+                        height: 60,
+                        decoration: BoxDecoration(
+                          color: isCompleted ? kPrimary.withOpacity(0.1) : kBackground,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          isCompleted ? Icons.stars_rounded : Icons.radio_button_unchecked_rounded,
+                          color: isCompleted ? kPrimary : kTextGrey.withOpacity(0.3),
+                          size: 32,
+                        ),
+                      ),
+                      if (isCompleted)
+                        Positioned(
+                          bottom: 0,
+                          right: 0,
+                          child: Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: const BoxDecoration(color: Color(0xFF4CAF50), shape: BoxShape.circle),
+                            child: const Icon(Icons.check, color: Colors.white, size: 10),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(width: 18),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          data['title'],
+                          style: TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 16,
+                            color: isCompleted ? kTextDark : kTextDark.withOpacity(0.6),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        if (isCompleted && entry.date != null)
+                          Text(
+                            DateFormat('dd MMM yyyy', 'sq').format(entry.date!),
+                            style: const TextStyle(color: kPrimary, fontSize: 12, fontWeight: FontWeight.w800),
+                          )
+                        else
+                          Text(
+                            'Rreth muajit ${data['age']}',
+                            style: TextStyle(color: kTextGrey.withOpacity(0.8), fontSize: 12, fontWeight: FontWeight.w600),
+                          ),
+                      ],
                     ),
+                  ),
+                  Icon(Icons.arrow_forward_ios_rounded, color: kTextGrey.withOpacity(0.3), size: 16),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: Colors.grey),
-          ],
+          ),
         ),
       ),
     );
@@ -233,148 +380,121 @@ class _MilestonesTrackerScreenState extends State<MilestonesTrackerScreen> {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (context) => TweenAnimationBuilder<double>(
-        duration: const Duration(milliseconds: 500),
-        tween: Tween(begin: 0.0, end: 1.0),
-        curve: Curves.easeOutBack,
-        builder: (context, value, child) {
-          return Transform.scale(
-            scale: (0.8 + (0.2 * value)).clamp(0.0, 2.0),
-            child: Opacity(
-              opacity: value.clamp(0.0, 1.0),
-              child: child,
-            ),
-          );
-        },
-        child: GlassCard(
-          borderRadius: 32,
-          padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom + 32, left: 24, right: 24, top: 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2))),
-              const SizedBox(height: 24),
-              Image.asset(
-                getMilestoneImage(data['title']),
-                height: 220,
-                fit: BoxFit.contain,
+      builder: (context) => Container(
+        decoration: const BoxDecoration(
+          color: kWhite,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(40)),
+        ),
+        padding: EdgeInsets.fromLTRB(24, 12, 24, MediaQuery.of(context).padding.bottom + 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(width: 40, height: 4, decoration: BoxDecoration(color: kTextGrey.withOpacity(0.2), borderRadius: BorderRadius.circular(10))),
+            const SizedBox(height: 32),
+            Container(
+              height: 200,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: kBackground,
+                borderRadius: BorderRadius.circular(32),
               ),
-              const SizedBox(height: 24),
-              if (entry.isCompleted)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: BabyTheme.primary.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.emoji_events_rounded, color: Colors.orange, size: 18),
-                      const SizedBox(width: 8),
-                      Text(
-                        "🏆 ARRITJE E ZBULLUAR",
-                        style: TextStyle(
-                          color: BabyTheme.primary,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 11,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
-                    ],
-                  ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(32),
+                child: Image.asset(getMilestoneImage(data['title']), fit: BoxFit.contain),
+              ),
+            ),
+            const SizedBox(height: 32),
+            if (entry.isCompleted)
+              Container(
+                margin: const EdgeInsets.only(bottom: 20),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                decoration: BoxDecoration(
+                  color: kGold.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(100),
+                  border: Border.all(color: kGold.withOpacity(0.2)),
                 ),
-              const SizedBox(height: 12),
-              Text(data['title'], style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
-              const SizedBox(height: 12),
-              Text(data['tip'], textAlign: TextAlign.center, style: TextStyle(color: BabyTheme.textSecondary, height: 1.5, fontSize: 15)),
-              const SizedBox(height: 32),
-              if (entry.isCompleted) ...[
-                ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.pop(context);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => StoryGeneratorScreen(
-                          title: entry.title,
-                          category: entry.category,
-                          babyName: babyName,
-                          date: entry.date ?? DateTime.now(),
-                          existingAiStory: entry.aiStory,
-                          onStoryGenerated: (story) {
-                            _service.updateMilestone(MilestoneEntry(
-                              id: entry.id,
-                              title: entry.title,
-                              category: entry.category,
-                              isCompleted: entry.isCompleted,
-                              date: entry.date,
-                              notes: entry.notes,
-                              aiStory: story,
-                            ));
-                          },
-                        ),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.auto_awesome_rounded, color: Colors.white),
-                  label: const Text('KRIJO STORY PREMIUM', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: BabyTheme.primary,
-                    minimumSize: const Size(double.infinity, 60),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  onPressed: () {
-                    Navigator.pop(context);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => const AddBabyMemoryScreen()),
-                    );
-                  },
-                  icon: const Icon(Icons.book_rounded, color: BabyTheme.primary),
-                  label: const Text('SHTO NË LIBRIN E KUJTIMEVE', style: TextStyle(fontWeight: FontWeight.bold)),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(double.infinity, 60),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Row(
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => _handleImageAction(babyName, entry.title, entry.date ?? DateTime.now(), entry.category, false),
-                        icon: const Icon(Icons.share_rounded),
-                        label: const Text('SHPËRNDAJE'),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => _handleImageAction(babyName, entry.title, entry.date ?? DateTime.now(), entry.category, true),
-                        icon: const Icon(Icons.save_alt_rounded),
-                        label: const Text('RUAJ'),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                        ),
-                      ),
-                    ),
+                    Icon(Icons.workspace_premium_rounded, color: kGold, size: 18),
+                    SizedBox(width: 8),
+                    Text("MOMENT I ARRRITUR", style: TextStyle(color: kGold, fontWeight: FontWeight.w900, fontSize: 11, letterSpacing: 1)),
                   ],
                 ),
-                const SizedBox(height: 24),
-              ],
-              SwitchListTile.adaptive(
-                title: const Text('Shëno si të arritur', style: TextStyle(fontWeight: FontWeight.w800)),
+              ),
+            Text(data['title'], style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5)),
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Text(data['tip'], textAlign: TextAlign.center, style: TextStyle(color: kTextGrey, height: 1.6, fontSize: 15, fontWeight: FontWeight.w500)),
+            ),
+            const SizedBox(height: 40),
+            
+            if (entry.isCompleted) ...[
+              _buildActionButton(
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => StoryGeneratorScreen(
+                        title: entry.title,
+                        category: entry.category,
+                        babyName: babyName,
+                        date: entry.date ?? DateTime.now(),
+                        existingAiStory: entry.aiStory,
+                        onStoryGenerated: (story) {
+                          _service.updateMilestone(MilestoneEntry(
+                            id: entry.id,
+                            title: entry.title,
+                            category: entry.category,
+                            isCompleted: entry.isCompleted,
+                            date: entry.date,
+                            notes: entry.notes,
+                            aiStory: story,
+                          ));
+                        },
+                      ),
+                    ),
+                  );
+                },
+                icon: Icons.auto_awesome_rounded,
+                label: 'KRIJO STORY PREMIUM ✨',
+                isPrimary: true,
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildActionButton(
+                      onTap: () => _handleImageAction(babyName, entry.title, entry.date ?? DateTime.now(), entry.category, false),
+                      icon: Icons.share_rounded,
+                      label: 'SHPËRNDAJE',
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _buildActionButton(
+                      onTap: () => _handleImageAction(babyName, entry.title, entry.date ?? DateTime.now(), entry.category, true),
+                      icon: Icons.save_alt_rounded,
+                      label: 'RUAJ',
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 32),
+            ],
+            
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: kBackground,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: SwitchListTile.adaptive(
+                title: const Text('Shëno si të arritur', style: TextStyle(fontWeight: FontWeight.w900, color: kTextDark)),
                 value: entry.isCompleted,
-                activeColor: BabyTheme.primary,
+                activeColor: kPrimary,
                 onChanged: (val) {
                   final updated = MilestoneEntry(
                     id: entry.id,
@@ -393,22 +513,20 @@ class _MilestonesTrackerScreenState extends State<MilestonesTrackerScreen> {
                   
                   if (val) {
                     _confettiController.play();
-                    // Close the sheet before showing SnackBar
                     Navigator.pop(context);
-                    
-                    // Delay SnackBar slightly to ensure sheet is gone
                     Future.delayed(const Duration(milliseconds: 300), () {
                       if (!mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: const Text('Urime! Dëshironi ta ruani këtë arritje në Librin e Kujtimeve?'),
+                          content: const Text('Urime! Arritja u ruajt me sukses! 🎉'),
+                          behavior: SnackBarBehavior.floating,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          backgroundColor: const Color(0xFF4CAF50),
                           action: SnackBarAction(
-                            label: 'PO',
+                            label: 'LIBRIN E KUJTIMEVE',
+                            textColor: Colors.white,
                             onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(builder: (context) => const AddBabyMemoryScreen()),
-                              );
+                              Navigator.push(context, MaterialPageRoute(builder: (context) => const AddBabyMemoryScreen()));
                             },
                           ),
                         ),
@@ -417,11 +535,43 @@ class _MilestonesTrackerScreenState extends State<MilestonesTrackerScreen> {
                   } else {
                     Navigator.pop(context);
                   }
-                  
-                  _adService.showInterstitial();
+                  _adService.showInterstitialAd();
                 },
               ),
-            ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActionButton({required VoidCallback onTap, required IconData icon, required String label, bool isPrimary = false}) {
+    return Container(
+      height: 60,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: isPrimary ? [BoxShadow(color: kPrimary.withOpacity(0.3), blurRadius: 15, offset: const Offset(0, 8))] : [],
+      ),
+      child: ElevatedButton.icon(
+        onPressed: onTap,
+        icon: Icon(icon, color: isPrimary ? Colors.white : kPrimary, size: 20),
+        label: Text(
+          label,
+          style: TextStyle(
+            fontWeight: FontWeight.w900,
+            fontSize: 14,
+            color: isPrimary ? Colors.white : kPrimary,
+            letterSpacing: 0.5,
+          ),
+        ),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: isPrimary ? kPrimary : kWhite,
+          foregroundColor: isPrimary ? kWhite : kPrimary,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: isPrimary ? BorderSide.none : const BorderSide(color: kPrimary, width: 1.5),
           ),
         ),
       ),
