@@ -12,7 +12,7 @@ class AINutritionService {
     required String language,
   }) async {
     final model = GenerativeModel(
-      model: 'gemini-flash-latest',
+      model: 'gemini-2.5-flash',
       apiKey: _apiKey,
       generationConfig: GenerationConfig(
         responseMimeType: 'application/json',
@@ -38,7 +38,7 @@ class AINutritionService {
     int? week,
   }) async {
     final model = GenerativeModel(
-      model: 'gemini-flash-latest',
+      model: 'gemini-2.5-flash',
       apiKey: _apiKey,
     );
 
@@ -66,7 +66,7 @@ class AINutritionService {
     required String language,
   }) async {
     final model = GenerativeModel(
-      model: 'gemini-flash-latest',
+      model: 'gemini-2.5-flash',
       apiKey: _apiKey,
       generationConfig: GenerationConfig(
         responseMimeType: 'application/json',

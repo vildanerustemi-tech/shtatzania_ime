@@ -63,7 +63,7 @@ Future<String> generateText(String prompt) async {
   final googleAI = FirebaseAI.googleAI(auth: FirebaseAuth.instance);
   
   // Use the latest Gemini Flash model
-  final model = googleAI.generativeModel(model: 'gemini-flash-latest');
+  final model = googleAI.generativeModel(model: 'gemini-2.5-flash');
 
   final response = await model.generateContent([Content.text(prompt)]);
   return response.text ?? 'No response';

@@ -26,12 +26,17 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   AudioPlayer? _player;
   Timer? _stopTimer;
-  bool _hasPlayedInThisSession = false;
+  
+  // Duke e bërë static, kjo vlerë ruhet në memorie gjatë gjithë sesionit të app-it
+  // dhe nuk resetohet kur navigojmë mes faqeve.
+  static bool _hasPlayedInThisSession = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    
+    // Luaj audion vetëm nëse nuk është luajtur ende në këtë hapje të aplikacionit
     if (!_hasPlayedInThisSession) {
       _playWelcomeAudio();
     }

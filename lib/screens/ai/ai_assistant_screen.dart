@@ -7,6 +7,7 @@ import 'package:shtatzania_ime_new/widgets/chat_bubble.dart';
 import 'package:shtatzania_ime_new/widgets/typing_bubble.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
 import 'package:shtatzania_ime_new/widgets/ai_disclaimer_popup.dart';
+import 'package:shtatzania_ime_new/services/ad_service.dart';
 
 class AIAssistantScreen extends StatefulWidget {
   final int? week;
@@ -112,6 +113,10 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
         'text': response,
         'createdAt': FieldValue.serverTimestamp(),
       });
+      
+      // Optimizimi: Shfaq reklamen pas pergjigjes se AI (sipas rregullit te frekuences)
+      AdService().showInterstitialAd();
+      
     } catch (e) {
       debugPrint("Chat Logic Error: $e");
       if (mounted) {
@@ -185,7 +190,6 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
           child: Column(
             children: [
               _buildMedicalDisclaimerBanner(),
-              const BannerAdWidget(),
               Expanded(
                 child: user == null
                     ? const Center(child: Text("Ju lutem hyni në llogari"))
@@ -232,6 +236,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
             ],
           ),
         ),
+        bottomNavigationBar: const BannerAdWidget(),
       ),
     );
   }
@@ -322,7 +327,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
 
   Widget _buildBottomArea() {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 12), // Reduktuar padding-un e poshtem sepse kemi Banner poshte
       decoration: BoxDecoration(
         color: kWhite,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),

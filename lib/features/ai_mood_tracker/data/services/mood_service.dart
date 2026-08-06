@@ -13,7 +13,7 @@ class MoodService {
     required String language,
   }) async {
     final model = GenerativeModel(
-      model: 'gemini-flash-latest',
+      model: 'gemini-2.5-flash',
       apiKey: _apiKey,
     );
 

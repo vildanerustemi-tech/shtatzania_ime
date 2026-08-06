@@ -8,7 +8,7 @@ class AIMemoryService {
 
   GenerativeModel _getModel({bool isFlash = true}) {
     return GenerativeModel(
-      model: isFlash ? 'gemini-2.5-flash' : 'gemini-2.5-pro',
+      model: isFlash ? 'gemini-2.5-flash' : 'gemini-2.5-flash',
       apiKey: _apiKey,
       generationConfig: GenerationConfig(
         temperature: 0.7,

@@ -13,7 +13,7 @@ class DailyCoachService {
 
   GenerativeModel _getModel() {
     return GenerativeModel(
-      model: 'gemini-1.5-flash',
+      model: 'gemini-2.5-flash',
       apiKey: AppConfig.geminiApiKey,
       generationConfig: GenerationConfig(
         temperature: 0.2, // Lower temperature for more stable JSON

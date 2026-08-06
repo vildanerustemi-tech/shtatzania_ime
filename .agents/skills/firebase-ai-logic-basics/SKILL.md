@@ -94,7 +94,7 @@ See [App Check with reCAPTCHA Enterprise](https://firebase.google.com/docs/app-c
 
 ### Remote Config
 
-Consider that you do not need to hardcode model names (e.g., `gemini-flash-lite-latest`). Use Firebase Remote Config to update model versions dynamically without deploying new client code.  See [Changing model names remotely](https://firebase.google.com/docs/ai-logic/change-model-name-remotely.md.txt) 
+Consider that you do not need to hardcode model names (e.g., `gemini-2.5-flashe-lite`). Use Firebase Remote Config to update model versions dynamically without deploying new client code.  See [Changing model names remotely](https://firebase.google.com/docs/ai-logic/change-model-name-remotely.md.txt) 
 
 
 > [!WARNING]
@@ -108,7 +108,7 @@ Consider that you do not need to hardcode model names (e.g., `gemini-flash-lite-
 | iOS (Swift) | Gemini Developer API | [ios_setup.md](references/ios_setup.md) |
 | Flutter (Dart) | Gemini Developer API | [flutter_setup.md](references/flutter_setup.md) |
 
-**Always use the most recent version of Gemini (gemini-flash-latest) unless another model is requested by the docs or the user. DO NOT USE gemini-1.5-flash. **
+**Always use the most recent version of Gemini (gemini-2.5-flash) unless another model is requested by the docs or the user. DO NOT USE gemini-1.5-flash. **
 
 ## References
 

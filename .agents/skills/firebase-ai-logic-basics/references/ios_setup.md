@@ -10,7 +10,7 @@ import FirebaseAILogic
 let ai = FirebaseAI.firebaseAI()
 
 // Specify a model that's appropriate for your use case.
-let model = ai.generativeModel(modelName: "gemini-flash-latest")
+let model = ai.generativeModel(modelName: "gemini-2.5-flash")
 ```
 
 ## 2. SwiftUI Integration (Best Practices)
@@ -27,7 +27,7 @@ import FirebaseAILogic
 @Observable
 final class AIViewModel {
     // Initialize lazily to ensure FirebaseApp is configured first
-    private lazy var model = FirebaseAI.firebaseAI().generativeModel(modelName: "gemini-flash-latest")
+    private lazy var model = FirebaseAI.firebaseAI().generativeModel(modelName: "gemini-2.5-flash")
     
     var responseText: String = ""
     var isFetching: Bool = false
@@ -85,7 +85,7 @@ let safetySettings = [
 ]
 
 let model = FirebaseAI.firebaseAI().generativeModel(
-  modelName: "gemini-flash-latest",
+  modelName: "gemini-2.5-flash",
   safetySettings: safetySettings
 )
 ```
@@ -129,7 +129,7 @@ let getStockPriceTool = Tool(functionDeclarations: [
 ])
 
 let model = FirebaseAI.firebaseAI().generativeModel(
-  modelName: "gemini-flash-latest",
+  modelName: "gemini-2.5-flash\",
   tools: [getStockPriceTool]
 )
 
