@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:intl/intl.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
-import '../../../../theme/baby_theme.dart';
-import '../../../../widgets/premium_widgets.dart';
 import '../../domain/entities/hospital_bag_item.dart';
 import '../controllers/hospital_bag_controller.dart';
 import 'hospital_bag_onboarding_screen.dart';
@@ -35,8 +33,8 @@ class _HospitalBagMainScreenState extends State<HospitalBagMainScreen> {
     }
   }
 
-  void _shareChecklist(HospitalBagChecklist checklist) {
-    String text = 'Lista ime e çantës së spitalit (Përgatitja: ${(checklist.progress * 100).toInt()}%)\n\n';
+  void _shareChecklist(HospitalBagChecklist checklist, AppLocalizations l10n) {
+    String text = '${l10n.hospitalBagShareTitle((checklist.progress * 100).toInt())}\n\n';
     for (var cat in checklist.categories) {
       text += '📍 ${cat.title}\n';
       for (var item in cat.items) {
@@ -44,12 +42,13 @@ class _HospitalBagMainScreenState extends State<HospitalBagMainScreen> {
       }
       text += '\n';
     }
-    text += 'Gjetur me ndihmën e AI në aplikacionin "Shtatzania Ime".';
+    text += l10n.shoppingShareFooter;
     Share.share(text);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Theme(
       data: Theme.of(context).copyWith(
         useMaterial3: true,
@@ -66,9 +65,13 @@ class _HospitalBagMainScreenState extends State<HospitalBagMainScreen> {
           backgroundColor: Colors.transparent,
           elevation: 0,
           scrolledUnderElevation: 0,
-          title: const Text(
-            'Çanta e Spitalit',
-            style: TextStyle(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: kTextDark, size: 20),
+            onPressed: () => Navigator.pop(context),
+          ),
+          title: Text(
+            l10n.hospitalBagTitle,
+            style: const TextStyle(
               color: kTextDark,
               fontWeight: FontWeight.w900,
               fontSize: 24,
@@ -81,7 +84,7 @@ class _HospitalBagMainScreenState extends State<HospitalBagMainScreen> {
               builder: (context, controller, child) {
                 if (controller.checklist == null) return const SizedBox.shrink();
                 return IconButton(
-                  onPressed: () => _shareChecklist(controller.checklist!),
+                  onPressed: () => _shareChecklist(controller.checklist!, l10n),
                   icon: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
@@ -94,7 +97,7 @@ class _HospitalBagMainScreenState extends State<HospitalBagMainScreen> {
               },
             ),
             IconButton(
-              onPressed: () => _showResetConfirmation(),
+              onPressed: () => _showResetConfirmation(l10n),
               icon: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
@@ -103,7 +106,7 @@ class _HospitalBagMainScreenState extends State<HospitalBagMainScreen> {
                 ),
                 child: const Icon(Icons.refresh_rounded, color: kTextDark, size: 20),
               ),
-              tooltip: 'Rifillo listën',
+              tooltip: l10n.hospitalBagResetTooltip,
             ),
             const SizedBox(width: 8),
           ],
@@ -113,11 +116,11 @@ class _HospitalBagMainScreenState extends State<HospitalBagMainScreen> {
             final checklist = controller.checklist;
 
             if (controller.isLoading) {
-              return _buildLoadingState();
+              return _buildLoadingState(l10n);
             }
 
             if (checklist == null) {
-              return _buildEmptyState();
+              return _buildEmptyState(l10n);
             }
 
             return CustomScrollView(
@@ -127,18 +130,18 @@ class _HospitalBagMainScreenState extends State<HospitalBagMainScreen> {
                   padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
                   sliver: SliverList(
                     delegate: SliverChildListDelegate([
-                      _buildHeaderInfo(checklist),
+                      _buildHeaderInfo(checklist, l10n),
                       const SizedBox(height: 24),
-                      _buildProgressCard(checklist),
+                      _buildProgressCard(checklist, l10n),
                       const SizedBox(height: 32),
-                      _buildAIRecommendationCard(),
+                      _buildAIRecommendationCard(l10n),
                       const SizedBox(height: 32),
                     ]),
                   ),
                 ),
                 ...checklist.categories.map((cat) => SliverPadding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
-                  sliver: _buildCategorySection(cat),
+                  sliver: _buildCategorySection(cat, l10n),
                 )),
                 const SliverToBoxAdapter(child: SizedBox(height: 100)),
               ],
@@ -150,46 +153,65 @@ class _HospitalBagMainScreenState extends State<HospitalBagMainScreen> {
     );
   }
 
-  void _showResetConfirmation() {
+  void _showResetConfirmation(AppLocalizations l10n) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: const Text('Rifillo Listën?', style: TextStyle(fontWeight: FontWeight.w900)),
-        content: const Text('Kjo do të fshijë progresin aktual dhe do t\'ju lejojë të gjeneroni një listë të re me AI.'),
+        title: Text(l10n.hospitalBagResetTitle, style: const TextStyle(fontWeight: FontWeight.w900)),
+        content: Text(l10n.hospitalBagResetDesc),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('ANULO', style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w700)),
+            child: Text(l10n.anulo.toUpperCase(), style: const TextStyle(color: kTextGrey, fontWeight: FontWeight.w700)),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(context);
-              Navigator.push(
+              Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(builder: (context) => const HospitalBagOnboardingScreen()),
               );
             },
-            child: const Text('RIFILLONI', style: TextStyle(color: kPrimary, fontWeight: FontWeight.w900)),
+            child: Text(l10n.hospitalBagRestartBtn, style: const TextStyle(color: kPrimary, fontWeight: FontWeight.w900)),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildHeaderInfo(HospitalBagChecklist checklist) {
+  Widget _buildHeaderInfo(HospitalBagChecklist checklist, AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            _buildInfoChip(checklist.deliveryType, Icons.child_friendly_rounded, const Color(0xFF42A5F5)),
-            const SizedBox(width: 10),
-            _buildInfoChip(checklist.season, Icons.wb_sunny_rounded, const Color(0xFFFFA726)),
-          ],
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              _buildInfoChip(_getLocalizedDeliveryType(checklist.deliveryType, l10n), Icons.child_friendly_rounded, const Color(0xFF42A5F5)),
+              const SizedBox(width: 10),
+              _buildInfoChip(_getLocalizedSeason(checklist.season, l10n), Icons.wb_sunny_rounded, const Color(0xFFFFA726)),
+            ],
+          ),
         ),
       ],
     );
+  }
+
+  String _getLocalizedDeliveryType(String type, AppLocalizations l10n) {
+    final t = type.toLowerCase();
+    if (t.contains('natyrale') || t.contains('natural')) return l10n.deliveryNatural;
+    if (t.contains('c-section') || t.contains('operacion')) return l10n.deliveryCSection;
+    return l10n.deliveryNotDecided;
+  }
+
+  String _getLocalizedSeason(String season, AppLocalizations l10n) {
+    final s = season.toLowerCase();
+    if (s.contains('pranver') || s.contains('spring')) return l10n.seasonSpring;
+    if (s.contains('verë') || s.contains('summer')) return l10n.seasonSummer;
+    if (s.contains('vjesht') || s.contains('autumn')) return l10n.seasonAutumn;
+    if (s.contains('dimër') || s.contains('winter')) return l10n.seasonWinter;
+    return season;
   }
 
   Widget _buildInfoChip(String label, IconData icon, Color color) {
@@ -200,6 +222,7 @@ class _HospitalBagMainScreenState extends State<HospitalBagMainScreen> {
         borderRadius: BorderRadius.circular(100),
       ),
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 14, color: color),
           const SizedBox(width: 6),
@@ -212,7 +235,7 @@ class _HospitalBagMainScreenState extends State<HospitalBagMainScreen> {
     );
   }
 
-  Widget _buildProgressCard(HospitalBagChecklist checklist) {
+  Widget _buildProgressCard(HospitalBagChecklist checklist, AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
@@ -245,9 +268,9 @@ class _HospitalBagMainScreenState extends State<HospitalBagMainScreen> {
                     '${(checklist.progress * 100).toInt()}%',
                     style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 20, color: kTextDark),
                   ),
-                  const Text(
-                    'GATI',
-                    style: TextStyle(fontSize: 8, fontWeight: FontWeight.w900, color: kPrimary, letterSpacing: 1),
+                  Text(
+                    l10n.hospitalBagReady,
+                    style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w900, color: kPrimary, letterSpacing: 1),
                   ),
                 ],
               ),
@@ -258,16 +281,16 @@ class _HospitalBagMainScreenState extends State<HospitalBagMainScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Gatishmëria',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+                Text(
+                  l10n.hospitalBagReadiness,
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  checklist.progress >= 1.0 
-                    ? 'Ju jeni 100% e përgatitur për spitalin! 🎉'
-                    : 'Keni ende edhe pak produkte për të përfunduar.',
-                  style: TextStyle(fontSize: 13, color: kTextGrey, fontWeight: FontWeight.w500, height: 1.4),
+                  checklist.progress >= 1.0
+                    ? l10n.hospitalBagSuccess
+                    : l10n.hospitalBagPending,
+                  style: const TextStyle(fontSize: 13, color: kTextGrey, fontWeight: FontWeight.w500, height: 1.4),
                 ),
               ],
             ),
@@ -277,7 +300,7 @@ class _HospitalBagMainScreenState extends State<HospitalBagMainScreen> {
     );
   }
 
-  Widget _buildAIRecommendationCard() {
+  Widget _buildAIRecommendationCard(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -289,22 +312,22 @@ class _HospitalBagMainScreenState extends State<HospitalBagMainScreen> {
         borderRadius: BorderRadius.circular(kCardRadius),
         border: Border.all(color: const Color(0xFFE1BEE7).withOpacity(0.5)),
       ),
-      child: const Row(
+      child: Row(
         children: [
-          Icon(Icons.auto_awesome_rounded, color: Color(0xFF7E57C2), size: 32),
-          SizedBox(width: 20),
+          const Icon(Icons.auto_awesome_rounded, color: Color(0xFF7E57C2), size: 32),
+          const SizedBox(width: 20),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'KËSHILLË AI',
-                  style: TextStyle(fontWeight: FontWeight.w900, fontSize: 11, color: Color(0xFF7E57C2), letterSpacing: 1.2),
+                  l10n.hospitalBagAiTip,
+                  style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 11, color: Color(0xFF7E57C2), letterSpacing: 1.2),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(
-                  'Mbani çantën në një vend lehtësisht të arritshëm dhe njoftoni partnerin tuaj.',
-                  style: TextStyle(fontSize: 14, height: 1.4, color: Color(0xFF4527A0), fontWeight: FontWeight.w600),
+                  l10n.hospitalBagAiTipDesc,
+                  style: const TextStyle(fontSize: 14, height: 1.4, color: Color(0xFF4527A0), fontWeight: FontWeight.w600),
                 ),
               ],
             ),
@@ -314,7 +337,7 @@ class _HospitalBagMainScreenState extends State<HospitalBagMainScreen> {
     );
   }
 
-  Widget _buildCategorySection(HospitalBagCategory category) {
+  Widget _buildCategorySection(HospitalBagCategory category, AppLocalizations l10n) {
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(
@@ -324,9 +347,13 @@ class _HospitalBagMainScreenState extends State<HospitalBagMainScreen> {
               children: [
                 _getCategoryIcon(category.title),
                 const SizedBox(width: 12),
-                Text(
-                  category.title.toUpperCase(),
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: kPrimary, letterSpacing: 1.5),
+                Expanded(
+                  child: Text(
+                    category.title.toUpperCase(),
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: kPrimary, letterSpacing: 1.5),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),
@@ -334,7 +361,7 @@ class _HospitalBagMainScreenState extends State<HospitalBagMainScreen> {
         ),
         SliverList(
           delegate: SliverChildBuilderDelegate(
-            (context, index) => _buildChecklistItem(category.title, category.items[index]),
+            (context, index) => _buildChecklistItem(category.title, category.items[index], l10n),
             childCount: category.items.length,
           ),
         ),
@@ -346,17 +373,17 @@ class _HospitalBagMainScreenState extends State<HospitalBagMainScreen> {
     IconData icon;
     Color color;
     final lowerTitle = title.toLowerCase();
-    
-    if (lowerTitle.contains('bebi')) {
+
+    if (lowerTitle.contains('bebi') || lowerTitle.contains('baby')) {
       icon = Icons.child_care_rounded;
       color = const Color(0xFF42A5F5);
-    } else if (lowerTitle.contains('nëna')) {
+    } else if (lowerTitle.contains('nëna') || lowerTitle.contains('mother') || lowerTitle.contains('mami')) {
       icon = Icons.pregnant_woman_rounded;
       color = kPrimary;
-    } else if (lowerTitle.contains('dokument')) {
+    } else if (lowerTitle.contains('dokument') || lowerTitle.contains('document')) {
       icon = Icons.description_rounded;
       color = const Color(0xFF7E57C2);
-    } else if (lowerTitle.contains('higjien')) {
+    } else if (lowerTitle.contains('higjien') || lowerTitle.contains('hygiene')) {
       icon = Icons.clean_hands_rounded;
       color = const Color(0xFF26C6DA);
     } else {
@@ -371,7 +398,7 @@ class _HospitalBagMainScreenState extends State<HospitalBagMainScreen> {
     );
   }
 
-  Widget _buildChecklistItem(String categoryTitle, HospitalBagItem item) {
+  Widget _buildChecklistItem(String categoryTitle, HospitalBagItem item, AppLocalizations l10n) {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       margin: const EdgeInsets.only(bottom: 12),
@@ -425,7 +452,7 @@ class _HospitalBagMainScreenState extends State<HospitalBagMainScreen> {
                           child: Text(
                             item.description,
                             style: TextStyle(
-                              fontSize: 13, 
+                              fontSize: 13,
                               color: item.isCompleted ? kTextGrey.withOpacity(0.4) : kTextGrey,
                               fontWeight: FontWeight.w500,
                             ),
@@ -441,9 +468,9 @@ class _HospitalBagMainScreenState extends State<HospitalBagMainScreen> {
                       color: Colors.red.shade50,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Text(
-                      'KYÇE',
-                      style: TextStyle(color: Colors.redAccent, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 0.5),
+                    child: Text(
+                      l10n.hospitalBagEssential,
+                      style: const TextStyle(color: Colors.redAccent, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 0.5),
                     ),
                   ),
               ],
@@ -454,28 +481,28 @@ class _HospitalBagMainScreenState extends State<HospitalBagMainScreen> {
     );
   }
 
-  Widget _buildLoadingState() {
+  Widget _buildLoadingState(AppLocalizations l10n) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const CircularProgressIndicator(color: kPrimary, strokeWidth: 3),
           const SizedBox(height: 32),
-          const Text(
-            'AI po përgatit listën...',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+          Text(
+            l10n.hospitalBagPreparing,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
           ),
           const SizedBox(height: 8),
           Text(
-            'Personalizimi sipas stinës dhe lindjes',
-            style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w600, fontSize: 15),
+            l10n.hospitalBagPersonalizing,
+            style: const TextStyle(color: kTextGrey, fontWeight: FontWeight.w600, fontSize: 15),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(AppLocalizations l10n) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(40.0),
@@ -488,15 +515,15 @@ class _HospitalBagMainScreenState extends State<HospitalBagMainScreen> {
               child: const Icon(Icons.shopping_bag_rounded, size: 64, color: Color(0xFFF8DCE8)),
             ),
             const SizedBox(height: 32),
-            const Text(
-              'Çanta e spitalit është bosh',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+            Text(
+              l10n.hospitalBagEmptyTitle,
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
             ),
             const SizedBox(height: 12),
             Text(
-              'Lejoni AI të gjenerojë një listë të personalizuar të gjithçkaje që ju nevojitet për veten dhe bebin.',
+              l10n.hospitalBagEmptyDesc,
               textAlign: TextAlign.center,
-              style: TextStyle(color: kTextGrey, fontSize: 15, height: 1.5, fontWeight: FontWeight.w500),
+              style: const TextStyle(color: kTextGrey, fontSize: 15, height: 1.5, fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 40),
             SizedBox(
@@ -504,7 +531,7 @@ class _HospitalBagMainScreenState extends State<HospitalBagMainScreen> {
               height: 60,
               child: ElevatedButton(
                 onPressed: () {
-                  Navigator.push(
+                  Navigator.pushReplacement(
                     context,
                     MaterialPageRoute(builder: (context) => const HospitalBagOnboardingScreen()),
                   );
@@ -516,7 +543,7 @@ class _HospitalBagMainScreenState extends State<HospitalBagMainScreen> {
                   elevation: 5,
                   shadowColor: kPrimary.withOpacity(0.3),
                 ),
-                child: const Text('KRIJO LISTËN ME AI', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1)),
+                child: Text(l10n.hospitalBagCreateBtn, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1)),
               ),
             ),
           ],

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:shtatzania_ime_new/screens/onboarding_screen.dart';
+
 import 'package:shtatzania_ime_new/screens/main_navigation_screen.dart';
 import 'package:shtatzania_ime_new/screens/auth/signup_screen.dart';
 import 'package:shtatzania_ime_new/screens/auth/login_screen.dart';

@@ -2,16 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
 import 'package:shtatzania_ime_new/services/ad_service.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class ExercisesScreen extends StatelessWidget {
   const ExercisesScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        title: const Text('Ushtrime'),
+        title: Text(l10n.exercises),
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
@@ -23,23 +25,23 @@ class ExercisesScreen extends StatelessWidget {
               padding: const EdgeInsets.all(24.0),
               children: [
                 _buildExerciseCard(
-                  'Ecja',
-                  'Një nga ushtrimet më të mira dhe më të sigurta gjatë gjithë shtatzënisë.',
+                  l10n.exerciseWalkingTitle,
+                  l10n.exerciseWalkingDesc,
                   Icons.directions_walk_rounded,
                 ),
                 _buildExerciseCard(
-                  'Yoga për Shtatzëni',
-                  'Ndihmon në fleksibilitet, frymëmarrje dhe reduktimin e stresit.',
+                  l10n.exerciseYogaTitle,
+                  l10n.exerciseYogaDesc,
                   Icons.self_improvement_rounded,
                 ),
                 _buildExerciseCard(
-                  'Noti',
-                  'I mrekullueshëm sepse uji mban peshën tuaj dhe nuk ka presion mbi nyjet.',
+                  l10n.exerciseSwimmingTitle,
+                  l10n.exerciseSwimmingDesc,
                   Icons.pool_rounded,
                 ),
                 _buildExerciseCard(
-                  'Ushtrimet Kegel',
-                  'Forcojnë muskujt e pelvikut, shumë të rëndësishme për lindjen.',
+                  l10n.exerciseKegelTitle,
+                  l10n.exerciseKegelDesc,
                   Icons.fitness_center_rounded,
                 ),
               ],

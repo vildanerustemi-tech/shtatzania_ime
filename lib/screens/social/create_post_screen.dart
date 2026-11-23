@@ -4,7 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:shtatzania_ime_new/services/ai_service.dart';
 import 'package:shtatzania_ime_new/services/social_service.dart';
 import 'package:shtatzania_ime_new/theme/baby_theme.dart';
-import 'package:shtatzania_ime_new/widgets/premium_widgets.dart';
+
 import 'package:firebase_auth/firebase_auth.dart';
 class CreatePostScreen extends StatefulWidget {
   const CreatePostScreen({super.key});
@@ -14,11 +14,14 @@ class CreatePostScreen extends StatefulWidget {
 }
 
 class _CreatePostScreenState extends State<CreatePostScreen> {
+  bool get _english => Localizations.localeOf(context).languageCode == 'en';
+  String _t(String sq, String en) => _english ? en : sq;
+
   final TextEditingController _captionController = TextEditingController();
   final ImagePicker _picker = ImagePicker();
   final AIService _aiService = AIService();
   final SocialService _socialService = SocialService();
-  
+
   File? _selectedFile;
   bool _isLoading = false;
   bool _isGeneratingAI = false;
@@ -40,7 +43,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   Future<void> _generateAICaption() async {
     setState(() => _isGeneratingAI = true);
     final suggestion = await _aiService.getResponse(
-      "Krijo një mbishkrim (caption) emocional dhe të shkurtër për një foto të bebit tim në Instagram. Vetëm 2 fjali.",
+      _t('Krijo një mbishkrim (caption) emocional dhe të shkurtër për një foto të bebit tim në Instagram. Vetëm 2 fjali.', 'Create a short, emotional Instagram caption for a photo of my baby. Only 2 sentences. Respond in English.'),
     );
     setState(() {
       _captionController.text = suggestion;
@@ -54,7 +57,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
 
     if (_selectedFile == null || _captionController.text.isEmpty || user == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Plotëso të gjitha fushat")),
+        SnackBar(content: Text(_t("Plotëso të gjitha fushat", "Please complete all fields"))),
       );
       return;
     }
@@ -72,7 +75,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       if (mounted) Navigator.pop(context);
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Gabim: $e")),
+        SnackBar(content: Text(_t("Gabim: $e", "Error: $e"))),
       );
     } finally {
       setState(() => _isLoading = false);
@@ -86,12 +89,12 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       child: Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
-          title: const Text('Postim i Ri'),
+          title: Text(_t('Postim i Ri', 'New Post')),
           actions: [
             if (!_isLoading)
               TextButton(
                 onPressed: _uploadPost,
-                child: const Text('POSTO', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+                child: Text(_t('POSTO', 'POST'), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
               ),
           ],
         ),
@@ -125,12 +128,12 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         ),
         child: _selectedFile != null
             ? ClipRRect(borderRadius: BorderRadius.circular(22), child: Image.file(_selectedFile!, fit: BoxFit.cover))
-            : const Column(
+            : Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.add_a_photo_outlined, size: 48, color: Colors.grey),
                   SizedBox(height: 12),
-                  Text('Zgjidhni një foto', style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold)),
+                  Text(_t('Zgjidhni një foto', 'Choose a photo'), style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold)),
                 ],
               ),
       ),
@@ -162,7 +165,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                 },
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  hintText: 'Shkruani diçka për këtë moment...',
+                  hintText: _t('Shkruani diçka për këtë moment...', 'Write something about this moment...'),
                   hintStyle: TextStyle(color: BabyTheme.textSecondary.withOpacity(0.5)),
                   filled: true,
                   fillColor: Colors.grey.shade50,
@@ -198,12 +201,12 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                           ],
                         ),
                       ),
-                      child: const Center(
+                      child: Center(
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              'Shiko më shumë',
+                              _t('Shiko më shumë', 'Show more'),
                               style: TextStyle(
                                 color: BabyTheme.primary,
                                 fontWeight: FontWeight.w900,
@@ -227,8 +230,8 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
             child: TextButton.icon(
               onPressed: () => setState(() => _isExpanded = false),
               icon: const Icon(Icons.keyboard_arrow_up_rounded, size: 18),
-              label: const Text(
-                'Mbyll',
+              label: Text(
+                _t('Mbyll', 'Collapse'),
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
               ),
               style: TextButton.styleFrom(foregroundColor: BabyTheme.textSecondary),
@@ -241,10 +244,10 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   Widget _buildAIAssistantBtn() {
     return OutlinedButton.icon(
       onPressed: _isGeneratingAI ? null : _generateAICaption,
-      icon: _isGeneratingAI 
+      icon: _isGeneratingAI
         ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
         : const Icon(Icons.auto_awesome_rounded, size: 18),
-      label: Text(_isGeneratingAI ? 'Duke menduar...' : 'Gjenero Mbishkrim me AI'),
+      label: Text(_isGeneratingAI ? _t('Duke menduar...', 'Thinking...') : _t('Gjenero Mbishkrim me AI', 'Generate AI Caption')),
       style: OutlinedButton.styleFrom(
         foregroundColor: BabyTheme.primary,
         side: const BorderSide(color: BabyTheme.primary),

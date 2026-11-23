@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class AiDisclaimerPopup extends StatefulWidget {
   final VoidCallback onAccept;
@@ -20,6 +21,8 @@ class _AiDisclaimerPopupState extends State<AiDisclaimerPopup> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
@@ -77,10 +80,10 @@ class _AiDisclaimerPopupState extends State<AiDisclaimerPopup> {
                 padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
                 child: Column(
                   children: [
-                    const Text(
-                      "Njoftim për Asistentin AI",
+                    Text(
+                      l10n.aiDisclaimerPopupTitle,
                       textAlign: TextAlign.center,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
                         color: AppTheme.textPrimary,
@@ -89,7 +92,7 @@ class _AiDisclaimerPopupState extends State<AiDisclaimerPopup> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      "Ky asistent AI ofron vetëm informacion dhe përmbajtje edukative.\n\nPërgjigjet e AI mund të mos jenë gjithmonë të sakta dhe nuk duhet të konsiderohen si këshilla, diagnozë apo trajtim mjekësor.\n\nMos u mbështetni te përgjigjet e AI për emergjenca ose vendime të rëndësishme shëndetësore. Gjithmonë konsultohuni me një profesionist të kualifikuar shëndetësor.\n\nDuke vazhduar, ju pranoni të përdorni asistentin AI me përgjegjësi dhe të respektoni rregullat e komunitetit.",
+                      l10n.aiDisclaimerPopupText,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 14,
@@ -98,7 +101,7 @@ class _AiDisclaimerPopupState extends State<AiDisclaimerPopup> {
                       ),
                     ),
                     const SizedBox(height: 24),
-                    
+
                     // Checkbox
                     InkWell(
                       onTap: () => setState(() => _isAgreed = !_isAgreed),
@@ -119,15 +122,15 @@ class _AiDisclaimerPopupState extends State<AiDisclaimerPopup> {
                                   width: 2,
                                 ),
                               ),
-                              child: _isAgreed 
+                              child: _isAgreed
                                 ? const Icon(Icons.check, size: 16, color: Colors.white)
                                 : null,
                             ),
                             const SizedBox(width: 12),
-                            const Expanded(
+                            Expanded(
                               child: Text(
-                                "E kuptoj dhe pajtohem",
-                                style: TextStyle(
+                                l10n.aiDisclaimerPopupAgree,
+                                style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                   color: AppTheme.textPrimary,
@@ -138,9 +141,9 @@ class _AiDisclaimerPopupState extends State<AiDisclaimerPopup> {
                         ),
                       ),
                     ),
-                    
+
                     const SizedBox(height: 24),
-                    
+
                     // Primary Action
                     SizedBox(
                       width: double.infinity,
@@ -156,21 +159,21 @@ class _AiDisclaimerPopupState extends State<AiDisclaimerPopup> {
                             borderRadius: BorderRadius.circular(16),
                           ),
                         ),
-                        child: const Text(
-                          "Vazhdo",
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        child: Text(
+                          l10n.continueBtn,
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                         ),
                       ),
                     ),
-                    
+
                     const SizedBox(height: 8),
-                    
+
                     // Secondary Action
                     TextButton(
                       onPressed: widget.onDecline,
-                      child: const Text(
-                        "Anulo",
-                        style: TextStyle(
+                      child: Text(
+                        l10n.anulo,
+                        style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                           color: AppTheme.textTertiary,
@@ -180,19 +183,19 @@ class _AiDisclaimerPopupState extends State<AiDisclaimerPopup> {
                   ],
                 ),
               ),
-              
+
               // Footer Links
               Container(
                 padding: const EdgeInsets.only(bottom: 24, left: 24, right: 24),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    _FooterLink(label: "Kushtet e Përdorimit", onTap: () {}),
+                    _FooterLink(label: l10n.aiTermsOfUse, onTap: () {}),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       child: Text("•", style: TextStyle(color: AppTheme.textTertiary.withOpacity(0.5))),
                     ),
-                    _FooterLink(label: "Politika e Privatësisë", onTap: () {}),
+                    _FooterLink(label: l10n.aiPrivacyPolicy, onTap: () {}),
                   ],
                 ),
               ),

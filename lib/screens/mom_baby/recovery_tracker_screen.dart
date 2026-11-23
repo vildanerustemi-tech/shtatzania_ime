@@ -19,6 +19,9 @@ class _RecoveryTrackerScreenState extends State<RecoveryTrackerScreen> {
   final BabyTrackerService _service = BabyTrackerService();
   final AdService _adService = AdService();
 
+  bool get _english => Localizations.localeOf(context).languageCode == 'en';
+  String _t(String sq, String en) => _english ? en : sq;
+
   @override
   Widget build(BuildContext context) {
     return Theme(
@@ -26,7 +29,7 @@ class _RecoveryTrackerScreenState extends State<RecoveryTrackerScreen> {
       child: Scaffold(
         backgroundColor: BabyTheme.background,
         appBar: AppBar(
-          title: const Text('Rimëkëmbja pas Lindjes'),
+          title: Text(_t('Rimëkëmbja pas Lindjes', 'Postpartum Recovery')),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded),
             onPressed: () => Navigator.pop(context),
@@ -39,7 +42,7 @@ class _RecoveryTrackerScreenState extends State<RecoveryTrackerScreen> {
               return const Center(child: CircularProgressIndicator());
             }
             final logs = snapshot.data ?? [];
-            
+
             return CustomScrollView(
               physics: const BouncingScrollPhysics(),
               slivers: [
@@ -52,12 +55,12 @@ class _RecoveryTrackerScreenState extends State<RecoveryTrackerScreen> {
                         if (logs.isNotEmpty) ...[
                           _buildPremiumHeader(logs.first),
                           const SizedBox(height: 32),
-                          const SectionHeader(title: 'Analiza e Dhimbjes'),
+                          SectionHeader(title: _t('Analiza e Dhimbjes', 'Pain Analysis')),
                           const SizedBox(height: 16),
                           _buildPainChart(logs),
                           const SizedBox(height: 32),
                         ],
-                        const SectionHeader(title: 'Timeline e Shërimit'),
+                        SectionHeader(title: _t('Kronologjia e Shërimit', 'Recovery Timeline')),
                         const SizedBox(height: 16),
                         if (logs.isEmpty)
                           _buildEmptyState()
@@ -77,7 +80,7 @@ class _RecoveryTrackerScreenState extends State<RecoveryTrackerScreen> {
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () => _showAddEntrySheet(),
           backgroundColor: BabyTheme.primary,
-          label: const Text('Shëno Gjendjen', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          label: Text(_t('Shëno Gjendjen', 'Log Your Recovery'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
           icon: const Icon(Icons.add_task_rounded, color: Colors.white),
         ),
       ),
@@ -97,10 +100,10 @@ class _RecoveryTrackerScreenState extends State<RecoveryTrackerScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Statusi i fundit', style: TextStyle(fontWeight: FontWeight.w700, color: BabyTheme.textSecondary, fontSize: 13)),
+                    Text(_t('Statusi i fundit', 'Latest Status'), style: TextStyle(fontWeight: FontWeight.w700, color: BabyTheme.textSecondary, fontSize: 13)),
                     const SizedBox(height: 4),
                     Text(
-                      last.painLevel <= 3 ? 'Rimëkëmbje e mirë' : 'Kërkohet pushim',
+                      last.painLevel <= 3 ? _t('Rimëkëmbje e mirë', 'Recovering Well') : _t('Kërkohet pushim', 'Rest Recommended'),
                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
                     ),
                     const SizedBox(height: 8),
@@ -124,7 +127,7 @@ class _RecoveryTrackerScreenState extends State<RecoveryTrackerScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'Plaga C-Section: ${last.cSectionStatus}',
+                    '${_t('Plaga e cezarianes', 'C-section wound')}: ${last.cSectionStatus}',
                     style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
                   ),
                 ),
@@ -148,7 +151,7 @@ class _RecoveryTrackerScreenState extends State<RecoveryTrackerScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text('$pain', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: color)),
-          const Text('DHIMBJA', style: TextStyle(fontSize: 8, fontWeight: FontWeight.bold)),
+          Text(_t('DHIMBJA', 'PAIN'), style: TextStyle(fontSize: 8, fontWeight: FontWeight.bold)),
         ],
       ),
     );
@@ -214,8 +217,8 @@ class _RecoveryTrackerScreenState extends State<RecoveryTrackerScreen> {
   Widget _buildTimelineItem(RecoveryEntry log, bool isLast) {
     return PremiumTimelineTile(
       time: DateFormat('dd MMM').format(log.date),
-      title: 'Dita e shërimit',
-      subtitle: 'Dhimbja: ${log.painLevel}/10 • Gjakderdhja: ${_translateBleeding(log.bleedingLevel)}',
+      title: _t('Dita e shërimit', 'Recovery Day'),
+      subtitle: '${_t('Dhimbja', 'Pain')}: ${log.painLevel}/10 • ${_t('Gjakderdhja', 'Bleeding')}: ${_translateBleeding(log.bleedingLevel)}',
       icon: Icons.healing_rounded,
       iconColor: _getPainColor(log.painLevel),
       isLast: isLast,
@@ -230,10 +233,10 @@ class _RecoveryTrackerScreenState extends State<RecoveryTrackerScreen> {
 
   String _translateBleeding(String level) {
     switch (level) {
-      case 'none': return 'Asnjë';
-      case 'light': return 'Pak';
-      case 'medium': return 'Mesatare';
-      case 'heavy': return 'Shumë';
+      case 'none': return _t('Asnjë', 'None');
+      case 'light': return _t('Pak', 'Light');
+      case 'medium': return _t('Mesatare', 'Moderate');
+      case 'heavy': return _t('Shumë', 'Heavy');
       default: return level;
     }
   }
@@ -245,7 +248,7 @@ class _RecoveryTrackerScreenState extends State<RecoveryTrackerScreen> {
           const SizedBox(height: 60),
           Icon(Icons.spa_outlined, size: 100, color: Colors.grey.withOpacity(0.1)),
           const SizedBox(height: 24),
-          const Text('Nuk ka të dhëna për shërimin', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey)),
+          Text(_t('Nuk ka të dhëna për shërimin', 'No recovery records yet'), style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey)),
         ],
       ),
     );
@@ -269,19 +272,19 @@ class _RecoveryTrackerScreenState extends State<RecoveryTrackerScreen> {
             children: [
               Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2))),
               const SizedBox(height: 24),
-              const Text('Si ndiheni sot?', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+              Text(_t('Si ndiheni sot?', 'How are you feeling today?'), style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
               const SizedBox(height: 32),
-              
-              SectionHeader(title: 'Niveli i Dhimbjes: $pain'),
+
+              SectionHeader(title: '${_t('Niveli i Dhimbjes', 'Pain Level')}: $pain'),
               Slider(
                 value: pain.toDouble(),
                 min: 0, max: 10, divisions: 10,
                 activeColor: BabyTheme.primary,
                 onChanged: (v) => setModalState(() => pain = v.toInt()),
               ),
-              
+
               const SizedBox(height: 24),
-              const SectionHeader(title: 'Gjakderdhja'),
+              SectionHeader(title: _t('Gjakderdhja', 'Bleeding')),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
@@ -301,7 +304,7 @@ class _RecoveryTrackerScreenState extends State<RecoveryTrackerScreen> {
               const SizedBox(height: 24),
               TextField(
                 decoration: InputDecoration(
-                  labelText: 'Gjendja e plagës (nëse ka)',
+                  labelText: _t('Gjendja e plagës (nëse ka)', 'Wound condition (if applicable)'),
                   prefixIcon: const Icon(Icons.medical_services_outlined),
                   filled: true,
                   fillColor: Colors.grey.shade50,
@@ -328,7 +331,7 @@ class _RecoveryTrackerScreenState extends State<RecoveryTrackerScreen> {
                   minimumSize: const Size(double.infinity, 64),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                 ),
-                child: const Text('Ruaj Regjistrimin', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Colors.white)),
+                child: Text(_t('Ruaj Regjistrimin', 'Save Entry'), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Colors.white)),
               ),
             ],
           ),

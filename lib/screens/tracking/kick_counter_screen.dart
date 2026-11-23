@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class KickSession {
   final DateTime date;
@@ -136,10 +137,13 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final locale = l10n.localeName;
+
     return Scaffold(
       backgroundColor: const Color(0xFFFDF8F5),
       appBar: AppBar(
-        title: const Text('Shkelmimet e Bebit'),
+        title: Text(l10n.kicks),
         backgroundColor: Colors.transparent,
         elevation: 0,
         foregroundColor: const Color(0xFF7A5C58),
@@ -148,20 +152,20 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
         padding: const EdgeInsets.all(24.0),
         child: Column(
           children: [
-            _buildCounterCard(),
+            _buildCounterCard(l10n),
             const SizedBox(height: 24),
-            _buildActionButtons(),
+            _buildActionButtons(l10n),
             const SizedBox(height: 24),
             const BannerAdWidget(),
             const SizedBox(height: 24),
-            _buildHistorySection(),
+            _buildHistorySection(l10n, locale),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildCounterCard() {
+  Widget _buildCounterCard(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(32),
@@ -178,9 +182,9 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
       ),
       child: Column(
         children: [
-          const Text(
-            'Numri i shkelmimeve',
-            style: TextStyle(fontSize: 16, color: Colors.grey, fontWeight: FontWeight.w500),
+          Text(
+            l10n.kickCount,
+            style: const TextStyle(fontSize: 16, color: Colors.grey, fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: 12),
           Text(
@@ -194,14 +198,15 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildSessionStat('Koha e fillimit', DateFormat('HH:mm').format(_startTime!)),
-                _buildSessionStat('Kohëzgjatja', _formatDuration(_elapsedTime)),
+                _buildSessionStat(l10n.kickStartTime, DateFormat('HH:mm').format(_startTime!)),
+                _buildSessionStat(l10n.kickDuration, _formatDuration(_elapsedTime)),
               ],
             ),
           ] else
-            const Text(
-              'Shtypni butonin poshtë për të filluar',
-              style: TextStyle(fontSize: 14, color: Colors.grey, fontStyle: FontStyle.italic),
+            Text(
+              l10n.kickTapToStart,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 14, color: Colors.grey, fontStyle: FontStyle.italic),
             ),
         ],
       ),
@@ -218,7 +223,7 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
     );
   }
 
-  Widget _buildActionButtons() {
+  Widget _buildActionButtons(AppLocalizations l10n) {
     return Column(
       children: [
         ElevatedButton(
@@ -230,7 +235,7 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
             elevation: 0,
           ),
-          child: const Text('Shto shkelmim', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          child: Text(l10n.kickAddKick, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         ),
         const SizedBox(height: 12),
         Row(
@@ -243,7 +248,7 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
                   side: const BorderSide(color: Color(0xFFE8A0BF)),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                 ),
-                child: const Text('Rivendos', style: TextStyle(color: Color(0xFFE8A0BF))),
+                child: Text(l10n.kickReset, style: const TextStyle(color: Color(0xFFE8A0BF))),
               ),
             ),
             const SizedBox(width: 12),
@@ -257,7 +262,7 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                   elevation: 0,
                 ),
-                child: const Text('Përfundo seancën'),
+                child: Text(l10n.kickFinishSession),
               ),
             ),
           ],
@@ -266,20 +271,20 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
     );
   }
 
-  Widget _buildHistorySection() {
+  Widget _buildHistorySection(AppLocalizations l10n, String locale) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Seancat e mëparshme',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF7A5C58)),
+        Text(
+          l10n.kickPreviousSessions,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF7A5C58)),
         ),
         const SizedBox(height: 16),
         if (_history.isEmpty)
-          const Center(
+          Center(
             child: Padding(
-              padding: EdgeInsets.all(32.0),
-              child: Text('Nuk ka seanca të regjistruara ende.', style: TextStyle(color: Colors.grey)),
+              padding: const EdgeInsets.all(32.0),
+              child: Text(l10n.kickNoSessionsYet, style: const TextStyle(color: Colors.grey)),
             ),
           )
         else
@@ -313,11 +318,11 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            DateFormat('dd MMMM, HH:mm', 'sq').format(session.date),
+                            DateFormat('dd MMMM, HH:mm', locale).format(session.date),
                             style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF7A5C58)),
                           ),
                           Text(
-                            'Kohëzgjatja: ${_formatDuration(session.duration)}',
+                            '${l10n.kickDuration}: ${_formatDuration(session.duration)}',
                             style: const TextStyle(fontSize: 12, color: Colors.grey),
                           ),
                         ],
@@ -330,7 +335,7 @@ class _KickCounterScreenState extends State<KickCounterScreen> {
                           '${session.count}',
                           style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFFE8A0BF)),
                         ),
-                        const Text('shkelmime', style: TextStyle(fontSize: 10, color: Colors.grey)),
+                        Text(l10n.kickCountLabel, style: const TextStyle(fontSize: 10, color: Colors.grey)),
                       ],
                     ),
                   ],

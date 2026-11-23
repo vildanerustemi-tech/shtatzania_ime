@@ -4,17 +4,19 @@ import 'package:shtatzania_ime_new/models/week_data.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
 import '../../data/pregnancy_data.dart';
-import '../../data/baby_size_data.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
+import 'package:shtatzania_ime_new/utils/pregnancy_content_localizer.dart';
 
 class WeeklyTrackerScreen extends StatelessWidget {
   const WeeklyTrackerScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        title: const Text('Udhëtimi Javor'),
+        title: Text(l10n.weeklyJourney),
         backgroundColor: AppTheme.backgroundColor,
         surfaceTintColor: Colors.transparent,
       ),
@@ -29,14 +31,14 @@ class WeeklyTrackerScreen extends StatelessWidget {
               child: BannerAdWidget(),
             );
           }
-          
+
           final actualIndex = index - (index ~/ 6);
           if (actualIndex >= PregnancyData.weeks.length) return null;
-          
+
           final weekData = PregnancyData.weeks[actualIndex];
           final week = weekData.week;
           final trimester = week <= 12 ? 1 : (week <= 26 ? 2 : 3);
-          
+
           return _buildWeekCard(context, weekData, trimester);
         },
       ),
@@ -44,8 +46,10 @@ class WeeklyTrackerScreen extends StatelessWidget {
   }
 
   Widget _buildWeekCard(BuildContext context, WeekData weekData, int trimester) {
+    final l10n = AppLocalizations.of(context)!;
     final week = weekData.week;
     final int displayWeek = week.clamp(1, 40);
+    final babySizeStr = PregnancyContentLocalizer.getBabySize(context, weekData);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
@@ -99,14 +103,14 @@ class WeeklyTrackerScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Java $week',
+                            l10n.weekLabel(week),
                             style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 18),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Trimestri $trimester',
+                            l10n.trimesterLabel(trimester),
                             style: TextStyle(
                               color: AppTheme.textSecondary.withOpacity(0.7),
                               fontSize: 13,
@@ -160,7 +164,7 @@ class WeeklyTrackerScreen extends StatelessWidget {
                       const SizedBox(width: 14),
                       Expanded(
                         child: Text(
-                          'Bebi është sa një ${babySizeNames[displayWeek] ?? ""}',
+                          l10n.babySizeAs(babySizeStr),
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,

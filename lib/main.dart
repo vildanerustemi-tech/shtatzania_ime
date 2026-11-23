@@ -1,3 +1,9 @@
+import 'package:shtatzania_ime_new/screens/premium/premium_screen.dart';
+import 'package:shtatzania_ime_new/screens/premium/revenuecat_paywall_screen.dart';
+import 'package:purchases_flutter/purchases_flutter.dart';
+import 'package:shtatzania_ime_new/services/revenuecat_auth_sync.dart';
+import 'package:flutter/foundation.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
@@ -6,7 +12,7 @@ import 'package:shtatzania_ime_new/services/notification_service.dart';
 import 'package:shtatzania_ime_new/services/ad_service.dart';
 import 'package:shtatzania_ime_new/services/update_service.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
-import 'package:shtatzania_ime_new/screens/onboarding_screen.dart';
+
 import 'package:shtatzania_ime_new/screens/auth/login_screen.dart';
 import 'package:shtatzania_ime_new/screens/auth/signup_screen.dart';
 import 'package:shtatzania_ime_new/screens/auth/forgot_password_screen.dart';
@@ -54,13 +60,13 @@ import 'package:shtatzania_ime_new/screens/mom_baby/achievements_screen.dart';
 import 'package:shtatzania_ime_new/screens/social/social_feed_screen.dart';
 import 'package:shtatzania_ime_new/screens/social/tiktok_feed_screen.dart';
 import 'package:shtatzania_ime_new/screens/social/create_post_screen.dart';
-import 'package:shtatzania_ime_new/screens/premium/premium_screen.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+
 import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 import 'package:shtatzania_ime_new/services/locale_provider.dart';
 import 'package:shtatzania_ime_new/screens/language_selection_screen.dart';
+import 'package:shtatzania_ime_new/screens/onboarding_screen.dart';
 import 'package:shtatzania_ime_new/services/analytics_service.dart';
-import 'package:shtatzania_ime_new/services/auth_wrapper.dart';
+
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'dart:io';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -103,7 +109,8 @@ import 'package:shtatzania_ime_new/features/baby_memory_book/data/services/ai_me
 import 'package:shtatzania_ime_new/features/baby_memory_book/data/repositories/baby_memory_repository_impl.dart';
 import 'package:shtatzania_ime_new/features/baby_memory_book/domain/usecases/memory_usecases.dart';
 import 'package:shtatzania_ime_new/features/baby_memory_book/presentation/controllers/memory_book_controller.dart';
-import 'package:shtatzania_ime_new/features/baby_memory_book/presentation/screens/baby_memory_book_screen.dart' as ai_memory;
+import 'package:shtatzania_ime_new/features/baby_memory_book/presentation/screens/baby_memory_book_screen.dart'
+    as ai_memory;
 
 import 'package:shtatzania_ime_new/features/ai_mood_tracker/data/services/mood_service.dart';
 import 'package:shtatzania_ime_new/features/ai_mood_tracker/data/repositories/mood_repository_impl.dart';
@@ -121,20 +128,64 @@ final analyticsService = AnalyticsService();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  try {
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+    }
+  } catch (e) {
+    if (!e.toString().contains('duplicate-app')) {
+      debugPrint('Firebase initialization failed: $e');
+      rethrow;
+    }
+  }
+
+  // Firebase App Check
+  await FirebaseAppCheck.instance.activate(
+    androidProvider: kDebugMode ? AndroidProvider.debug : AndroidProvider.playIntegrity,
+    appleProvider: kDebugMode ? AppleProvider.debug : AppleProvider.appAttestWithDeviceCheckFallback,
+  );
+
+  // Surface debug token to facilitate Firebase Console registration
+  if (kDebugMode && !kIsWeb) {
+    try {
+      final token = await FirebaseAppCheck.instance.getToken();
+      debugPrint('--- APP CHECK DEBUG TOKEN ---');
+      debugPrint(token);
+      debugPrint('Register this token in Firebase Console > App Check > Debug Tokens');
+      debugPrint('------------------------------');
+    } catch (e) {
+      debugPrint('App Check Token extraction failed: $e');
+    }
+  }
+
   AppConfig.logStatus();
   bool isFirstLaunch = true;
   bool languageSelected = false;
   try {
     final prefs = await SharedPreferences.getInstance();
-
     isFirstLaunch = prefs.getBool('is_first_launch') ?? true;
-
     final languageCode = prefs.getString('language_code');
-
     languageSelected = languageCode != null;
   } catch (e) {
     debugPrint("SharedPreferences error: $e");
   }
+
+  if (!kIsWeb) {
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      await Purchases.configure(
+        PurchasesConfiguration('goog_yZCIRBIdkURKFnYGhiABUWuuHUK'),
+      );
+    } else if (defaultTargetPlatform == TargetPlatform.iOS) {
+      await Purchases.configure(
+        PurchasesConfiguration('appl_XkiMiMPeIzMgVCvjskxLPvnNqyq'),
+      );
+    }
+  }
+  RevenueCatAuthSync.start();
+
   runApp(
     ChangeNotifierProvider(
       create: (context) => LocaleProvider(),
@@ -145,7 +196,7 @@ void main() async {
     ),
   );
 }
-
+// Rest of the file remains same...
 class PregnancyApp extends StatefulWidget {
   final bool isFirstLaunch;
   final bool languageSelected;
@@ -169,18 +220,39 @@ class _PregnancyAppState extends State<PregnancyApp> {
 
   Future<void> _initializeServices() async {
     try {
-      await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
       await UpdateService().init();
+    } catch (e) {
+      debugPrint('UpdateService init error: $e');
+    }
+
+    try {
       await NotificationService().init();
-      if (Platform.isIOS) {
+    } catch (e) {
+      debugPrint('NotificationService init error: $e');
+    }
+
+    if (Platform.isIOS) {
+      try {
         await Future.delayed(const Duration(seconds: 1));
         await AppTrackingTransparency.requestTrackingAuthorization();
+      } catch (e) {
+        debugPrint('Tracking authorization error: $e');
       }
+    }
+
+    try {
       await AdService().init();
+      debugPrint('AdMob initialized successfully');
+    } catch (e) {
+      debugPrint('AdMob initialization error: $e');
+    }
+
+    try {
       analyticsService.logAppOpen();
     } catch (e) {
-      debugPrint("App init error: $e");
+      debugPrint('Analytics app open error: $e');
     }
+
     if (mounted) setState(() => _isInitialized = true);
   }
 
@@ -208,64 +280,213 @@ class _PregnancyAppState extends State<PregnancyApp> {
         Provider(create: (_) => AINutritionService()),
 
         // --- Repositories ---
-        Provider(create: (context) => PregnancyScanRepositoryImpl(context.read<AIScanService>())),
-        Provider(create: (context) => BabyNameRepositoryImpl(context.read<AINameService>())),
-        Provider(create: (context) => HospitalBagRepositoryImpl(context.read<AIHospitalBagService>())),
-        Provider(create: (context) => PregnancyJourneyRepositoryImpl(context.read<AIJourneyService>())),
-        Provider(create: (context) => ShoppingRepositoryImpl(context.read<AIShoppingService>())),
-        Provider(create: (context) => BabyMemoryRepositoryImpl(context.read<AIMemoryService>())),
-        Provider(create: (context) => MoodRepositoryImpl(context.read<MoodService>())),
-        Provider(create: (context) => NutritionRepositoryImpl(context.read<AINutritionService>())),
+        Provider(
+          create: (context) =>
+              PregnancyScanRepositoryImpl(context.read<AIScanService>()),
+        ),
+        Provider(
+          create: (context) =>
+              BabyNameRepositoryImpl(context.read<AINameService>()),
+        ),
+        Provider(
+          create: (context) =>
+              HospitalBagRepositoryImpl(context.read<AIHospitalBagService>()),
+        ),
+        Provider(
+          create: (context) =>
+              PregnancyJourneyRepositoryImpl(context.read<AIJourneyService>()),
+        ),
+        Provider(
+          create: (context) =>
+              ShoppingRepositoryImpl(context.read<AIShoppingService>()),
+        ),
+        Provider(
+          create: (context) =>
+              BabyMemoryRepositoryImpl(context.read<AIMemoryService>()),
+        ),
+        Provider(
+          create: (context) => MoodRepositoryImpl(context.read<MoodService>()),
+        ),
+        Provider(
+          create: (context) =>
+              NutritionRepositoryImpl(context.read<AINutritionService>()),
+        ),
 
         // --- Use Cases ---
-        Provider(create: (context) => PregnancyScanAnalyzeUseCase(context.read<PregnancyScanRepositoryImpl>())),
-        Provider(create: (context) => PregnancyScanGetHistoryUseCase(context.read<PregnancyScanRepositoryImpl>())),
-        Provider(create: (context) => GenerateBabyNamesUseCase(context.read<BabyNameRepositoryImpl>())),
-        Provider(create: (context) => GetFavoriteBabyNamesUseCase(context.read<BabyNameRepositoryImpl>())),
-        Provider(create: (context) => ToggleFavoriteBabyNameUseCase(context.read<BabyNameRepositoryImpl>())),
-        Provider(create: (context) => GenerateHospitalBagUseCase(context.read<HospitalBagRepositoryImpl>())),
-        Provider(create: (context) => GetHospitalBagUseCase(context.read<HospitalBagRepositoryImpl>())),
-        Provider(create: (context) => UpdateHospitalBagUseCase(context.read<HospitalBagRepositoryImpl>())),
-        Provider(create: (context) => SaveHospitalBagUseCase(context.read<HospitalBagRepositoryImpl>())),
-        Provider(create: (context) => JourneyAddMemoryUseCase(context.read<PregnancyJourneyRepositoryImpl>())),
-        Provider(create: (context) => JourneyGetMemoriesUseCase(context.read<PregnancyJourneyRepositoryImpl>())),
-        Provider(create: (context) => JourneyGenerateReplayUseCase(context.read<PregnancyJourneyRepositoryImpl>())),
-        Provider(create: (context) => JourneyGetReplaysUseCase(context.read<PregnancyJourneyRepositoryImpl>())),
-        Provider(create: (context) => JourneyDeleteMemoryUseCase(context.read<PregnancyJourneyRepositoryImpl>())),
-        Provider(create: (context) => ShoppingAnalyzeProductUseCase(context.read<ShoppingRepositoryImpl>())),
-        Provider(create: (context) => ShoppingGetScanHistoryUseCase(context.read<ShoppingRepositoryImpl>())),
-        Provider(create: (context) => ShoppingToggleFavoriteScanUseCase(context.read<ShoppingRepositoryImpl>())),
-        Provider(create: (context) => ShoppingGetListUseCase(context.read<ShoppingRepositoryImpl>())),
-        Provider(create: (context) => ShoppingAddItemUseCase(context.read<ShoppingRepositoryImpl>())),
-        Provider(create: (context) => ShoppingUpdateItemUseCase(context.read<ShoppingRepositoryImpl>())),
-        Provider(create: (context) => ShoppingDeleteItemUseCase(context.read<ShoppingRepositoryImpl>())),
-        Provider(create: (context) => BabyMemoryGetUseCase(context.read<BabyMemoryRepositoryImpl>())),
-        Provider(create: (context) => BabyMemoryAddUseCase(context.read<BabyMemoryRepositoryImpl>())),
-        Provider(create: (context) => BabyMemoryDeleteUseCase(context.read<BabyMemoryRepositoryImpl>())),
-        Provider(create: (context) => AddMoodEntryUseCase(context.read<MoodRepositoryImpl>())),
-        Provider(create: (context) => GetMoodEntriesUseCase(context.read<MoodRepositoryImpl>())),
-        Provider(create: (context) => GetAIEmotionalSupportUseCase(context.read<MoodRepositoryImpl>())),
-        Provider(create: (context) => DeleteMoodEntryUseCase(context.read<MoodRepositoryImpl>())),
-        Provider(create: (context) => GetDailyNutritionPlanUseCase(context.read<NutritionRepositoryImpl>())),
-        Provider(create: (context) => AnalyzeFoodPhotoUseCase(context.read<NutritionRepositoryImpl>())),
-        Provider(create: (context) => GenerateRecipeUseCase(context.read<NutritionRepositoryImpl>())),
-        Provider(create: (context) => SaveNutritionEntryUseCase(context.read<NutritionRepositoryImpl>())),
-        Provider(create: (context) => GetNutritionEntriesUseCase(context.read<NutritionRepositoryImpl>())),
-        Provider(create: (context) => GetNutritionProfileUseCase(context.read<NutritionRepositoryImpl>())),
-        Provider(create: (context) => SaveNutritionProfileUseCase(context.read<NutritionRepositoryImpl>())),
+        Provider(
+          create: (context) => PregnancyScanAnalyzeUseCase(
+            context.read<PregnancyScanRepositoryImpl>(),
+          ),
+        ),
+        Provider(
+          create: (context) => PregnancyScanGetHistoryUseCase(
+            context.read<PregnancyScanRepositoryImpl>(),
+          ),
+        ),
+        Provider(
+          create: (context) =>
+              GenerateBabyNamesUseCase(context.read<BabyNameRepositoryImpl>()),
+        ),
+        Provider(
+          create: (context) => GetFavoriteBabyNamesUseCase(
+            context.read<BabyNameRepositoryImpl>(),
+          ),
+        ),
+        Provider(
+          create: (context) => ToggleFavoriteBabyNameUseCase(
+            context.read<BabyNameRepositoryImpl>(),
+          ),
+        ),
+        Provider(
+          create: (context) => GenerateHospitalBagUseCase(
+            context.read<HospitalBagRepositoryImpl>(),
+          ),
+        ),
+        Provider(
+          create: (context) =>
+              GetHospitalBagUseCase(context.read<HospitalBagRepositoryImpl>()),
+        ),
+        Provider(
+          create: (context) => UpdateHospitalBagUseCase(
+            context.read<HospitalBagRepositoryImpl>(),
+          ),
+        ),
+        Provider(
+          create: (context) =>
+              SaveHospitalBagUseCase(context.read<HospitalBagRepositoryImpl>()),
+        ),
+        Provider(
+          create: (context) => JourneyAddMemoryUseCase(
+            context.read<PregnancyJourneyRepositoryImpl>(),
+          ),
+        ),
+        Provider(
+          create: (context) => JourneyGetMemoriesUseCase(
+            context.read<PregnancyJourneyRepositoryImpl>(),
+          ),
+        ),
+        Provider(
+          create: (context) => JourneyGenerateReplayUseCase(
+            context.read<PregnancyJourneyRepositoryImpl>(),
+          ),
+        ),
+        Provider(
+          create: (context) => JourneyGetReplaysUseCase(
+            context.read<PregnancyJourneyRepositoryImpl>(),
+          ),
+        ),
+        Provider(
+          create: (context) => JourneyDeleteMemoryUseCase(
+            context.read<PregnancyJourneyRepositoryImpl>(),
+          ),
+        ),
+        Provider(
+          create: (context) => ShoppingAnalyzeProductUseCase(
+            context.read<ShoppingRepositoryImpl>(),
+          ),
+        ),
+        Provider(
+          create: (context) => ShoppingGetScanHistoryUseCase(
+            context.read<ShoppingRepositoryImpl>(),
+          ),
+        ),
+        Provider(
+          create: (context) => ShoppingToggleFavoriteScanUseCase(
+            context.read<ShoppingRepositoryImpl>(),
+          ),
+        ),
+        Provider(
+          create: (context) =>
+              ShoppingGetListUseCase(context.read<ShoppingRepositoryImpl>()),
+        ),
+        Provider(
+          create: (context) =>
+              ShoppingAddItemUseCase(context.read<ShoppingRepositoryImpl>()),
+        ),
+        Provider(
+          create: (context) =>
+              ShoppingUpdateItemUseCase(context.read<ShoppingRepositoryImpl>()),
+        ),
+        Provider(
+          create: (context) =>
+              ShoppingDeleteItemUseCase(context.read<ShoppingRepositoryImpl>()),
+        ),
+        Provider(
+          create: (context) =>
+              BabyMemoryGetUseCase(context.read<BabyMemoryRepositoryImpl>()),
+        ),
+        Provider(
+          create: (context) =>
+              BabyMemoryAddUseCase(context.read<BabyMemoryRepositoryImpl>()),
+        ),
+        Provider(
+          create: (context) =>
+              BabyMemoryDeleteUseCase(context.read<BabyMemoryRepositoryImpl>()),
+        ),
+        Provider(
+          create: (context) =>
+              AddMoodEntryUseCase(context.read<MoodRepositoryImpl>()),
+        ),
+        Provider(
+          create: (context) =>
+              GetMoodEntriesUseCase(context.read<MoodRepositoryImpl>()),
+        ),
+        Provider(
+          create: (context) =>
+              GetAIEmotionalSupportUseCase(context.read<MoodRepositoryImpl>()),
+        ),
+        Provider(
+          create: (context) =>
+              DeleteMoodEntryUseCase(context.read<MoodRepositoryImpl>()),
+        ),
+        Provider(
+          create: (context) => GetDailyNutritionPlanUseCase(
+            context.read<NutritionRepositoryImpl>(),
+          ),
+        ),
+        Provider(
+          create: (context) =>
+              AnalyzeFoodPhotoUseCase(context.read<NutritionRepositoryImpl>()),
+        ),
+        Provider(
+          create: (context) =>
+              GenerateRecipeUseCase(context.read<NutritionRepositoryImpl>()),
+        ),
+        Provider(
+          create: (context) => SaveNutritionEntryUseCase(
+            context.read<NutritionRepositoryImpl>(),
+          ),
+        ),
+        Provider(
+          create: (context) => GetNutritionEntriesUseCase(
+            context.read<NutritionRepositoryImpl>(),
+          ),
+        ),
+        Provider(
+          create: (context) => GetNutritionProfileUseCase(
+            context.read<NutritionRepositoryImpl>(),
+          ),
+        ),
+        Provider(
+          create: (context) => SaveNutritionProfileUseCase(
+            context.read<NutritionRepositoryImpl>(),
+          ),
+        ),
 
         // --- Controllers ---
         ChangeNotifierProvider(
           create: (context) => AIScanController(
             analyzeDocumentUseCase: context.read<PregnancyScanAnalyzeUseCase>(),
-            getScanHistoryUseCase: context.read<PregnancyScanGetHistoryUseCase>(),
+            getScanHistoryUseCase: context
+                .read<PregnancyScanGetHistoryUseCase>(),
           ),
         ),
         ChangeNotifierProvider(
           create: (context) => BabyNamesController(
             generateNamesUseCase: context.read<GenerateBabyNamesUseCase>(),
             getFavoritesUseCase: context.read<GetFavoriteBabyNamesUseCase>(),
-            toggleFavoriteUseCase: context.read<ToggleFavoriteBabyNameUseCase>(),
+            toggleFavoriteUseCase: context
+                .read<ToggleFavoriteBabyNameUseCase>(),
           ),
         ),
         ChangeNotifierProvider(
@@ -287,13 +508,18 @@ class _PregnancyAppState extends State<PregnancyApp> {
         ),
         ChangeNotifierProvider(
           create: (context) => ShoppingController(
-            analyzeProductUseCase: context.read<ShoppingAnalyzeProductUseCase>(),
-            getScanHistoryUseCase: context.read<ShoppingGetScanHistoryUseCase>(),
-            toggleFavoriteScanUseCase: context.read<ShoppingToggleFavoriteScanUseCase>(),
+            analyzeProductUseCase: context
+                .read<ShoppingAnalyzeProductUseCase>(),
+            getScanHistoryUseCase: context
+                .read<ShoppingGetScanHistoryUseCase>(),
+            toggleFavoriteScanUseCase: context
+                .read<ShoppingToggleFavoriteScanUseCase>(),
             getShoppingListUseCase: context.read<ShoppingGetListUseCase>(),
             addShoppingItemUseCase: context.read<ShoppingAddItemUseCase>(),
-            updateShoppingItemUseCase: context.read<ShoppingUpdateItemUseCase>(),
-            deleteShoppingItemUseCase: context.read<ShoppingDeleteItemUseCase>(),
+            updateShoppingItemUseCase: context
+                .read<ShoppingUpdateItemUseCase>(),
+            deleteShoppingItemUseCase: context
+                .read<ShoppingDeleteItemUseCase>(),
           ),
         ),
         ChangeNotifierProvider(
@@ -308,19 +534,25 @@ class _PregnancyAppState extends State<PregnancyApp> {
           create: (context) => MoodController(
             addMoodEntryUseCase: context.read<AddMoodEntryUseCase>(),
             getMoodEntriesUseCase: context.read<GetMoodEntriesUseCase>(),
-            getAIEmotionalSupportUseCase: context.read<GetAIEmotionalSupportUseCase>(),
+            getAIEmotionalSupportUseCase: context
+                .read<GetAIEmotionalSupportUseCase>(),
             deleteMoodEntryUseCase: context.read<DeleteMoodEntryUseCase>(),
           ),
         ),
         ChangeNotifierProvider(
           create: (context) => NutritionController(
-            getDailyNutritionPlanUseCase: context.read<GetDailyNutritionPlanUseCase>(),
+            getDailyNutritionPlanUseCase: context
+                .read<GetDailyNutritionPlanUseCase>(),
             analyzeFoodPhotoUseCase: context.read<AnalyzeFoodPhotoUseCase>(),
             generateRecipeUseCase: context.read<GenerateRecipeUseCase>(),
-            saveNutritionEntryUseCase: context.read<SaveNutritionEntryUseCase>(),
-            getNutritionEntriesUseCase: context.read<GetNutritionEntriesUseCase>(),
-            getNutritionProfileUseCase: context.read<GetNutritionProfileUseCase>(),
-            saveNutritionProfileUseCase: context.read<SaveNutritionProfileUseCase>(),
+            saveNutritionEntryUseCase: context
+                .read<SaveNutritionEntryUseCase>(),
+            getNutritionEntriesUseCase: context
+                .read<GetNutritionEntriesUseCase>(),
+            getNutritionProfileUseCase: context
+                .read<GetNutritionProfileUseCase>(),
+            saveNutritionProfileUseCase: context
+                .read<SaveNutritionProfileUseCase>(),
           ),
         ),
       ],
@@ -332,12 +564,11 @@ class _PregnancyAppState extends State<PregnancyApp> {
         navigatorObservers: [analyticsService.getAnalyticsObserver()],
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: SplashScreen(
-          isInitialized: _isInitialized,
-        ),
+        home: SplashScreen(isInitialized: _isInitialized),
         routes: {
           '/language-selection': (context) => const LanguageSelectionScreen(),
           '/onboarding': (context) => const OnboardingScreen(),
+
           '/login': (context) => const LoginScreen(),
           '/signup': (context) => const SignupScreen(),
           '/forgot-password': (context) => const ForgotPasswordScreen(),
@@ -370,6 +601,9 @@ class _PregnancyAppState extends State<PregnancyApp> {
           '/feeding-tracker': (context) => const FeedingTrackerScreen(),
           '/sleep-tracker': (context) => const SleepTrackerScreen(),
           '/diaper-tracker': (context) => const DiaperTrackerScreen(),
+          '/bottom-sheet': (context) => const Scaffold(
+            body: Center(child: Text('Placeholder')),
+          ), // Placeholder if needed
           '/growth-tracker': (context) => const GrowthTrackerScreen(),
           '/vaccine-manager': (context) => const VaccineManagerScreen(),
           '/memory-book': (context) => const MemoryBookScreen(),
@@ -377,23 +611,30 @@ class _PregnancyAppState extends State<PregnancyApp> {
           '/menstrual-calendar': (context) => const MenstrualCalendarScreen(),
           '/milestones': (context) => const MilestonesTrackerScreen(),
           '/symptom-checker': (context) => const SymptomCheckerScreen(),
-          '/postpartum-mental-health': (context) => const PostpartumMentalHealthScreen(),
+          '/postpartum-mental-health': (context) =>
+              const PostpartumMentalHealthScreen(),
           '/recovery-tracker': (context) => const RecoveryTrackerScreen(),
-          '/breastfeeding-assistant': (context) => const BreastfeedingAssistantScreen(),
-          '/milestone-certificates': (context) => const MilestoneCertificatesScreen(),
+          '/breastfeeding-assistant': (context) =>
+              const BreastfeedingAssistantScreen(),
+          '/milestone-certificates': (context) =>
+              const MilestoneCertificatesScreen(),
           '/achievements': (context) => const AchievementsScreen(),
           '/routine-planner': (context) => const RoutinePlannerScreen(),
           '/social-feed': (context) => const SocialFeedScreen(),
           '/tiktok-feed': (context) => const TikTokFeedScreen(),
           '/create-post': (context) => const CreatePostScreen(),
-          '/premium': (context) => const PremiumScreen(),
-          
+          '/premium': (context) =>
+              Localizations.localeOf(context).languageCode == 'sq'
+              ? const PremiumScreen()
+              : const RevenueCatPaywallScreen(),
+
           '/ai-scan': (context) => const AIPregnancyScanScreen(currentWeek: 0),
           '/ai-baby-names': (context) => const AIBabyNamesScreen(),
           '/hospital-bag': (context) => const HospitalBagMainScreen(),
           '/journey-replay': (context) => const PregnancyJourneyScreen(),
           '/ai-shopping': (context) => const AIBabyShoppingMainScreen(),
-          '/baby-memory-book': (context) => const ai_memory.BabyMemoryBookScreen(),
+          '/baby-memory-book': (context) =>
+              const ai_memory.BabyMemoryBookScreen(),
           '/ai-mood-tracker': (context) => const MoodTrackerScreen(),
           '/ai-nutrition': (context) => const AINutritionMainScreen(),
         },

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class Contraction {
   final DateTime startTime;
@@ -56,7 +57,7 @@ class _ContractionTimerScreenState extends State<ContractionTimerScreen> {
     _timer?.cancel();
     final endTime = DateTime.now();
     final duration = _currentDuration;
-    
+
     Duration? interval;
     if (_contractions.isNotEmpty) {
       interval = _startTime!.difference(_contractions.first.startTime);
@@ -75,19 +76,20 @@ class _ContractionTimerScreenState extends State<ContractionTimerScreen> {
   }
 
   void _reset() {
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Fshi të gjitha?'),
-        content: const Text('A jeni të sigurt që dëshironi të fshini të gjitha kontraksionet e regjistruara?'),
+        title: Text(l10n.deleteHistoryConfirm),
+        content: Text(l10n.contractionHistoryDeleted),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Anulo')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () {
               setState(() => _contractions.clear());
               Navigator.pop(context);
             },
-            child: const Text('Fshi', style: TextStyle(color: Colors.red)),
+            child: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -109,10 +111,11 @@ class _ContractionTimerScreenState extends State<ContractionTimerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: const Color(0xFFFDF8F5),
       appBar: AppBar(
-        title: const Text('Kontraksionet'),
+        title: Text(l10n.contractionTimerTitle),
         backgroundColor: Colors.transparent,
         elevation: 0,
         foregroundColor: const Color(0xFF7A5C58),
@@ -123,16 +126,16 @@ class _ContractionTimerScreenState extends State<ContractionTimerScreen> {
       ),
       body: Column(
         children: [
-          _buildTimerDisplay(),
+          _buildTimerDisplay(l10n),
           const BannerAdWidget(),
-          Expanded(child: _buildContractionList()),
-          _buildActionButton(),
+          Expanded(child: _buildContractionList(l10n)),
+          _buildActionButton(l10n),
         ],
       ),
     );
   }
 
-  Widget _buildTimerDisplay() {
+  Widget _buildTimerDisplay(AppLocalizations l10n) {
     return Container(
       margin: const EdgeInsets.all(24),
       padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
@@ -151,7 +154,7 @@ class _ContractionTimerScreenState extends State<ContractionTimerScreen> {
       child: Column(
         children: [
           Text(
-            _isActive ? 'Kontraksioni në vazhdim...' : 'Gati për të filluar',
+            _isActive ? l10n.contractionOngoing : l10n.readyToStart,
             style: TextStyle(color: _isActive ? const Color(0xFFE8A0BF) : Colors.grey, fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: 16),
@@ -164,8 +167,8 @@ class _ContractionTimerScreenState extends State<ContractionTimerScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildStatItem('Mesatarja', _calculateAverageDuration()),
-                _buildStatItem('Frekuenca', _calculateFrequency()),
+                _buildStatItem(l10n.average, _calculateAverageDuration()),
+                _buildStatItem(l10n.frequency, _calculateFrequency()),
               ],
             ),
           ],
@@ -183,9 +186,9 @@ class _ContractionTimerScreenState extends State<ContractionTimerScreen> {
     );
   }
 
-  Widget _buildContractionList() {
+  Widget _buildContractionList(AppLocalizations l10n) {
     if (_contractions.isEmpty) {
-      return const Center(child: Text('Nuk ka kontraksione të regjistruara ende.', style: TextStyle(color: Colors.grey)));
+      return Center(child: Text(l10n.noContractionsYet, style: const TextStyle(color: Colors.grey)));
     }
     return ListView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -213,7 +216,7 @@ class _ContractionTimerScreenState extends State<ContractionTimerScreen> {
                   children: [
                     Text(DateFormat('HH:mm').format(c.startTime), style: const TextStyle(fontWeight: FontWeight.bold)),
                     if (c.interval != null)
-                      Text('Intervali: ${_formatDuration(c.interval!)}', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                      Text('${l10n.frequency}: ${_formatDuration(c.interval!)}', style: const TextStyle(fontSize: 12, color: Colors.grey)),
                   ],
                 ),
               ),
@@ -225,7 +228,7 @@ class _ContractionTimerScreenState extends State<ContractionTimerScreen> {
     );
   }
 
-  Widget _buildActionButton() {
+  Widget _buildActionButton(AppLocalizations l10n) {
     return Padding(
       padding: const EdgeInsets.all(24.0),
       child: GestureDetector(
@@ -248,7 +251,7 @@ class _ContractionTimerScreenState extends State<ContractionTimerScreen> {
           ),
           child: Center(
             child: Text(
-              _isActive ? 'NDALO KONTRAKSIONIN' : 'FILLO KONTRAKSIONIN',
+              _isActive ? l10n.stopContraction.toUpperCase() : l10n.startContraction.toUpperCase(),
               style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold, letterSpacing: 1.2),
             ),
           ),

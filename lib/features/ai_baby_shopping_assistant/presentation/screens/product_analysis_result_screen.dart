@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:share_plus/share_plus.dart';
-import '../../../../theme/baby_theme.dart';
-import '../../../../widgets/premium_widgets.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
+import '../utils/shopping_category_helper.dart';
 import '../../domain/entities/baby_product.dart';
 import '../controllers/shopping_controller.dart';
 
@@ -23,23 +23,23 @@ class ProductAnalysisResultScreen extends StatelessWidget {
   static const kError = Color(0xFFE57373);
   static const kCardRadius = 32.0;
 
-  void _shareAnalysis() {
+  void _shareAnalysis(AppLocalizations l10n) {
     final analysis = scan.analysis;
-    final text = 'Analiza AI për produktin: ${analysis.productName}\n\n'
-        'Vlerësimi: ${_getRatingText(analysis.rating)}\n'
-        'Përmbledhja: ${analysis.summary}\n\n'
-        'Zbuluar me ndihmën e AI në aplikacionin "Shtatzania Ime".';
+    final text = '${l10n.shoppingShareTitle(analysis.productName)}\n\n'
+        '${l10n.shoppingShareRating(_getRatingText(analysis.rating, l10n))}\n'
+        '${l10n.shoppingShareSummary(analysis.summary)}\n\n'
+        '${l10n.shoppingShareFooter}';
     Share.share(text);
   }
 
-  String _getRatingText(SafetyRating rating) {
+  String _getRatingText(SafetyRating rating, AppLocalizations l10n) {
     switch (rating) {
       case SafetyRating.safe:
-        return '🟢 Zgjedhje e mirë';
+        return l10n.shoppingRatingSafe;
       case SafetyRating.cautious:
-        return '🟡 Kontrolloni detajet';
+        return l10n.shoppingRatingCautious;
       case SafetyRating.attention:
-        return '🔴 Kërkon vëmendje';
+        return l10n.shoppingRatingAttention;
     }
   }
 
@@ -47,6 +47,7 @@ class ProductAnalysisResultScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final analysis = scan.analysis;
     final userId = FirebaseAuth.instance.currentUser?.uid ?? '';
+    final l10n = AppLocalizations.of(context)!;
 
     return Theme(
       data: Theme.of(context).copyWith(
@@ -63,13 +64,13 @@ class ProductAnalysisResultScreen extends StatelessWidget {
             icon: const Icon(Icons.arrow_back_ios_new_rounded, color: kTextDark, size: 20),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
-            'Rezultati AI',
-            style: TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 24, letterSpacing: -1.0),
+          title: Text(
+            l10n.shoppingAiResultTitle,
+            style: const TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 24, letterSpacing: -1.0),
           ),
           actions: [
             IconButton(
-              onPressed: _shareAnalysis,
+              onPressed: () => _shareAnalysis(l10n),
               icon: const Icon(Icons.share_outlined, color: kTextDark),
             ),
             Consumer<ShoppingController>(
@@ -92,13 +93,13 @@ class ProductAnalysisResultScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildProductHero(scan),
+              _buildProductHero(scan, l10n),
               const SizedBox(height: 32),
-              _buildSafetyBadge(analysis.rating),
+              _buildSafetyBadge(analysis.rating, l10n),
               const SizedBox(height: 32),
-              _buildAnalysisSection(analysis),
+              _buildAnalysisSection(analysis, l10n),
               const SizedBox(height: 40),
-              _buildAddToListButton(context, analysis.productName, userId),
+              _buildAddToListButton(context, analysis.productName, analysis.category, userId, l10n),
               const SizedBox(height: 60),
             ],
           ),
@@ -107,7 +108,7 @@ class ProductAnalysisResultScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildProductHero(BabyProductScan scan) {
+  Widget _buildProductHero(BabyProductScan scan, AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
@@ -159,7 +160,7 @@ class ProductAnalysisResultScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(100),
             ),
             child: Text(
-              '${scan.analysis.category} • ${scan.analysis.recommendedAge}',
+              '${ShoppingCategoryHelper.localizeCategory(scan.analysis.category, l10n)} • ${scan.analysis.recommendedAge}',
               style: const TextStyle(color: kPrimary, fontWeight: FontWeight.w800, fontSize: 13),
             ),
           ),
@@ -168,7 +169,7 @@ class ProductAnalysisResultScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSafetyBadge(SafetyRating rating) {
+  Widget _buildSafetyBadge(SafetyRating rating, AppLocalizations l10n) {
     Color color;
     String text;
     IconData icon;
@@ -176,17 +177,17 @@ class ProductAnalysisResultScreen extends StatelessWidget {
     switch (rating) {
       case SafetyRating.safe:
         color = kSuccess;
-        text = 'Zgjedhje e Sigurt';
+        text = l10n.shoppingSafeChoice;
         icon = Icons.verified_user_rounded;
         break;
       case SafetyRating.cautious:
         color = kWarning;
-        text = 'Kontrolloni Detajet';
+        text = l10n.shoppingCheckDetails;
         icon = Icons.info_rounded;
         break;
       case SafetyRating.attention:
         color = kError;
-        text = 'Kërkon Vëmendje';
+        text = l10n.shoppingNeedsAttention;
         icon = Icons.warning_rounded;
         break;
     }
@@ -211,7 +212,7 @@ class ProductAnalysisResultScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'VLERËSIMI I SIGURISË',
+                  l10n.shoppingSafetyAssessment,
                   style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: 11, letterSpacing: 1.2),
                 ),
                 Text(
@@ -226,17 +227,17 @@ class ProductAnalysisResultScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildAnalysisSection(ProductAnalysis analysis) {
+  Widget _buildAnalysisSection(ProductAnalysis analysis, AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionCard('💡 Përmbledhja AI', analysis.summary, kPrimary),
+        _buildSectionCard(l10n.shoppingAiSummaryHeader, analysis.summary, kPrimary),
         const SizedBox(height: 24),
-        _buildListCard('✅ Pikat Pozitive', analysis.positivePoints, kSuccess, Icons.check_circle_rounded),
+        _buildListCard(l10n.shoppingPositivePointsHeader, analysis.positivePoints, kSuccess, Icons.check_circle_rounded),
         const SizedBox(height: 24),
-        _buildListCard('⚠️ Për t\'u kontrolluar', analysis.thingsToCheck, kWarning, Icons.error_rounded),
+        _buildListCard(l10n.shoppingThingsToCheckHeader, analysis.thingsToCheck, kWarning, Icons.error_rounded),
         const SizedBox(height: 24),
-        _buildListCard('❓ Pyetje për Pediatrin', analysis.doctorQuestions, const Color(0xFF42A5F5), Icons.help_rounded),
+        _buildListCard(l10n.shoppingDoctorQuestionsHeader, analysis.doctorQuestions, const Color(0xFF42A5F5), Icons.help_rounded),
       ],
     );
   }
@@ -315,7 +316,7 @@ class ProductAnalysisResultScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildAddToListButton(BuildContext context, String name, String userId) {
+  Widget _buildAddToListButton(BuildContext context, String name, String category, String userId, AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       height: 64,
@@ -327,10 +328,13 @@ class ProductAnalysisResultScreen extends StatelessWidget {
       ),
       child: ElevatedButton.icon(
         onPressed: () {
-          context.read<ShoppingController>().addShoppingItem(name, 'Të sapolindur', userId);
+          // Use stable category identifier for backend consistency
+          final stableCategory = ShoppingCategoryHelper.getStableCategory(category);
+          context.read<ShoppingController>().addShoppingItem(name, stableCategory, userId);
+
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: const Text('Produkti u shtua në listën e blerjeve!', style: TextStyle(fontWeight: FontWeight.w700)),
+              content: Text(l10n.shoppingItemAddedToCart, style: const TextStyle(fontWeight: FontWeight.w700)),
               behavior: SnackBarBehavior.floating,
               backgroundColor: kPrimary,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -338,7 +342,7 @@ class ProductAnalysisResultScreen extends StatelessWidget {
           );
         },
         icon: const Icon(Icons.add_shopping_cart_rounded, color: kWhite, size: 24),
-        label: const Text('SHTO NË LISTËN E BLERJEVE', style: TextStyle(color: kWhite, fontWeight: FontWeight.w900, fontSize: 15, letterSpacing: 0.5)),
+        label: Text(l10n.shoppingAddToListAction, style: const TextStyle(color: kWhite, fontWeight: FontWeight.w900, fontSize: 15, letterSpacing: 0.5)),
         style: ElevatedButton.styleFrom(
           backgroundColor: kPrimary,
           elevation: 0,

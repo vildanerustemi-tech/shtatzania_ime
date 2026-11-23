@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shtatzania_ime_new/services/ad_service.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 import '../../../../theme/baby_theme.dart';
 import '../../../../widgets/premium_widgets.dart';
 import '../controllers/nutrition_controller.dart';
@@ -29,10 +30,11 @@ class _AIRecpeGeneratorScreenState extends State<AIRecpeGeneratorScreen> {
 
   void _generate() async {
     if (_ingredientsController.text.isEmpty) return;
-    
+
     final ingredients = _ingredientsController.text.split(',').map((e) => e.trim()).toList();
-    final recipe = await context.read<NutritionController>().getRecipe(ingredients, 'sq');
-    
+    final locale = Localizations.localeOf(context).languageCode;
+    final recipe = await context.read<NutritionController>().getRecipe(ingredients, locale);
+
     setState(() {
       _generatedRecipe = recipe;
     });
@@ -50,6 +52,7 @@ class _AIRecpeGeneratorScreenState extends State<AIRecpeGeneratorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Theme(
       data: Theme.of(context).copyWith(
         useMaterial3: true,
@@ -70,9 +73,9 @@ class _AIRecpeGeneratorScreenState extends State<AIRecpeGeneratorScreen> {
             icon: const Icon(Icons.arrow_back_ios_new_rounded, color: kTextDark, size: 20),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
-            'Receta AI',
-            style: TextStyle(
+          title: Text(
+            l10n.aiRecipes,
+            style: const TextStyle(
               color: kTextDark,
               fontWeight: FontWeight.w900,
               fontSize: 24,
@@ -89,12 +92,12 @@ class _AIRecpeGeneratorScreenState extends State<AIRecpeGeneratorScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildHeader(),
+                  _buildHeader(l10n),
                   const SizedBox(height: 32),
-                  _buildInputSection(controller.isLoading),
+                  _buildInputSection(controller.isLoading, l10n),
                   if (_generatedRecipe != null && !controller.isLoading) ...[
                     const SizedBox(height: 40),
-                    _buildRecipeCard(_generatedRecipe!),
+                    _buildRecipeCard(_generatedRecipe!, l10n),
                   ],
                   const SizedBox(height: 40),
                 ],
@@ -107,24 +110,24 @@ class _AIRecpeGeneratorScreenState extends State<AIRecpeGeneratorScreen> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Gatuaj me ato që ke',
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+        Text(
+          l10n.cookWithWhatYouHave,
+          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
         ),
         const SizedBox(height: 8),
         Text(
-          'Shkruani përbërësit që keni në frigorifer dhe AI do të krijojë një recetë magjike për ju.',
+          l10n.recipeGeneratorDesc,
           style: TextStyle(color: kTextGrey, fontSize: 15, height: 1.5, fontWeight: FontWeight.w500),
         ),
       ],
     );
   }
 
-  Widget _buildInputSection(bool isLoading) {
+  Widget _buildInputSection(bool isLoading, AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -141,7 +144,7 @@ class _AIRecpeGeneratorScreenState extends State<AIRecpeGeneratorScreen> {
             maxLines: 3,
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: kTextDark),
             decoration: InputDecoration(
-              hintText: 'psh. Vezë, spinaq, djathë, domate...',
+              hintText: l10n.ingredientsHint,
               hintStyle: TextStyle(color: Colors.grey.shade400, fontWeight: FontWeight.w500),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(22),
@@ -165,11 +168,11 @@ class _AIRecpeGeneratorScreenState extends State<AIRecpeGeneratorScreen> {
                 shadowColor: kPrimary.withOpacity(0.3),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
               ),
-              child: isLoading 
+              child: isLoading
                 ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: kWhite, strokeWidth: 3))
-                : const Text(
-                    'GJENERO RECETËN', 
-                    style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1)
+                : Text(
+                    l10n.generateRecipeCaps,
+                    style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1)
                   ),
             ),
           ),
@@ -178,7 +181,7 @@ class _AIRecpeGeneratorScreenState extends State<AIRecpeGeneratorScreen> {
     );
   }
 
-  Widget _buildRecipeCard(Recipe recipe) {
+  Widget _buildRecipeCard(Recipe recipe, AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -216,34 +219,34 @@ class _AIRecpeGeneratorScreenState extends State<AIRecpeGeneratorScreen> {
                 const SizedBox(height: 20),
                 Row(
                   children: [
-                    _buildRecipeBadge(Icons.timer_outlined, recipe.preparationTime.isNotEmpty ? recipe.preparationTime : '20-30 min'),
+                    _buildRecipeBadge(Icons.timer_outlined, recipe.preparationTime.isNotEmpty ? recipe.preparationTime : l10n.timePlaceholder),
                     const SizedBox(width: 12),
-                    _buildRecipeBadge(Icons.verified_user_rounded, 'Sigurt', color: kSuccess),
+                    _buildRecipeBadge(Icons.verified_user_rounded, l10n.safeLabel, color: kSuccess),
                   ],
                 ),
               ],
             ),
           ),
-          
+
           const Divider(height: 1),
-          
+
           Padding(
             padding: const EdgeInsets.all(28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildSubTitle('PËRBËRËSIT'),
+                _buildSubTitle(l10n.ingredientsCaps),
                 const SizedBox(height: 16),
                 ...recipe.ingredients.map((item) => _buildCheckItem(item)),
-                
+
                 const SizedBox(height: 32),
-                _buildSubTitle('PËRGATITJA'),
+                _buildSubTitle(l10n.preparationCaps),
                 const SizedBox(height: 16),
                 ...recipe.steps.asMap().entries.map((entry) => _buildStepItem(entry.key + 1, entry.value)),
-                
+
                 if (recipe.nutritionBenefits != null && recipe.nutritionBenefits!.isNotEmpty) ...[
                   const SizedBox(height: 32),
-                  _buildSubTitle('PËRFITIMET'),
+                  _buildSubTitle(l10n.benefitsCaps),
                   const SizedBox(height: 16),
                   Container(
                     padding: const EdgeInsets.all(20),

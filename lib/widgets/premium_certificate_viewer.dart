@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class PremiumCertificateViewer extends StatelessWidget {
+  final String languageCode;
   final String babyName;
   final Map<String, String> cert;
   final String birthDate;
@@ -16,6 +17,7 @@ class PremiumCertificateViewer extends StatelessWidget {
 
   const PremiumCertificateViewer({
     super.key,
+    required this.languageCode,
     required this.babyName,
     required this.cert,
     required this.birthDate,
@@ -168,7 +170,7 @@ class PremiumCertificateViewer extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              'CERTIFIKATË ARRITJEJE',
+              (languageCode == 'en' ? 'CERTIFICATE OF ACHIEVEMENT' : 'CERTIFIKATË ARRITJEJE'),
               textAlign: TextAlign.center,
               style: GoogleFonts.playfairDisplay(
                 fontSize: 58,
@@ -183,7 +185,7 @@ class PremiumCertificateViewer extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              'Kjo certifikatë i jepet me shumë dashuri:',
+              (languageCode == 'en' ? 'This certificate is lovingly awarded to:' : 'Kjo certifikatë i jepet me shumë dashuri:'),
               textAlign: TextAlign.center,
               style: GoogleFonts.playfairDisplay(
                 fontSize: 36,
@@ -214,7 +216,7 @@ class PremiumCertificateViewer extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              'Për arritjen e mrekullueshme:',
+              (languageCode == 'en' ? 'For the wonderful achievement:' : 'Për arritjen e mrekullueshme:'),
               style: GoogleFonts.inter(
                 fontSize: 32,
                 color: kTextGrey.withOpacity(0.8),
@@ -270,11 +272,11 @@ class PremiumCertificateViewer extends StatelessWidget {
             children: [
               Expanded(
                 child: _buildSignatureBlock(
-                  'DATA E LËSHIMIT', 
+                  (languageCode == 'en' ? 'DATE OF ISSUE' : 'DATA E LËSHIMIT'),
                   DateFormat('dd.MM.yyyy').format(DateTime.now()),
                 ),
               ),
-              
+
               const SizedBox(width: 20),
               // Official Golden Seal
               _buildGoldenSeal(),
@@ -282,7 +284,7 @@ class PremiumCertificateViewer extends StatelessWidget {
 
               Expanded(
                 child: _buildSignatureBlock(
-                  'KOMUNITETI', 
+                  (languageCode == 'en' ? 'COMMUNITY' : 'KOMUNITETI'),
                   'SHTATZANIA IME',
                 ),
               ),
@@ -304,15 +306,15 @@ class PremiumCertificateViewer extends StatelessWidget {
         ),
         child: Column(
           children: [
-            _buildInfoRow('LINDUR MË', birthDate.toUpperCase()),
+            _buildInfoRow((languageCode == 'en' ? 'BORN ON' : 'LINDUR MË'), birthDate.toUpperCase()),
             const SizedBox(height: 35),
             Row(
               children: [
-                Expanded(child: _buildInfoRow('ORA', birthTime)),
+                Expanded(child: _buildInfoRow((languageCode == 'en' ? 'TIME' : 'ORA'), birthTime)),
                 Container(width: 2, height: 70, color: kGold.withOpacity(0.2)),
-                Expanded(child: _buildInfoRow('PESHA', weight)),
+                Expanded(child: _buildInfoRow((languageCode == 'en' ? 'WEIGHT' : 'PESHA'), weight)),
                 Container(width: 2, height: 70, color: kGold.withOpacity(0.2)),
-                Expanded(child: _buildInfoRow('GJATËSIA', height)),
+                Expanded(child: _buildInfoRow((languageCode == 'en' ? 'HEIGHT' : 'GJATËSIA'), height)),
               ],
             ),
           ],
@@ -321,7 +323,7 @@ class PremiumCertificateViewer extends StatelessWidget {
     } else if (cert['type'] == 'tooth') {
       return Column(
         children: [
-          _buildInfoRow('DATA E DHËMBIT TË PARË', toothDate),
+          _buildInfoRow((languageCode == 'en' ? 'FIRST TOOTH DATE' : 'DATA E DHËMBIT TË PARË'), toothDate),
           const SizedBox(height: 30),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
@@ -343,7 +345,7 @@ class PremiumCertificateViewer extends StatelessWidget {
         ],
       );
     }
-    
+
     // Default generic info for other milestones
     return Column(
       children: [
@@ -352,7 +354,7 @@ class PremiumCertificateViewer extends StatelessWidget {
         FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
-            DateFormat('dd MMMM yyyy', 'sq').format(DateTime.now()),
+            DateFormat('dd MMMM yyyy', languageCode == 'en' ? 'en' : 'sq').format(DateTime.now()),
             style: GoogleFonts.inter(
               fontSize: 34,
               fontWeight: FontWeight.w800,
@@ -361,7 +363,7 @@ class PremiumCertificateViewer extends StatelessWidget {
           ),
         ),
         Text(
-          'DITA E ARRTJES',
+          (languageCode == 'en' ? 'ACHIEVEMENT DAY' : 'DITA E ARRTJES'),
           style: GoogleFonts.montserrat(
             fontSize: 18,
             fontWeight: FontWeight.w900,
@@ -405,7 +407,7 @@ class PremiumCertificateViewer extends StatelessWidget {
   }
 
   Widget _buildSignatureBlock(String label, String value) {
-    final bool isEnd = label == 'KOMUNITETI';
+    final bool isEnd = label == 'KOMUNITETI' || label == 'COMMUNITY';
     return Column(
       crossAxisAlignment: isEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
@@ -423,7 +425,7 @@ class PremiumCertificateViewer extends StatelessWidget {
         const SizedBox(height: 12),
         Container(
           constraints: const BoxConstraints(maxWidth: 260),
-          height: 2, 
+          height: 2,
           color: kGold.withOpacity(0.4)
         ),
         const SizedBox(height: 10),

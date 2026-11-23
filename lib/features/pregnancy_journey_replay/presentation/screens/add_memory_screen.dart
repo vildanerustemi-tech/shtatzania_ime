@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 import '../../../../theme/baby_theme.dart';
 import '../../../../widgets/premium_widgets.dart';
 import '../../domain/entities/pregnancy_memory.dart';
@@ -57,9 +58,10 @@ class _AddMemoryScreenState extends State<AddMemoryScreen> {
     if (mounted) {
       final controller = context.read<JourneyController>();
       if (controller.error != null) {
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Gabim: ${controller.error}'),
+            content: Text(l10n.memorySaveError(controller.error!)),
             backgroundColor: Colors.redAccent,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -79,6 +81,7 @@ class _AddMemoryScreenState extends State<AddMemoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Theme(
       data: Theme.of(context).copyWith(
         useMaterial3: true,
@@ -94,16 +97,16 @@ class _AddMemoryScreenState extends State<AddMemoryScreen> {
             icon: const Icon(Icons.arrow_back_ios_new_rounded, color: kTextDark, size: 20),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
-            'Kujtim i ri',
-            style: TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 22, letterSpacing: -0.5),
+          title: Text(
+            l10n.addMemoryTitle,
+            style: const TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 22, letterSpacing: -0.5),
           ),
           centerTitle: true,
         ),
         body: Consumer<JourneyController>(
           builder: (context, controller, child) {
             if (controller.isBusy) {
-              return _buildLoadingState();
+              return _buildLoadingState(l10n);
             }
 
             return SingleChildScrollView(
@@ -114,19 +117,19 @@ class _AddMemoryScreenState extends State<AddMemoryScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildMediaPicker(),
+                    _buildMediaPicker(l10n),
                     const SizedBox(height: 32),
-                    _buildSectionLabel('LLOJI I KUJTIMIT'),
+                    _buildSectionLabel(l10n.memoryTypeLabel),
                     const SizedBox(height: 16),
-                    _buildTypeSelector(),
+                    _buildTypeSelector(l10n),
                     const SizedBox(height: 32),
-                    _buildSectionLabel('DETALET'),
+                    _buildSectionLabel(l10n.detailsLabel),
                     const SizedBox(height: 16),
-                    _buildWeekSelector(),
+                    _buildWeekSelector(l10n),
                     const SizedBox(height: 24),
-                    _buildDescriptionInput(),
+                    _buildDescriptionInput(l10n),
                     const SizedBox(height: 48),
-                    _buildSaveButton(),
+                    _buildSaveButton(l10n),
                     const SizedBox(height: 60),
                   ],
                 ),
@@ -145,7 +148,7 @@ class _AddMemoryScreenState extends State<AddMemoryScreen> {
     );
   }
 
-  Widget _buildMediaPicker() {
+  Widget _buildMediaPicker(AppLocalizations l10n) {
     if (_selectedType != MemoryType.photo && _selectedType != MemoryType.document) {
       return const SizedBox.shrink();
     }
@@ -177,9 +180,9 @@ class _AddMemoryScreenState extends State<AddMemoryScreen> {
                     child: const Icon(Icons.add_a_photo_rounded, size: 40, color: kPrimary),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'Shto një foto ose dokument',
-                    style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w700, fontSize: 15),
+                  Text(
+                    l10n.addMediaPlaceholder,
+                    style: const TextStyle(color: kTextGrey, fontWeight: FontWeight.w700, fontSize: 15),
                   ),
                 ],
               ),
@@ -187,14 +190,14 @@ class _AddMemoryScreenState extends State<AddMemoryScreen> {
     );
   }
 
-  Widget _buildTypeSelector() {
+  Widget _buildTypeSelector(AppLocalizations l10n) {
     return Row(
       children: [
-        _buildTypeOption('Foto', MemoryType.photo, Icons.camera_alt_rounded, const Color(0xFF42A5F5)),
+        _buildTypeOption(l10n.memoryTypePhoto, MemoryType.photo, Icons.camera_alt_rounded, const Color(0xFF42A5F5)),
         const SizedBox(width: 12),
-        _buildTypeOption('Shënim', MemoryType.note, Icons.edit_note_rounded, const Color(0xFFFFA726)),
+        _buildTypeOption(l10n.memoryTypeNote, MemoryType.note, Icons.edit_note_rounded, const Color(0xFFFFA726)),
         const SizedBox(width: 12),
-        _buildTypeOption('Moment', MemoryType.moment, Icons.favorite_rounded, kPrimary),
+        _buildTypeOption(l10n.memoryTypeMoment, MemoryType.moment, Icons.favorite_rounded, kPrimary),
       ],
     );
   }
@@ -235,7 +238,7 @@ class _AddMemoryScreenState extends State<AddMemoryScreen> {
     );
   }
 
-  Widget _buildWeekSelector() {
+  Widget _buildWeekSelector(AppLocalizations l10n) {
     return Container(
       decoration: BoxDecoration(
         color: kWhite,
@@ -250,8 +253,8 @@ class _AddMemoryScreenState extends State<AddMemoryScreen> {
         icon: const Icon(Icons.keyboard_arrow_down_rounded, color: kPrimary),
         style: const TextStyle(fontWeight: FontWeight.w800, color: kTextDark, fontSize: 16),
         decoration: InputDecoration(
-          labelText: 'Java e Shtatzënisë',
-          labelStyle: TextStyle(color: kTextGrey, fontWeight: FontWeight.w700),
+          labelText: l10n.pregnancyWeekLabel,
+          labelStyle: const TextStyle(color: kTextGrey, fontWeight: FontWeight.w700),
           prefixIcon: const Icon(Icons.calendar_today_rounded, color: kPrimary, size: 20),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
           filled: true,
@@ -259,14 +262,14 @@ class _AddMemoryScreenState extends State<AddMemoryScreen> {
           contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         ),
         items: List.generate(42, (index) => index + 1)
-            .map((w) => DropdownMenuItem(value: w, child: Text('Java $w')))
+            .map((w) => DropdownMenuItem(value: w, child: Text(l10n.memoryWeekNumber(w))))
             .toList(),
         onChanged: (val) => setState(() => _selectedWeek = val!),
       ),
     );
   }
 
-  Widget _buildDescriptionInput() {
+  Widget _buildDescriptionInput(AppLocalizations l10n) {
     return Container(
       decoration: BoxDecoration(
         color: kWhite,
@@ -280,19 +283,19 @@ class _AddMemoryScreenState extends State<AddMemoryScreen> {
         maxLines: 5,
         style: const TextStyle(fontWeight: FontWeight.w600, color: kTextDark, fontSize: 16),
         decoration: InputDecoration(
-          hintText: 'Shkruani mendimet tuaja për këtë moment...',
+          hintText: l10n.memoryDescriptionHint,
           hintStyle: TextStyle(color: Colors.grey.shade400, fontWeight: FontWeight.w500),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
           filled: true,
           fillColor: kWhite,
           contentPadding: const EdgeInsets.all(24),
         ),
-        validator: (val) => val == null || val.isEmpty ? 'Ju lutem shkruani një përshkrim' : null,
+        validator: (val) => val == null || val.isEmpty ? l10n.descriptionRequiredError : null,
       ),
     );
   }
 
-  Widget _buildSaveButton() {
+  Widget _buildSaveButton(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       height: 64,
@@ -310,26 +313,26 @@ class _AddMemoryScreenState extends State<AddMemoryScreen> {
           elevation: 0,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         ),
-        child: const Text('RUAJ KUJTIMIN', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1.5)),
+        child: Text(l10n.saveMemoryBtn, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1.5)),
       ),
     );
   }
 
-  Widget _buildLoadingState() {
+  Widget _buildLoadingState(AppLocalizations l10n) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const CircularProgressIndicator(color: kPrimary, strokeWidth: 3),
           const SizedBox(height: 32),
-          const Text(
-            'Duke ruajtur kujtimin...',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: kTextDark),
+          Text(
+            l10n.savingMemoryTitle,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: kTextDark),
           ),
           const SizedBox(height: 12),
           Text(
-            'Po përpunojmë momentin tuaj special.',
-            style: TextStyle(color: kTextGrey, fontSize: 15, fontWeight: FontWeight.w500),
+            l10n.savingMemorySubtitle,
+            style: const TextStyle(color: kTextGrey, fontSize: 15, fontWeight: FontWeight.w500),
           ),
         ],
       ),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class OvulationScreen extends StatefulWidget {
   const OvulationScreen({super.key});
@@ -10,17 +12,38 @@ class OvulationScreen extends StatefulWidget {
 }
 
 class _OvulationScreenState extends State<OvulationScreen> {
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedDate();
+  }
+
+  Future<void> _loadSavedDate() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedDate = prefs.getString('ovulation_last_period_date');
+
+    if (savedDate == null) return;
+
+    final date = DateTime.tryParse(savedDate);
+    if (date == null || !mounted) return;
+
+    setState(() {
+      _lastPeriodDate = date;
+    });
+  }
+
   DateTime? _lastPeriodDate;
   final TextEditingController _cycleLengthController = TextEditingController(text: '28');
-  
+
   DateTime? _ovulationDate;
   DateTime? _fertileWindowStart;
   DateTime? _fertileWindowEnd;
 
   void _calculate() {
     if (_lastPeriodDate == null) {
+      final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Ju lutem zgjidhni datën e fundit të menstruacioneve')),
+        SnackBar(content: Text(l10n.ovulationSelectDateError)),
       );
       return;
     }
@@ -30,14 +53,14 @@ class _OvulationScreenState extends State<OvulationScreen> {
     setState(() {
       // Ovulation day = cycle length - 14 days after the first day of last period
       _ovulationDate = _lastPeriodDate!.add(Duration(days: cycleLength - 14));
-      
+
       // Fertile window = 5 days before ovulation + ovulation day
       _fertileWindowStart = _ovulationDate!.subtract(const Duration(days: 5));
       _fertileWindowEnd = _ovulationDate;
     });
   }
 
-  void _reset() {
+  Future<void> _reset() async {
     setState(() {
       _lastPeriodDate = null;
       _cycleLengthController.text = '28';
@@ -45,6 +68,9 @@ class _OvulationScreenState extends State<OvulationScreen> {
       _fertileWindowStart = null;
       _fertileWindowEnd = null;
     });
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('ovulation_last_period_date');
   }
 
   Future<void> _selectDate(BuildContext context) async {
@@ -70,15 +96,24 @@ class _OvulationScreenState extends State<OvulationScreen> {
       setState(() {
         _lastPeriodDate = picked;
       });
+
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        'ovulation_last_period_date',
+        picked.toIso8601String(),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final locale = l10n.localeName;
+
     return Scaffold(
       backgroundColor: const Color(0xFFFDF8F5),
       appBar: AppBar(
-        title: const Text('Ovulimi'),
+        title: Text(l10n.ovulation),
         backgroundColor: Colors.transparent,
         elevation: 0,
         foregroundColor: const Color(0xFF7A5C58),
@@ -88,24 +123,24 @@ class _OvulationScreenState extends State<OvulationScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildInputCard(),
+            _buildInputCard(l10n, locale),
             const SizedBox(height: 24),
-            _buildActionButtons(),
+            _buildActionButtons(l10n),
             const SizedBox(height: 24),
             const BannerAdWidget(),
             if (_ovulationDate != null) ...[
               const SizedBox(height: 24),
-              _buildResultsSection(),
+              _buildResultsSection(l10n, locale),
             ],
             const SizedBox(height: 32),
-            _buildHelperText(),
+            _buildHelperText(l10n),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildInputCard() {
+  Widget _buildInputCard(AppLocalizations l10n, String locale) {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -122,9 +157,9 @@ class _OvulationScreenState extends State<OvulationScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Detajet e Ciklit',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF7A5C58)),
+          Text(
+            l10n.ovulationCycleDetails,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF7A5C58)),
           ),
           const SizedBox(height: 20),
           InkWell(
@@ -144,11 +179,11 @@ class _OvulationScreenState extends State<OvulationScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Data e fundit e menstruacioneve', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                        Text(l10n.ovulationLastPeriod, style: const TextStyle(fontSize: 12, color: Colors.grey)),
                         Text(
-                          _lastPeriodDate == null 
-                              ? 'Zgjidhni datën' 
-                              : DateFormat('dd MMMM, yyyy', 'sq').format(_lastPeriodDate!),
+                          _lastPeriodDate == null
+                              ? l10n.selectDate
+                              : DateFormat('dd MMMM, yyyy', locale).format(_lastPeriodDate!),
                           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF7A5C58)),
                         ),
                       ],
@@ -159,7 +194,7 @@ class _OvulationScreenState extends State<OvulationScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          const Text('Gjatësia e ciklit (ditë)', style: TextStyle(fontSize: 14, color: Colors.grey)),
+          Text(l10n.ovulationCycleLength, style: const TextStyle(fontSize: 14, color: Colors.grey)),
           const SizedBox(height: 8),
           TextField(
             controller: _cycleLengthController,
@@ -183,7 +218,7 @@ class _OvulationScreenState extends State<OvulationScreen> {
     );
   }
 
-  Widget _buildActionButtons() {
+  Widget _buildActionButtons(AppLocalizations l10n) {
     return Row(
       children: [
         Expanded(
@@ -197,7 +232,7 @@ class _OvulationScreenState extends State<OvulationScreen> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
               elevation: 0,
             ),
-            child: const Text('Llogarit', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            child: Text(l10n.ovulationCalculate, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           ),
         ),
         const SizedBox(width: 12),
@@ -209,39 +244,39 @@ class _OvulationScreenState extends State<OvulationScreen> {
               side: const BorderSide(color: Color(0xFFE8A0BF)),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
             ),
-            child: const Text('Rivendos', style: TextStyle(color: Color(0xFFE8A0BF))),
+            child: Text(l10n.ovulationReset, style: const TextStyle(color: Color(0xFFE8A0BF))),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildResultsSection() {
+  Widget _buildResultsSection(AppLocalizations l10n, String locale) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Rezultatet',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF7A5C58)),
+        Text(
+          l10n.ovulationResults,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF7A5C58)),
         ),
         const SizedBox(height: 16),
         _buildResultCard(
-          'Ovulimi i parashikuar',
-          DateFormat('dd MMMM, yyyy', 'sq').format(_ovulationDate!),
+          l10n.ovulationPredicted,
+          DateFormat('dd MMMM, yyyy', locale).format(_ovulationDate!),
           Icons.favorite,
           const Color(0xFFE8A0BF),
         ),
         const SizedBox(height: 12),
         _buildResultCard(
-          'Dritarja fertile',
-          '${DateFormat('dd').format(_fertileWindowStart!)} - ${DateFormat('dd MMMM', 'sq').format(_fertileWindowEnd!)}',
+          l10n.ovulationFertileWindow,
+          '${DateFormat('dd', locale).format(_fertileWindowStart!)} - ${DateFormat('dd MMMM', locale).format(_fertileWindowEnd!)}',
           Icons.wb_sunny_outlined,
           const Color(0xFFF9D5A7),
         ),
         const SizedBox(height: 12),
         _buildResultCard(
-          'Ditët më të mira për tentim',
-          '${DateFormat('dd').format(_fertileWindowStart!.add(const Duration(days: 3)))} - ${DateFormat('dd MMMM', 'sq').format(_fertileWindowEnd!)}',
+          l10n.ovulationBestDays,
+          '${DateFormat('dd', locale).format(_fertileWindowStart!.add(const Duration(days: 3)))} - ${DateFormat('dd MMMM', locale).format(_fertileWindowEnd!)}',
           Icons.star_outline,
           const Color(0xFF91C483),
         ),
@@ -285,14 +320,14 @@ class _OvulationScreenState extends State<OvulationScreen> {
     );
   }
 
-  Widget _buildHelperText() {
-    return const Center(
+  Widget _buildHelperText(AppLocalizations l10n) {
+    return Center(
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Text(
-          'Këto rezultate janë vlerësime të përafërta dhe mund të ndryshojnë nga personi në person.',
+          l10n.ovulationDisclaimer,
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 12, color: Colors.grey, fontStyle: FontStyle.italic),
+          style: const TextStyle(fontSize: 12, color: Colors.grey, fontStyle: FontStyle.italic),
         ),
       ),
     );

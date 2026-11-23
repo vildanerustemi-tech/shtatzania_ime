@@ -1,0 +1,173 @@
+[
+  {
+    "feature": "babyNames",
+    "operation": "generateNames",
+    "language": "sq",
+    "input": {
+      "gender": "vajzë",
+      "style": "Modern",
+      "origin": "Shqiptar",
+      "meanings": []
+    }
+  },
+  {
+    "feature": "babyShopping",
+    "operation": "analyzeProduct",
+    "language": "sq",
+    "input": {
+      "media": {
+        "mimeType": "image/jpeg",
+        "data": "/9j/AA=="
+      },
+      "manualInfo": null
+    }
+  },
+  {
+    "feature": "moodTracker",
+    "operation": "getAIEmotionalSupport",
+    "language": "sq",
+    "input": {
+      "history": [
+        {
+          "mood": "neutral",
+          "notes": ""
+        }
+      ],
+      "currentNotes": "",
+      "pregnancyWeek": 20
+    }
+  },
+  {
+    "feature": "nutritionCoach",
+    "operation": "getDailyPlan",
+    "language": "sq",
+    "input": {
+      "profile": {
+        "pregnancyWeek": 20,
+        "babyAgeMonths": null,
+        "height": 170,
+        "weight": 70,
+        "activityLevel": "moderate",
+        "preferences": [],
+        "allergies": [
+          "nuts"
+        ],
+        "restrictions": []
+      }
+    }
+  },
+  {
+    "feature": "nutritionCoach",
+    "operation": "analyzeFood",
+    "language": "sq",
+    "input": {
+      "media": {
+        "mimeType": "image/jpeg",
+        "data": "/9j/AA=="
+      },
+      "week": 20
+    }
+  },
+  {
+    "feature": "nutritionCoach",
+    "operation": "generateRecipe",
+    "language": "sq",
+    "input": {
+      "ingredients": [
+        "rice"
+      ],
+      "profile": {
+        "pregnancyWeek": 20,
+        "babyAgeMonths": null,
+        "height": 170,
+        "weight": 70,
+        "activityLevel": "moderate",
+        "preferences": [],
+        "allergies": [
+          "nuts"
+        ],
+        "restrictions": []
+      }
+    }
+  },
+  {
+    "feature": "pregnancyScan",
+    "operation": "analyzeDocument",
+    "language": "sq",
+    "input": {
+      "media": {
+        "mimeType": "application/pdf",
+        "data": "JVBERi0xLjc="
+      },
+      "pregnancyWeek": 20,
+      "userAge": "31"
+    }
+  },
+  {
+    "feature": "hospitalBag",
+    "operation": "generateChecklist",
+    "language": "sq",
+    "input": {
+      "pregnancyWeek": 30,
+      "deliveryType": "natural",
+      "season": "winter",
+      "babyGender": "unisex",
+      "hospitalStay": "2 days"
+    }
+  },
+  {
+    "feature": "dailyCoach",
+    "operation": "generateDailyAdvice",
+    "language": "sq",
+    "input": {
+      "week": 20
+    }
+  },
+  {
+    "feature": "pregnancyJourney",
+    "operation": "generateJourneyStory",
+    "language": "sq",
+    "input": {
+      "memories": [
+        {
+          "pregnancyWeek": 20,
+          "type": "note",
+          "description": "First kick"
+        }
+      ],
+      "userName": null
+    }
+  },
+  {
+    "feature": "memoryBook",
+    "operation": "analyzeMemoryPhoto",
+    "language": "sq",
+    "input": {
+      "media": {
+        "mimeType": "image/jpeg",
+        "data": "/9j/AA=="
+      }
+    }
+  },
+  {
+    "feature": "memoryBook",
+    "operation": "generateMemoryContent",
+    "language": "sq",
+    "input": {
+      "description": "First smile"
+    }
+  },
+  {
+    "feature": "memoryBook",
+    "operation": "generateStory",
+    "language": "sq",
+    "input": {
+      "memories": [
+        {
+          "title": "First smile",
+          "description": "A sunny morning"
+        }
+      ]
+    }
+  }
+]

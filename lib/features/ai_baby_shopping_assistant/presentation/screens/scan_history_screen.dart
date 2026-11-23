@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
-import '../../../../theme/baby_theme.dart';
-import '../../../../widgets/premium_widgets.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
+import '../utils/shopping_category_helper.dart';
 import '../../domain/entities/baby_product.dart';
 import '../controllers/shopping_controller.dart';
 import 'product_analysis_result_screen.dart';
@@ -36,6 +36,7 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Theme(
       data: Theme.of(context).copyWith(
         useMaterial3: true,
@@ -52,19 +53,19 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
             onPressed: () => Navigator.pop(context),
           ),
           title: Text(
-            widget.onlyFavorites ? 'Preferuar' : 'Historia',
+            widget.onlyFavorites ? l10n.shoppingFavoritesTitle : l10n.shoppingHistoryTitle,
             style: const TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 24, letterSpacing: -1.0),
           ),
           centerTitle: false,
         ),
         body: Consumer<ShoppingController>(
           builder: (context, controller, child) {
-            final history = widget.onlyFavorites 
+            final history = widget.onlyFavorites
                 ? controller.scanHistory.where((s) => s.isFavorite).toList()
                 : controller.scanHistory;
 
             if (history.isEmpty) {
-              return _buildEmptyState();
+              return _buildEmptyState(l10n);
             }
 
             return ListView.builder(
@@ -73,7 +74,7 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
               itemCount: history.length,
               itemBuilder: (context, index) {
                 final scan = history[index];
-                return _buildHistoryItem(scan);
+                return _buildHistoryItem(scan, l10n);
               },
             );
           },
@@ -82,7 +83,7 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(AppLocalizations l10n) {
     final bool isFav = widget.onlyFavorites;
     return Center(
       child: Padding(
@@ -94,21 +95,21 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
               padding: const EdgeInsets.all(32),
               decoration: BoxDecoration(color: kWhite, shape: BoxShape.circle),
               child: Icon(
-                isFav ? Icons.star_outline_rounded : Icons.history_rounded, 
-                size: 64, 
+                isFav ? Icons.star_outline_rounded : Icons.history_rounded,
+                size: 64,
                 color: const Color(0xFFF8DCE8)
               ),
             ),
             const SizedBox(height: 32),
             Text(
-              isFav ? 'Nuk ka të preferuara' : 'Historia është bosh',
+              isFav ? l10n.shoppingNoFavoritesTitle : l10n.shoppingNoHistoryTitle,
               style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
             ),
             const SizedBox(height: 12),
             Text(
-              isFav 
-                ? 'Shtoni produktet tuaja të preferuara duke i skanuar ato.' 
-                : 'Filloni të skanoni produktet për të parë historikun tuaj këtu.',
+              isFav
+                ? l10n.shoppingNoFavoritesSubtitle
+                : l10n.shoppingNoHistorySubtitle,
               textAlign: TextAlign.center,
               style: TextStyle(color: kTextGrey, fontSize: 15, height: 1.5, fontWeight: FontWeight.w500),
             ),
@@ -118,7 +119,7 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
     );
   }
 
-  Widget _buildHistoryItem(BabyProductScan scan) {
+  Widget _buildHistoryItem(BabyProductScan scan, AppLocalizations l10n) {
     final analysis = scan.analysis;
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -178,13 +179,13 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        analysis.category,
-                        style: TextStyle(color: kPrimary, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 0.5),
+                        ShoppingCategoryHelper.localizeCategory(analysis.category, l10n),
+                        style: const TextStyle(color: kPrimary, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 0.5),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        DateFormat('dd MMMM, yyyy', 'sq').format(scan.createdAt),
-                        style: TextStyle(color: kTextGrey, fontSize: 11, fontWeight: FontWeight.w600),
+                        DateFormat('dd MMMM, yyyy', l10n.localeName).format(scan.createdAt),
+                        style: const TextStyle(color: kTextGrey, fontSize: 11, fontWeight: FontWeight.w600),
                       ),
                     ],
                   ),

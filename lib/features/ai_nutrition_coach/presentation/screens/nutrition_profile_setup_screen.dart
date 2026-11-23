@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 import '../../../../theme/baby_theme.dart';
 import '../../../../widgets/premium_widgets.dart';
 import '../../domain/entities/nutrition_profile.dart';
@@ -28,7 +29,7 @@ class _NutritionProfileSetupScreenState extends State<NutritionProfileSetupScree
   String _activityLevel = 'moderate';
   final List<String> _selectedPreferences = [];
   final List<String> _selectedAllergies = [];
-  
+
   final List<String> _activities = ['sedentary', 'light', 'moderate', 'active'];
   final List<String> _prefOptions = ['Vegjetarian', 'Vegan', 'Pa Gluten', 'Pa Laktozë', 'Mesdhetare'];
   final List<String> _allergyOptions = ['Arrat', 'Vezët', 'Qumështi', 'Gruri', 'Peshku'];
@@ -69,6 +70,7 @@ class _NutritionProfileSetupScreenState extends State<NutritionProfileSetupScree
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Theme(
       data: Theme.of(context).copyWith(
         useMaterial3: true,
@@ -84,9 +86,9 @@ class _NutritionProfileSetupScreenState extends State<NutritionProfileSetupScree
             icon: const Icon(Icons.arrow_back_ios_new_rounded, color: kTextDark, size: 20),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
-            'Profili Nutricional',
-            style: TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 24, letterSpacing: -1.0),
+          title: Text(
+            l10n.nutritionProfile,
+            style: const TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 24, letterSpacing: -1.0),
           ),
           centerTitle: false,
         ),
@@ -98,25 +100,25 @@ class _NutritionProfileSetupScreenState extends State<NutritionProfileSetupScree
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildIntroSection(),
+                _buildIntroSection(l10n),
                 const SizedBox(height: 40),
-                _buildSectionLabel('TË DHËNAT FIZIKE'),
+                _buildSectionLabel(l10n.physicalData),
                 const SizedBox(height: 16),
-                _buildPhysicalStatsCard(),
+                _buildPhysicalStatsCard(l10n),
                 const SizedBox(height: 40),
-                _buildSectionLabel('NIVELI I AKTIVITETIT'),
+                _buildSectionLabel(l10n.activityLevelLabel),
                 const SizedBox(height: 16),
-                _buildActivitySelector(),
+                _buildActivitySelector(l10n),
                 const SizedBox(height: 40),
-                _buildSectionLabel('PREFERENCAT USHQIMORE'),
+                _buildSectionLabel(l10n.foodPreferences),
                 const SizedBox(height: 16),
-                _buildChipGroup(_prefOptions, _selectedPreferences, kPrimary),
+                _buildChipGroup(_prefOptions, _selectedPreferences, kPrimary, localize: true),
                 const SizedBox(height: 40),
-                _buildSectionLabel('ALERGJITË'),
+                _buildSectionLabel(l10n.allergies),
                 const SizedBox(height: 16),
-                _buildChipGroup(_allergyOptions, _selectedAllergies, Colors.red.shade400),
+                _buildChipGroup(_allergyOptions, _selectedAllergies, Colors.red.shade400, localize: true),
                 const SizedBox(height: 60),
-                _buildActionButtons(),
+                _buildActionButtons(l10n),
                 const SizedBox(height: 60),
               ],
             ),
@@ -126,17 +128,17 @@ class _NutritionProfileSetupScreenState extends State<NutritionProfileSetupScree
     );
   }
 
-  Widget _buildIntroSection() {
+  Widget _buildIntroSection(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Personalizoni Planin',
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+        Text(
+          l10n.personalizePlan,
+          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
         ),
         const SizedBox(height: 8),
         Text(
-          'Na tregoni më shumë për veten në mënyrë që AI të gjenerojë këshilla specifike për ju.',
+          l10n.tellUsMoreDesc,
           style: TextStyle(color: kTextGrey, fontSize: 15, height: 1.5, fontWeight: FontWeight.w500),
         ),
       ],
@@ -150,7 +152,7 @@ class _NutritionProfileSetupScreenState extends State<NutritionProfileSetupScree
     );
   }
 
-  Widget _buildPhysicalStatsCard() {
+  Widget _buildPhysicalStatsCard(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
@@ -165,18 +167,20 @@ class _NutritionProfileSetupScreenState extends State<NutritionProfileSetupScree
           Expanded(
             child: _buildInputField(
               controller: _heightController,
-              label: 'Gjatësia',
+              label: l10n.height,
               suffix: 'cm',
               icon: Icons.height_rounded,
+              l10n: l10n,
             ),
           ),
           const SizedBox(width: 24),
           Expanded(
             child: _buildInputField(
               controller: _weightController,
-              label: 'Pesha',
+              label: l10n.weight,
               suffix: 'kg',
               icon: Icons.monitor_weight_outlined,
+              l10n: l10n,
             ),
           ),
         ],
@@ -184,7 +188,13 @@ class _NutritionProfileSetupScreenState extends State<NutritionProfileSetupScree
     );
   }
 
-  Widget _buildInputField({required TextEditingController controller, required String label, required String suffix, required IconData icon}) {
+  Widget _buildInputField({
+    required TextEditingController controller,
+    required String label,
+    required String suffix,
+    required IconData icon,
+    required AppLocalizations l10n,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -203,13 +213,13 @@ class _NutritionProfileSetupScreenState extends State<NutritionProfileSetupScree
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           ),
-          validator: (value) => value == null || value.isEmpty ? 'Obligueshme' : null,
+          validator: (value) => value == null || value.isEmpty ? l10n.requiredField : null,
         ),
       ],
     );
   }
 
-  Widget _buildActivitySelector() {
+  Widget _buildActivitySelector(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -225,26 +235,26 @@ class _NutritionProfileSetupScreenState extends State<NutritionProfileSetupScree
           String title = '';
           String desc = '';
           IconData icon;
-          
+
           switch(a) {
             case 'sedentary':
-              title = 'Sedentare';
-              desc = 'Pak ose aspak aktivitet';
+              title = l10n.sedentary;
+              desc = l10n.sedentaryDesc;
               icon = Icons.chair_rounded;
               break;
             case 'light':
-              title = 'Lehtësisht Aktive';
-              desc = 'Ecje ose ushtrime 1-2 herë';
+              title = l10n.lightlyActive;
+              desc = l10n.lightlyActiveDesc;
               icon = Icons.directions_walk_rounded;
               break;
             case 'moderate':
-              title = 'Aktive';
-              desc = 'Ushtrime 3-5 herë në javë';
+              title = l10n.moderate;
+              desc = l10n.moderateDesc;
               icon = Icons.fitness_center_rounded;
               break;
             case 'active':
-              title = 'Shumë Aktive';
-              desc = 'Aktivitet i rëndë fizik';
+              title = l10n.active;
+              desc = l10n.activeDesc;
               icon = Icons.bolt_rounded;
               break;
             default:
@@ -292,14 +302,43 @@ class _NutritionProfileSetupScreenState extends State<NutritionProfileSetupScree
     );
   }
 
-  Widget _buildChipGroup(List<String> options, List<String> selected, Color color) {
+  String _getLocalizedLabel(String value, AppLocalizations l10n) {
+    switch (value) {
+      // Preferences
+      case 'Vegjetarian':
+        return l10n.vegetarian;
+      case 'Vegan':
+        return l10n.vegan;
+      case 'Pa Gluten':
+        return l10n.glutenFree;
+      case 'Pa Laktozë':
+        return l10n.lactoseFree;
+      case 'Mesdhetare':
+        return l10n.mediterranean;
+      // Allergies
+      case 'Arrat':
+        return l10n.nuts;
+      case 'Vezët':
+        return l10n.eggs;
+      case 'Qumështi':
+        return l10n.milk;
+      case 'Gruri':
+        return l10n.wheat;
+      case 'Peshku':
+        return l10n.fish;
+      default:
+        return value;
+    }
+  }
+
+  Widget _buildChipGroup(List<String> options, List<String> selected, Color color, {bool localize = false}) {
+    final l10n = AppLocalizations.of(context)!;
     return Wrap(
-      spacing: 12,
-      runSpacing: 12,
+      spacing: 12, runSpacing: 12,
       children: options.map((o) {
         bool isSelected = selected.contains(o);
         return FilterChip(
-          label: Text(o),
+          label: Text(localize ? _getLocalizedLabel(o, l10n) : o),
           selected: isSelected,
           onSelected: (val) {
             setState(() {
@@ -326,7 +365,7 @@ class _NutritionProfileSetupScreenState extends State<NutritionProfileSetupScree
     );
   }
 
-  Widget _buildActionButtons() {
+  Widget _buildActionButtons(AppLocalizations l10n) {
     return Consumer<NutritionController>(
       builder: (context, controller, child) {
         return SizedBox(
@@ -341,11 +380,11 @@ class _NutritionProfileSetupScreenState extends State<NutritionProfileSetupScree
               shadowColor: kPrimary.withOpacity(0.4),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
             ),
-            child: controller.isLoading 
+            child: controller.isLoading
               ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: kWhite, strokeWidth: 3))
-              : const Text(
-                  'RUAJ PROFILIN', 
-                  style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1.5)
+              : Text(
+                  l10n.saveProfile.toUpperCase(),
+                  style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1.5)
                 ),
           ),
         );

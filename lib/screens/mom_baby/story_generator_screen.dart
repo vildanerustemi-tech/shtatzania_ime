@@ -41,7 +41,10 @@ class _StoryGeneratorScreenState extends State<StoryGeneratorScreen> {
   final AIService _aiService = AIService();
   final AdService _adService = AdService();
   final BabyTrackerService _babyService = BabyTrackerService();
-  
+
+  bool get _english => Localizations.localeOf(context).languageCode == 'en';
+  String _t(String sq, String en) => _english ? en : sq;
+
   StoryTemplate _selectedTemplate = StoryTemplate.softPink;
   String _aiStory = '';
   bool _isLoading = true;
@@ -64,7 +67,7 @@ class _StoryGeneratorScreenState extends State<StoryGeneratorScreen> {
         widget.title,
         extraInfo: widget.extraInfo,
       );
-      
+
       if (widget.onStoryGenerated != null) {
         widget.onStoryGenerated!(story);
       }
@@ -81,7 +84,7 @@ class _StoryGeneratorScreenState extends State<StoryGeneratorScreen> {
   Future<void> _saveToFirestore() async {
     try {
       await _babyService.addMilestone(MilestoneEntry(
-        id: '', 
+        id: '',
         title: widget.title,
         category: widget.category,
         date: widget.date,
@@ -97,7 +100,7 @@ class _StoryGeneratorScreenState extends State<StoryGeneratorScreen> {
   Future<void> _handleExport(bool isSaveOnly) async {
     _adService.showRewardedAd(onRewardEarned: () async {
       if (!mounted) return;
-      
+
       showDialog(
         context: context,
         barrierDismissible: false,
@@ -133,7 +136,7 @@ class _StoryGeneratorScreenState extends State<StoryGeneratorScreen> {
           context: context,
         );
 
-        if (mounted) Navigator.pop(context); 
+        if (mounted) Navigator.pop(context);
 
         if (imageBytes != null) {
           final directory = await getTemporaryDirectory();
@@ -146,22 +149,22 @@ class _StoryGeneratorScreenState extends State<StoryGeneratorScreen> {
               await Gal.putImage(path);
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Story u ruajt me sukses në galeri!'))
+                    SnackBar(content: Text(_t('Story u ruajt me sukses në galeri!', 'Story saved to your gallery!')))
                 );
               }
             } catch (e) {
               debugPrint("GAL ERROR: $e");
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Dështoi ruajtja: Kontrolloni lejet e galerisë.'))
+                    SnackBar(content: Text(_t('Dështoi ruajtja: Kontrolloni lejet e galerisë.', 'Could not save: Check gallery permissions.')))
                 );
               }
             }
           } else {
             final box = context.findRenderObject() as RenderBox?;
             await Share.shareXFiles(
-              [XFile(path)], 
-              text: 'Momenti ynë i veçantë! 🎉 #ShtatzaniaIme',
+              [XFile(path)],
+              text: _t('Momenti ynë i veçantë! 🎉 #ShtatzaniaIme', 'Our special moment! 🎉 #ShtatzaniaIme'),
               sharePositionOrigin: box != null ? box.localToGlobal(Offset.zero) & box.size : null,
             );
           }
@@ -170,7 +173,7 @@ class _StoryGeneratorScreenState extends State<StoryGeneratorScreen> {
         debugPrint("EXPORT ERROR: $e");
         if (mounted) {
           if (Navigator.canPop(context)) Navigator.pop(context);
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Gabim teknik gjatë eksportimit.')));
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_t('Gabim teknik gjatë eksportimit.', 'A technical error occurred while exporting.'))));
         }
       }
     });
@@ -183,7 +186,7 @@ class _StoryGeneratorScreenState extends State<StoryGeneratorScreen> {
       child: Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
-          title: const Text('Story Studio'),
+          title: Text(_t('Studio e Tregimeve', 'Story Studio')),
           leading: IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => Navigator.pop(context)),
           actions: [
             if (!_isLoading)
@@ -193,61 +196,61 @@ class _StoryGeneratorScreenState extends State<StoryGeneratorScreen> {
               ),
           ],
         ),
-        body: _isLoading 
-            ? Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [const CircularProgressIndicator(), const SizedBox(height: 24), const Text('AI po krijon një shënim emocional...', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey))]))
+        body: _isLoading
+            ? Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [const CircularProgressIndicator(), const SizedBox(height: 24), Text(_t('AI po krijon një shënim emocional...', 'AI is creating a heartfelt story...'), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.grey))]))
             : Column(
-                children: [
-                  Expanded(
-                    child: Center(
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          // Standard Story Ratio 9:16 for Preview
-                          double availableWidth = constraints.maxWidth;
-                          double availableHeight = constraints.maxHeight;
-                          
-                          double width = availableWidth * 0.85;
-                          double height = width * (1920 / 1080);
-                          
-                          if (height > availableHeight * 0.9) {
-                            height = availableHeight * 0.9;
-                            width = height * (1080 / 1920);
-                          }
+          children: [
+            Expanded(
+              child: Center(
+                child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      // Standard Story Ratio 9:16 for Preview
+                      double availableWidth = constraints.maxWidth;
+                      double availableHeight = constraints.maxHeight;
 
-                          return Container(
-                            width: width,
-                            height: height,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(width * 0.1),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.1),
-                                  blurRadius: 30,
-                                  offset: const Offset(0, 10),
-                                )
-                              ],
+                      double width = availableWidth * 0.85;
+                      double height = width * (1920 / 1080);
+
+                      if (height > availableHeight * 0.9) {
+                        height = availableHeight * 0.9;
+                        width = height * (1080 / 1920);
+                      }
+
+                      return Container(
+                        width: width,
+                        height: height,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(width * 0.1),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 30,
+                              offset: const Offset(0, 10),
+                            )
+                          ],
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(width * 0.1),
+                          child: FittedBox(
+                            fit: BoxFit.contain,
+                            child: MilestoneStoryViewer(
+                              babyName: widget.babyName,
+                              milestoneTitle: widget.title,
+                              aiStory: _aiStory,
+                              date: widget.date,
+                              template: _selectedTemplate,
+                              category: widget.category,
                             ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(width * 0.1),
-                              child: FittedBox(
-                                fit: BoxFit.contain,
-                                child: MilestoneStoryViewer(
-                                  babyName: widget.babyName,
-                                  milestoneTitle: widget.title,
-                                  aiStory: _aiStory,
-                                  date: widget.date,
-                                  template: _selectedTemplate,
-                                  category: widget.category,
-                                ),
-                              ),
-                            ),
-                          );
-                        }
-                      ),
-                    ),
-                  ),
-                  _buildBottomActions(),
-                ],
+                          ),
+                        ),
+                      );
+                    }
+                ),
               ),
+            ),
+            _buildBottomActions(),
+          ],
+        ),
       ),
     );
   }
@@ -256,21 +259,21 @@ class _StoryGeneratorScreenState extends State<StoryGeneratorScreen> {
     return Container(
       padding: const EdgeInsets.only(top: 20, bottom: 40),
       decoration: BoxDecoration(
-        color: Colors.white, 
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 20, offset: const Offset(0, -10))]
+          color: Colors.white,
+          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 20, offset: const Offset(0, -10))]
       ),
       child: Column(
         children: [
-          const Text('ZGJIDH STILIN', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 2, color: Colors.grey)),
+          Text(_t('ZGJIDH STILIN', 'CHOOSE A STYLE'), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 2, color: Colors.grey)),
           const SizedBox(height: 16),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               const SizedBox(width: 24),
-              _styleBtn(StoryTemplate.softPink, const Color(0xFFF48FB1), 'Pink'),
-              _styleBtn(StoryTemplate.babyBlue, const Color(0xFF90CAF9), 'Blue'),
-              _styleBtn(StoryTemplate.minimalWhite, Colors.grey.shade400, 'White'),
-              _styleBtn(StoryTemplate.celebration, Colors.orangeAccent, 'Party'),
+              _styleBtn(StoryTemplate.softPink, const Color(0xFFF48FB1), _t('Rozë', 'Pink')),
+              _styleBtn(StoryTemplate.babyBlue, const Color(0xFF90CAF9), _t('Blu', 'Blue')),
+              _styleBtn(StoryTemplate.minimalWhite, Colors.grey.shade400, _t('E bardhë', 'White')),
+              _styleBtn(StoryTemplate.celebration, Colors.orangeAccent, _t('Festë', 'Party')),
               const SizedBox(width: 24),
             ]),
           ),
@@ -280,7 +283,7 @@ class _StoryGeneratorScreenState extends State<StoryGeneratorScreen> {
             child: ElevatedButton.icon(
               onPressed: () => _handleExport(false),
               icon: const Icon(Icons.share_rounded, color: Colors.white),
-              label: const Text('SHPËRNDA STORY', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
+              label: Text(_t('SHPËRNDA TREGIMIN', 'SHARE STORY'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
               style: ElevatedButton.styleFrom(backgroundColor: BabyTheme.primary, minimumSize: const Size(double.infinity, 64), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
             ),
           ),

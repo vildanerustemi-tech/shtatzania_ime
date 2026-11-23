@@ -20,18 +20,22 @@ class _MenstrualCalendarScreenState extends State<MenstrualCalendarScreen> {
   DateTime? _selectedDay;
   List<MenstrualEntry> _entries = [];
 
+  bool get _english => Localizations.localeOf(context).languageCode == 'en';
+  String _t(String sq, String en) => _english ? en : sq;
+  String _date(DateTime date, String pattern) => DateFormat(pattern, _english ? 'en' : 'sq').format(date);
+
   @override
   Widget build(BuildContext context) {
     return Theme(
       data: BabyTheme.theme,
       child: Scaffold(
         backgroundColor: BabyTheme.background,
-        appBar: AppBar(title: const Text('Kalendari Menstrual')),
+        appBar: AppBar(title: Text(_t('Kalendari Menstrual', 'Menstrual Calendar'))),
         body: StreamBuilder<List<MenstrualEntry>>(
           stream: _service.getMenstrualLogs(),
           builder: (context, snapshot) {
             _entries = snapshot.data ?? [];
-            
+
             return CustomScrollView(
               physics: const BouncingScrollPhysics(),
               slivers: [
@@ -42,11 +46,11 @@ class _MenstrualCalendarScreenState extends State<MenstrualCalendarScreen> {
                       children: [
                         _buildCalendar(),
                         const SizedBox(height: 32),
-                        const SectionHeader(title: 'Parashikimet'),
+                        SectionHeader(title: _t('Parashikimet', 'Predictions')),
                         const SizedBox(height: 16),
                         _buildPredictions(),
                         const SizedBox(height: 32),
-                        const SectionHeader(title: 'Historia e Cikleve'),
+                        SectionHeader(title: _t('Historia e Cikleve', 'Cycle History')),
                         const SizedBox(height: 16),
                         if (_entries.isEmpty)
                           _buildEmptyState()
@@ -64,7 +68,7 @@ class _MenstrualCalendarScreenState extends State<MenstrualCalendarScreen> {
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () => _showAddEntrySheet(),
           backgroundColor: BabyTheme.primary,
-          label: const Text('Shto Periodat', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          label: Text(_t('Shto Periodat', 'Add Period'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
           icon: const Icon(Icons.add, color: Colors.white),
         ),
       ),
@@ -79,6 +83,7 @@ class _MenstrualCalendarScreenState extends State<MenstrualCalendarScreen> {
         lastDay: DateTime.now().add(const Duration(days: 365)),
         focusedDay: _focusedDay,
         calendarFormat: _calendarFormat,
+        locale: _english ? 'en_US' : 'sq_AL',
         headerStyle: const HeaderStyle(
           formatButtonVisible: false,
           titleCentered: true,
@@ -101,8 +106,8 @@ class _MenstrualCalendarScreenState extends State<MenstrualCalendarScreen> {
         eventLoader: (day) {
           return _entries.where((e) {
             if (e.endDate == null) return isSameDay(e.startDate, day);
-            return (day.isAfter(e.startDate.subtract(const Duration(days: 1))) && 
-                    day.isBefore(e.endDate!.add(const Duration(days: 1))));
+            return (day.isAfter(e.startDate.subtract(const Duration(days: 1))) &&
+                day.isBefore(e.endDate!.add(const Duration(days: 1))));
           }).toList();
         },
       ),
@@ -110,7 +115,7 @@ class _MenstrualCalendarScreenState extends State<MenstrualCalendarScreen> {
   }
 
   Widget _buildPredictions() {
-    if (_entries.isEmpty) return _buildEmptyStateMini('Shtoni ciklin e fundit për të parë parashikimet');
+    if (_entries.isEmpty) return _buildEmptyStateMini(_t('Shtoni ciklin e fundit për të parë parashikimet', 'Add your latest cycle to see predictions'));
 
     final lastEntry = _entries.first;
     final nextPeriod = lastEntry.startDate.add(Duration(days: lastEntry.cycleLength));
@@ -120,15 +125,15 @@ class _MenstrualCalendarScreenState extends State<MenstrualCalendarScreen> {
     return Column(
       children: [
         _PredictionCard(
-          title: 'Periodat e ardhshme',
-          value: DateFormat('dd MMMM').format(nextPeriod),
+          title: _t('Periodat e ardhshme', 'Next Period'),
+          value: _date(nextPeriod, 'dd MMMM'),
           icon: Icons.water_drop_rounded,
           color: Colors.redAccent,
         ),
         const SizedBox(height: 16),
         _PredictionCard(
-          title: 'Dritarja Fertile',
-          value: '${DateFormat('dd').format(fertileStart)} - ${DateFormat('dd MMMM').format(fertileEnd)}',
+          title: _t('Dritarja Fertile', 'Fertile Window'),
+          value: '${_date(fertileStart, 'dd')} - ${_date(fertileEnd, 'dd MMMM')}',
           icon: Icons.favorite_rounded,
           color: Colors.pinkAccent,
         ),
@@ -154,10 +159,10 @@ class _MenstrualCalendarScreenState extends State<MenstrualCalendarScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${DateFormat('dd MMM').format(e.startDate)} - ${e.endDate != null ? DateFormat('dd MMM').format(e.endDate!) : "Vazhdon"}',
+                    '${_date(e.startDate, 'dd MMM')} - ${e.endDate != null ? _date(e.endDate!, 'dd MMM') : _t('Vazhdon', 'Ongoing')}',
                     style: const TextStyle(fontWeight: FontWeight.w800, color: BabyTheme.textPrimary),
                   ),
-                  Text('Cikli: ${e.cycleLength} ditë', style: const TextStyle(color: BabyTheme.textSecondary, fontSize: 12, fontWeight: FontWeight.w600)),
+                  Text('${_t('Cikli', 'Cycle')}: ${e.cycleLength} ${_t('ditë', 'days')}', style: const TextStyle(color: BabyTheme.textSecondary, fontSize: 12, fontWeight: FontWeight.w600)),
                 ],
               ),
             ),
@@ -174,7 +179,7 @@ class _MenstrualCalendarScreenState extends State<MenstrualCalendarScreen> {
           const SizedBox(height: 40),
           Icon(Icons.calendar_month_outlined, size: 80, color: Colors.grey.withOpacity(0.1)),
           const SizedBox(height: 16),
-          const Text('Nuk ka të dhëna ende', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey)),
+          Text(_t('Nuk ka të dhëna ende', 'No records yet'), style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey)),
         ],
       ),
     );
@@ -194,53 +199,55 @@ class _MenstrualCalendarScreenState extends State<MenstrualCalendarScreen> {
     int cycle = 28;
 
     showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setModalState) => GlassCard(
-          borderRadius: 32,
-          padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom + 32, left: 24, right: 24, top: 32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2))),
-              const SizedBox(height: 24),
-              const Text('Regjistro Periodat', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-              const SizedBox(height: 32),
-              
-              _buildDateTile('Data e fillimit', start, (d) => setModalState(() => start = d)),
-              const SizedBox(height: 12),
-              _buildDateTile('Data e mbarimit', end, (d) => setModalState(() => end = d), isOptional: true),
-              const SizedBox(height: 24),
-
-              Row(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder: (context) => StatefulBuilder(
+          builder: (context, setModalState) => GlassCard(
+            borderRadius: 32,
+            padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom + 32, left: 24, right: 24, top: 32),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('Gjatësia e ciklit', style: TextStyle(fontWeight: FontWeight.bold)),
-                  const Spacer(),
-                  IconButton(onPressed: () => setModalState(() => cycle = (cycle - 1).clamp(20, 45)), icon: const Icon(Icons.remove_circle_outline)),
-                  Text('$cycle ditë', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: BabyTheme.primary)),
-                  IconButton(onPressed: () => setModalState(() => cycle = (cycle + 1).clamp(20, 45)), icon: const Icon(Icons.add_circle_outline, color: BabyTheme.primary)),
+                  Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2))),
+                  const SizedBox(height: 24),
+                  Text(_t('Regjistro Periodat', 'Log Period'), style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                  const SizedBox(height: 32),
+
+                  _buildDateTile(_t('Data e fillimit', 'Start Date'), start, (d) => setModalState(() => start = d)),
+                  const SizedBox(height: 12),
+                  _buildDateTile(_t('Data e mbarimit', 'End Date'), end, (d) => setModalState(() => end = d), isOptional: true),
+                  const SizedBox(height: 24),
+
+                  Row(
+                    children: [
+                      Text(_t('Gjatësia e ciklit', 'Cycle Length'), style: TextStyle(fontWeight: FontWeight.bold)),
+                      const Spacer(),
+                      IconButton(onPressed: () => setModalState(() => cycle = (cycle - 1).clamp(20, 45)), icon: const Icon(Icons.remove_circle_outline)),
+                      Text('$cycle ${_t('ditë', 'days')}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: BabyTheme.primary)),
+                      IconButton(onPressed: () => setModalState(() => cycle = (cycle + 1).clamp(20, 45)), icon: const Icon(Icons.add_circle_outline, color: BabyTheme.primary)),
+                    ],
+                  ),
+
+                  const SizedBox(height: 32),
+                  ElevatedButton(
+                    onPressed: () {
+                      _service.addMenstrualEntry(MenstrualEntry(id: '', startDate: start, endDate: end, cycleLength: cycle));
+                      Navigator.pop(context);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: BabyTheme.primary,
+                      minimumSize: const Size(double.infinity, 60),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                    ),
+                    child: Text(_t('Ruaj', 'Save'), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+                  ),
                 ],
               ),
-
-              const SizedBox(height: 32),
-              ElevatedButton(
-                onPressed: () {
-                  _service.addMenstrualEntry(MenstrualEntry(id: '', startDate: start, endDate: end, cycleLength: cycle));
-                  Navigator.pop(context);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: BabyTheme.primary,
-                  minimumSize: const Size(double.infinity, 60),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                ),
-                child: const Text('Ruaj', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
-              ),
-            ],
+            ),
           ),
         ),
-      ),
     );
   }
 
@@ -264,7 +271,7 @@ class _MenstrualCalendarScreenState extends State<MenstrualCalendarScreen> {
           Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
           const Spacer(),
           Text(
-            value != null ? DateFormat('dd/MM/yyyy').format(value) : (isOptional ? 'Zgjidh' : ''),
+            value != null ? DateFormat('dd/MM/yyyy').format(value) : (isOptional ? _t('Zgjidh', 'Select') : ''),
             style: const TextStyle(fontWeight: FontWeight.w900, color: BabyTheme.primary),
           ),
         ],
@@ -298,12 +305,14 @@ class _PredictionCard extends StatelessWidget {
             child: Icon(icon, color: color),
           ),
           const SizedBox(width: 16),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: const TextStyle(color: BabyTheme.textSecondary, fontSize: 12, fontWeight: FontWeight.bold)),
-              Text(value, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: BabyTheme.textPrimary)),
-            ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: const TextStyle(color: BabyTheme.textSecondary, fontSize: 12, fontWeight: FontWeight.bold)),
+                Text(value, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: BabyTheme.textPrimary)),
+              ],
+            ),
           )
         ],
       ),

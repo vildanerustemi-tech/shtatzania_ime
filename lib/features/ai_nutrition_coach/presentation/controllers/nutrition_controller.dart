@@ -102,6 +102,7 @@ class NutritionController extends ChangeNotifier {
         image: image,
         language: language,
         pregnancyWeek: _profile?.pregnancyWeek,
+        profile: _profile, // Passed profile for allergy context
       );
     } catch (e) {
       _error = e.toString();

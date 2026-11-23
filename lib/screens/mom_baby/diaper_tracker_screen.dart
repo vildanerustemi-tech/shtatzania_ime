@@ -4,6 +4,7 @@ import 'package:shtatzania_ime_new/models/baby_tracker_models.dart';
 import 'package:shtatzania_ime_new/services/baby_tracker_service.dart';
 import 'package:shtatzania_ime_new/theme/baby_theme.dart';
 import 'package:shtatzania_ime_new/widgets/premium_widgets.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class DiaperTrackerScreen extends StatefulWidget {
   const DiaperTrackerScreen({super.key});
@@ -17,16 +18,18 @@ class _DiaperTrackerScreenState extends State<DiaperTrackerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Theme(
       data: BabyTheme.theme,
       child: Scaffold(
         backgroundColor: BabyTheme.background,
-        appBar: AppBar(title: const Text('Pelenat')),
+        appBar: AppBar(title: Text(l10n.diapers)),
         body: StreamBuilder<List<DiaperEntry>>(
           stream: _service.getDiaperLogs(),
           builder: (context, snapshot) {
             final logs = snapshot.data ?? [];
-            
+
             return CustomScrollView(
               physics: const BouncingScrollPhysics(),
               slivers: [
@@ -36,12 +39,12 @@ class _DiaperTrackerScreenState extends State<DiaperTrackerScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (logs.isNotEmpty) _buildDailyStats(logs),
+                        if (logs.isNotEmpty) _buildDailyStats(logs, l10n),
                         const SizedBox(height: 32),
-                        const SectionHeader(title: 'Historia e Pelenave'),
+                        SectionHeader(title: l10n.diaperHistory),
                         const SizedBox(height: 16),
                         if (logs.isEmpty)
-                          _buildEmptyState()
+                          _buildEmptyState(l10n)
                         else
                           ListView.builder(
                             shrinkWrap: true,
@@ -53,7 +56,7 @@ class _DiaperTrackerScreenState extends State<DiaperTrackerScreen> {
                                 padding: const EdgeInsets.only(bottom: 16),
                                 child: PremiumTimelineTile(
                                   time: DateFormat('HH:mm').format(log.time),
-                                  title: _getTypeLabel(log.type),
+                                  title: _getTypeLabel(log.type, l10n),
                                   subtitle: '${DateFormat('dd MMM').format(log.time)}${log.notes != null ? " • ${log.notes}" : ""}',
                                   icon: Icons.child_care_rounded,
                                   iconColor: _getColor(log.type),
@@ -80,21 +83,21 @@ class _DiaperTrackerScreenState extends State<DiaperTrackerScreen> {
     );
   }
 
-  Widget _buildDailyStats(List<DiaperEntry> logs) {
+  Widget _buildDailyStats(List<DiaperEntry> logs, AppLocalizations l10n) {
     final today = DateTime.now();
     final todayLogs = logs.where((e) => e.time.day == today.day && e.time.month == today.month).toList();
-    
+
     int wet = todayLogs.where((e) => e.type == 'wet').length;
     int dirty = todayLogs.where((e) => e.type == 'dirty').length;
     int mixed = todayLogs.where((e) => e.type == 'mixed').length;
 
     return Row(
       children: [
-        Expanded(child: _StatMiniCard('Lagur', wet.toString(), Colors.blueAccent)),
+        Expanded(child: _StatMiniCard(l10n.wet, wet.toString(), Colors.blueAccent)),
         const SizedBox(width: 12),
-        Expanded(child: _StatMiniCard('Pis', dirty.toString(), Colors.brown)),
+        Expanded(child: _StatMiniCard(l10n.dirty, dirty.toString(), Colors.brown)),
         const SizedBox(width: 12),
-        Expanded(child: _StatMiniCard('Përzier', mixed.toString(), Colors.green)),
+        Expanded(child: _StatMiniCard(l10n.mixed, mixed.toString(), Colors.green)),
       ],
     );
   }
@@ -112,14 +115,14 @@ class _DiaperTrackerScreenState extends State<DiaperTrackerScreen> {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(AppLocalizations l10n) {
     return Center(
       child: Column(
         children: [
           const SizedBox(height: 60),
           Icon(Icons.child_care_outlined, size: 100, color: Colors.grey.withOpacity(0.1)),
           const SizedBox(height: 24),
-          const Text('Nuk ka të dhëna për pelenat', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey)),
+          Text(l10n.noDiaperData, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.grey)),
         ],
       ),
     );
@@ -134,16 +137,17 @@ class _DiaperTrackerScreenState extends State<DiaperTrackerScreen> {
     }
   }
 
-  String _getTypeLabel(String type) {
+  String _getTypeLabel(String type, AppLocalizations l10n) {
     switch (type) {
-      case 'wet': return 'Lagur (Wet)';
-      case 'dirty': return 'Pis (Dirty)';
-      case 'mixed': return 'Përzier (Mixed)';
+      case 'wet': return l10n.wet;
+      case 'dirty': return l10n.dirty;
+      case 'mixed': return l10n.mixed;
       default: return type;
     }
   }
 
   void _showAddDiaperSheet() {
+    final l10n = AppLocalizations.of(context)!;
     DateTime selectedTime = DateTime.now();
     String type = 'wet';
     String? notes;
@@ -161,17 +165,17 @@ class _DiaperTrackerScreenState extends State<DiaperTrackerScreen> {
             children: [
               Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2))),
               const SizedBox(height: 24),
-              const Text('Shto Pelene', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+              Text(l10n.addDiaper, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
               const SizedBox(height: 32),
-              
-              const SectionHeader(title: 'Lloji'),
+
+              SectionHeader(title: l10n.diaperType),
               const SizedBox(height: 8),
               Row(
                 children: ['wet', 'dirty', 'mixed'].map((t) => Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: ChoiceChip(
-                      label: Text(t == 'wet' ? 'Lagur' : t == 'dirty' ? 'Pis' : 'Përzier'),
+                      label: Text(t == 'wet' ? l10n.wet : t == 'dirty' ? l10n.dirty : l10n.mixed),
                       selected: type == t,
                       onSelected: (val) => setModalState(() => type = t),
                       selectedColor: _getColor(t).withOpacity(0.8),
@@ -195,17 +199,17 @@ class _DiaperTrackerScreenState extends State<DiaperTrackerScreen> {
                   children: [
                     const Icon(Icons.access_time_rounded, color: BabyTheme.textSecondary),
                     const SizedBox(width: 16),
-                    const Text('Koha', style: TextStyle(fontWeight: FontWeight.w600)),
+                    Text(l10n.timeLabel, style: const TextStyle(fontWeight: FontWeight.w600)),
                     const Spacer(),
                     Text(DateFormat('HH:mm').format(selectedTime), style: const TextStyle(fontWeight: FontWeight.w900, color: BabyTheme.primary)),
                   ],
                 ),
               ),
               const SizedBox(height: 16),
-              
+
               TextField(
                 decoration: InputDecoration(
-                  labelText: 'Shënime (opsionale)',
+                  labelText: l10n.notesOptional,
                   prefixIcon: const Icon(Icons.note_rounded),
                   filled: true,
                   fillColor: Colors.grey.shade50,
@@ -230,7 +234,7 @@ class _DiaperTrackerScreenState extends State<DiaperTrackerScreen> {
                   minimumSize: const Size(double.infinity, 60),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                 ),
-                child: const Text('Ruaj', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+                child: Text(l10n.save, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
               ),
             ],
           ),

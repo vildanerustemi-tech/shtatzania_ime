@@ -68,4 +68,24 @@ class HospitalBagChecklist {
     required this.deliveryType,
     required this.season,
   });
+
+  HospitalBagChecklist copyWith({
+    String? id,
+    String? userId,
+    List<HospitalBagCategory>? categories,
+    double? progress,
+    DateTime? createdAt,
+    String? deliveryType,
+    String? season,
+  }) {
+    return HospitalBagChecklist(
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      categories: categories ?? this.categories,
+      progress: progress ?? this.progress,
+      createdAt: createdAt ?? this.createdAt,
+      deliveryType: deliveryType ?? this.deliveryType,
+      season: season ?? this.season,
+    );
+  }
 }

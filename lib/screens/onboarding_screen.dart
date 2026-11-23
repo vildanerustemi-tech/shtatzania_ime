@@ -46,14 +46,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             Align(
               alignment: Alignment.topRight,
               child: TextButton(
-                onPressed: () => Navigator.pushReplacementNamed(context, '/login'),
-                child: Text(l10n.skip, style: const TextStyle(color: AppTheme.textSecondary, fontWeight: FontWeight.w600)),
+                onPressed: () =>
+                    Navigator.pushReplacementNamed(context, '/signup'),
+                child: Text(
+                  l10n.skip,
+                  style: const TextStyle(
+                    color: AppTheme.textSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ),
             Expanded(
               child: PageView.builder(
                 controller: _pageController,
-                onPageChanged: (int page) => setState(() => _currentPage = page),
+                onPageChanged: (int page) =>
+                    setState(() => _currentPage = page),
                 itemCount: pages.length,
                 itemBuilder: (context, index) {
                   return OnboardingPage(data: pages[index]);
@@ -76,7 +84,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ElevatedButton(
                     onPressed: () {
                       if (_currentPage == pages.length - 1) {
-                        Navigator.pushReplacementNamed(context, '/login');
+                        Navigator.pushReplacementNamed(context, '/signup');
                       } else {
                         _pageController.nextPage(
                           duration: const Duration(milliseconds: 400),
@@ -89,7 +97,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       shadowColor: Colors.transparent,
                       minimumSize: const Size(double.infinity, 54),
                     ),
-                    child: Text(_currentPage == pages.length - 1 ? l10n.startNow : l10n.continueBtn),
+                    child: Text(
+                      _currentPage == pages.length - 1
+                          ? l10n.startNow
+                          : l10n.continueBtn,
+                    ),
                   ),
                 ],
               ),
@@ -107,8 +119,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       height: 8,
       width: _currentPage == index ? 24 : 8,
       decoration: BoxDecoration(
-        color: _currentPage == index 
-            ? AppTheme.primaryColor 
+        color: _currentPage == index
+            ? AppTheme.primaryColor
             : AppTheme.primaryColor.withOpacity(0.2),
         borderRadius: BorderRadius.circular(4),
       ),
@@ -137,7 +149,8 @@ class OnboardingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView( // Added to prevent overflow on small screens
+    return SingleChildScrollView(
+      // Added to prevent overflow on small screens
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 40.0, vertical: 20.0),
         child: Column(
@@ -150,16 +163,14 @@ class OnboardingPage extends StatelessWidget {
                 color: data.color.withOpacity(0.08),
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                data.icon,
-                size: 80,
-                color: data.color,
-              ),
+              child: Icon(data.icon, size: 80, color: data.color),
             ),
             const SizedBox(height: 64),
             Text(
               data.title,
-              style: Theme.of(context).textTheme.displayLarge?.copyWith(fontSize: 28),
+              style: Theme.of(
+                context,
+              ).textTheme.displayLarge?.copyWith(fontSize: 28),
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -168,9 +179,9 @@ class OnboardingPage extends StatelessWidget {
             Text(
               data.description,
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: AppTheme.textSecondary,
-                    height: 1.6,
-                  ),
+                color: AppTheme.textSecondary,
+                height: 1.6,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 40),

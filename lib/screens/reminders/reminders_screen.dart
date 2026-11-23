@@ -1,3 +1,4 @@
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:shtatzania_ime_new/models/reminder.dart';
 import 'package:shtatzania_ime_new/services/auth_service.dart';
@@ -34,7 +35,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Kujtesat'),
+        title: Text(AppLocalizations.of(context)!.reminders),
       ),
       body: StreamBuilder<List<Reminder>>(
         stream: _reminderService.getReminders(userId),
@@ -48,7 +49,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
 
           final reminders = snapshot.data!;
           reminders.sort((a, b) => a.dateTime.compareTo(b.dateTime));
-          
+
           return ListView.builder(
             padding: const EdgeInsets.all(16),
             itemCount: reminders.length + 1,
@@ -79,12 +80,12 @@ class _RemindersScreenState extends State<RemindersScreen> {
         children: [
           Icon(Icons.notifications_none, size: 80, color: Colors.grey[300]),
           const SizedBox(height: 16),
-          const Text(
-            'Nuk keni asnjë kujtesë',
+          Text(
+            AppLocalizations.of(context)!.remindersEmptyTitle,
             style: TextStyle(fontSize: 18, color: Colors.grey, fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: 8),
-          const Text('Shtoni kujtesat për barna ose vizita.', style: TextStyle(color: Colors.grey)),
+          Text(AppLocalizations.of(context)!.remindersEmptyDescription, style: TextStyle(color: Colors.grey)),
           const SizedBox(height: 32),
           const BannerAdWidget(),
         ],
@@ -97,6 +98,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
       elevation: 0,
+      clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
         side: BorderSide(color: Colors.grey.withOpacity(0.1)),
@@ -146,16 +148,16 @@ class _RemindersScreenState extends State<RemindersScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Fshi Kujtesën'),
-        content: const Text('A jeni të sigurt që dëshironi të fshini këtë kujtesë?'),
+        title: Text(AppLocalizations.of(context)!.deleteReminderTitle),
+        content: Text(AppLocalizations.of(context)!.deleteReminderConfirmation),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Anulo')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(AppLocalizations.of(context)!.cancel)),
           TextButton(
             onPressed: () {
               _reminderService.deleteReminder(reminder.id);
               Navigator.pop(context);
             },
-            child: const Text('Fshi', style: TextStyle(color: Colors.redAccent)),
+            child: Text(AppLocalizations.of(context)!.delete, style: TextStyle(color: Colors.redAccent)),
           ),
         ],
       ),
@@ -179,18 +181,18 @@ class _RemindersScreenState extends State<RemindersScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(reminder == null ? 'Shto Kujtesë të Re' : 'Edito Kujtesën', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              Text(reminder == null ? AppLocalizations.of(context)!.addNewReminder : AppLocalizations.of(context)!.editReminder, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
               const SizedBox(height: 20),
               Row(
                 children: [
                   ChoiceChip(
-                    label: const Text('Barëra'),
+                    label: Text(AppLocalizations.of(context)!.medication),
                     selected: selectedType == ReminderType.medication,
                     onSelected: (val) => setModalState(() => selectedType = ReminderType.medication),
                   ),
                   const SizedBox(width: 8),
                   ChoiceChip(
-                    label: const Text('Takim'),
+                    label: Text(AppLocalizations.of(context)!.appointment),
                     selected: selectedType == ReminderType.appointment,
                     onSelected: (val) => setModalState(() => selectedType = ReminderType.appointment),
                   ),
@@ -198,16 +200,16 @@ class _RemindersScreenState extends State<RemindersScreen> {
               ),
               TextField(
                 controller: titleController,
-                decoration: const InputDecoration(labelText: 'Titulli (p.sh. Acid Folik)'),
+                decoration: InputDecoration(labelText: AppLocalizations.of(context)!.reminderTitle),
               ),
               TextField(
                 controller: descController,
-                decoration: const InputDecoration(labelText: 'Përshkrimi (opsionale)'),
+                decoration: InputDecoration(labelText: AppLocalizations.of(context)!.reminderDescription),
               ),
               const SizedBox(height: 16),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Data dhe Ora'),
+                title: Text(AppLocalizations.of(context)!.dateAndTime),
                 subtitle: Text(DateFormat('dd/MM/yyyy HH:mm').format(selectedDate)),
                 trailing: const Icon(Icons.calendar_today, size: 20),
                 onTap: () async {
@@ -241,7 +243,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                       type: selectedType,
                       userId: _authService.currentUser?.uid ?? '',
                     );
-                    
+
                     if (reminder == null) {
                       _reminderService.addReminder(newReminder);
                     } else {
@@ -250,7 +252,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                     Navigator.pop(context);
                   }
                 },
-                child: Text(reminder == null ? 'Ruaj' : 'Përditëso'),
+                child: Text(reminder == null ? AppLocalizations.of(context)!.save : AppLocalizations.of(context)!.update),
               ),
               const SizedBox(height: 24),
             ],

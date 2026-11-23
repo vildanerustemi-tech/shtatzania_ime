@@ -8,6 +8,7 @@ import 'package:shtatzania_ime_new/widgets/typing_bubble.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
 import 'package:shtatzania_ime_new/widgets/ai_disclaimer_popup.dart';
 import 'package:shtatzania_ime_new/services/ad_service.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class AIAssistantScreen extends StatefulWidget {
   final int? week;
@@ -35,13 +36,6 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
   static const kCardRadius = 28.0;
 
   bool _isLoading = false;
-
-  final List<String> _suggestions = [
-    "Çfarë duhet të ha?",
-    "A mund të ushtrohem?",
-    "Zhvillimi i bebes",
-    "Si të fle më mirë?"
-  ];
 
   @override
   void initState() {
@@ -79,6 +73,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
   }
 
   Future<void> _handleSend([String? text]) async {
+    final l10n = AppLocalizations.of(context)!;
     final messageText = text ?? _controller.text.trim();
     final user = _authService.currentUser;
     if (messageText.isEmpty || _isLoading || user == null) return;
@@ -102,6 +97,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
         messageText,
         week: widget.week,
         day: widget.day,
+        languageCode: l10n.localeName,
       );
 
       await _db
@@ -114,14 +110,13 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
         'createdAt': FieldValue.serverTimestamp(),
       });
       
-      // Optimizimi: Shfaq reklamen pas pergjigjes se AI (sipas rregullit te frekuences)
       AdService().showInterstitialAd();
       
     } catch (e) {
       debugPrint("Chat Logic Error: $e");
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Ndodhi një gabim. Provoni përsëri.')),
+          SnackBar(content: Text(l10n.aiErrorOccurred)),
         );
       }
     } finally {
@@ -154,6 +149,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
   @override
   Widget build(BuildContext context) {
     final user = _authService.currentUser;
+    final l10n = AppLocalizations.of(context)!;
 
     return Theme(
       data: Theme.of(context).copyWith(
@@ -173,9 +169,9 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
             icon: const Icon(Icons.arrow_back_ios_new_rounded, color: kTextDark, size: 20),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
-            'Asistenti AI',
-            style: TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 22, letterSpacing: -0.5),
+          title: Text(
+            l10n.aiAssistantTitle,
+            style: const TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 22, letterSpacing: -0.5),
           ),
           centerTitle: true,
           actions: [
@@ -192,7 +188,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
               _buildMedicalDisclaimerBanner(),
               Expanded(
                 child: user == null
-                    ? const Center(child: Text("Ju lutem hyni në llogari"))
+                    ? Center(child: Text(l10n.aiPleaseLogin))
                     : StreamBuilder<QuerySnapshot>(
                         stream: _getChatHistory(user.uid),
                         builder: (context, snapshot) {
@@ -242,6 +238,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
   }
 
   Widget _buildMedicalDisclaimerBanner() {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -249,14 +246,14 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
         color: const Color(0xFFE3F2FD),
         border: Border(bottom: BorderSide(color: Colors.blue.withOpacity(0.1))),
       ),
-      child: const Row(
+      child: Row(
         children: [
-          Icon(Icons.info_outline_rounded, size: 16, color: Color(0xFF1976D2)),
-          SizedBox(width: 10),
+          const Icon(Icons.info_outline_rounded, size: 16, color: Color(0xFF1976D2)),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Përgjigjet e AI janë informuese. Konsultohuni me mjekun tuaj për diagnoza.',
-              style: TextStyle(fontSize: 11, color: Color(0xFF1976D2), fontWeight: FontWeight.w600),
+              l10n.aiMedicalDisclaimer,
+              style: const TextStyle(fontSize: 11, color: Color(0xFF1976D2), fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -265,6 +262,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
   }
 
   Widget _buildWelcomeView() {
+    final l10n = AppLocalizations.of(context)!;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(40.0),
@@ -283,16 +281,16 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
               child: const Icon(Icons.auto_awesome_rounded, size: 56, color: kPrimary),
             ),
             const SizedBox(height: 32),
-            const Text(
-              'Si mund t\'ju ndihmoj sot?',
+            Text(
+              l10n.aiWelcomeTitle,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
             ),
             const SizedBox(height: 12),
-            const Text(
-              'Jam shoqëruesi juaj inteligjent për çdo pyetje rreth rrugëtimit tuaj të shtatzënisë.',
+            Text(
+              l10n.aiWelcomeSubtitle,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 15, color: kTextGrey, height: 1.5, fontWeight: FontWeight.w500),
+              style: const TextStyle(fontSize: 15, color: kTextGrey, height: 1.5, fontWeight: FontWeight.w500),
             ),
           ],
         ),
@@ -302,23 +300,24 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
 
   void _showClearDialog(String? uid) {
     if (uid == null) return;
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kCardRadius)),
-        title: const Text('Fshi Historinë?', style: TextStyle(fontWeight: FontWeight.w900)),
-        content: const Text('Dëshironi të fshini të gjithë bisedën me asistentin?'),
+        title: Text(l10n.aiClearHistoryTitle, style: const TextStyle(fontWeight: FontWeight.w900)),
+        content: Text(l10n.aiClearHistoryContent),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Anulo', style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w700)),
+            child: Text(l10n.anulo, style: const TextStyle(color: kTextGrey, fontWeight: FontWeight.w700)),
           ),
           TextButton(
             onPressed: () {
               _clearHistory(uid);
               Navigator.pop(context);
             },
-            child: const Text('Fshi', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w900)),
+            child: Text(l10n.aiClearHistoryConfirm, style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w900)),
           ),
         ],
       ),
@@ -326,8 +325,9 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
   }
 
   Widget _buildBottomArea() {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 12), // Reduktuar padding-un e poshtem sepse kemi Banner poshte
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
       decoration: BoxDecoration(
         color: kWhite,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
@@ -356,10 +356,10 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
                     controller: _controller,
                     textCapitalization: TextCapitalization.sentences,
                     style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: kTextDark),
-                    decoration: const InputDecoration(
-                      hintText: 'Shkruaj një mesazh...',
-                      hintStyle: TextStyle(color: Colors.grey, fontWeight: FontWeight.w500),
-                      contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                    decoration: InputDecoration(
+                      hintText: l10n.aiInputPlaceholder,
+                      hintStyle: const TextStyle(color: Colors.grey, fontWeight: FontWeight.w500),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                       border: InputBorder.none,
                     ),
                     onSubmitted: (_) => _handleSend(),
@@ -390,11 +390,18 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
   }
 
   Widget _buildSuggestions() {
+    final l10n = AppLocalizations.of(context)!;
+    final suggestions = [
+      l10n.aiSuggestion1,
+      l10n.aiSuggestion2,
+      l10n.aiSuggestion3,
+      l10n.aiSuggestion4,
+    ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       physics: const BouncingScrollPhysics(),
       child: Row(
-        children: _suggestions.map((text) => Padding(
+        children: suggestions.map((text) => Padding(
           padding: const EdgeInsets.only(right: 8),
           child: ActionChip(
             label: Text(text, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),

@@ -18,6 +18,47 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
   final BabyTrackerService _service = BabyTrackerService();
   String _selectedCategory = 'Të gjitha';
 
+  bool get _english => Localizations.localeOf(context).languageCode == 'en';
+  String _t(String sq, String en) => _english ? en : sq;
+
+  static const Map<String, String> _englishTitles = {
+    'Buzëqeshja e parë': 'First smile',
+    'Kontrolli i kokës': 'Head control',
+    'Rrotullimi': 'Rolling over',
+    'Qëndrimi ulur': 'Sitting up',
+    'Zvarritja': 'Crawling',
+    'Pinceta (kapja)': 'Pincer grasp',
+    'Ecja me ndihmë': 'Walking with support',
+    'Fjalët e para': 'First words',
+    'Hapat e parë': 'First steps',
+  };
+  static const Map<String, String> _englishDescriptions = {
+    'Buzëqeshja e parë': 'The moment your world lit up with a smile for the first time.',
+    'Kontrolli i kokës': 'A big step toward your baby’s independence and physical strength.',
+    'Rrotullimi': 'Your baby is starting to explore the space around them by rolling over.',
+    'Qëndrimi ulur': 'A new perspective on the world from a sitting position.',
+    'Zvarritja': 'Nothing can stop your baby now that they are starting to move!',
+    'Pinceta (kapja)': 'Precision and coordination are developing beautifully as your baby grasps objects.',
+    'Ecja me ndihmë': 'Hand in hand toward new adventures and first supported steps.',
+    'Fjalët e para': 'The magical moment your baby’s voice found meaning in their first words.',
+    'Hapat e parë': 'A milestone you will remember forever: those first independent steps.',
+  };
+  String _displayTitle(String title) => _english ? (_englishTitles[title] ?? title) : title;
+  String _displayDescription(Map<String, dynamic> meta) => _english
+      ? (_englishDescriptions[meta['title']] ?? meta['desc'] as String)
+      : meta['desc'] as String;
+  String _displayCategory(String label) {
+    const translations = {
+      'Të gjitha': 'All', 'Zhvillimi': 'Development',
+      'Sociale': 'Social', 'Fjalët': 'Words', 'Kujtimet': 'Memories',
+    };
+    return _english ? (translations[label] ?? label) : label;
+  }
+  String _formatDate(DateTime date, {bool long = false}) => DateFormat(
+    long ? 'dd MMMM yyyy' : 'dd MMM yyyy',
+    _english ? 'en' : 'sq',
+  ).format(date);
+
   // Design Palette
   static const kPrimary = Color(0xFFFF5F9E);
   static const kBackground = Color(0xFFFFF7FA);
@@ -57,7 +98,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
             final completedCount = milestones.where((m) => m.isCompleted).length;
             final totalCount = _achievementsMetadata.length;
             final progress = totalCount > 0 ? completedCount / totalCount : 0.0;
-            
+
             MilestoneEntry? latest;
             if (milestones.any((m) => m.isCompleted && m.date != null)) {
               final unlockedList = milestones.where((m) => m.isCompleted && m.date != null).toList()
@@ -82,16 +123,16 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                         ),
                         const SizedBox(height: 40),
                         if (latest != null) ...[
-                          _buildSectionHeader("ARRITJA E FUNDIT"),
+                          _buildSectionHeader(_t('ARRITJA E FUNDIT', 'LATEST ACHIEVEMENT')),
                           const SizedBox(height: 16),
                           _buildLatestHero(latest),
                           const SizedBox(height: 40),
                         ],
-                        _buildSectionHeader("KATEGORITË E TROFEVE"),
+                        _buildSectionHeader(_t('KATEGORITË E TROFEVE', 'TROPHY CATEGORIES')),
                         const SizedBox(height: 16),
                         _buildCategorySelector(),
                         const SizedBox(height: 40),
-                        _buildSectionHeader("KOLEKSIONI YT"),
+                        _buildSectionHeader(_t('KOLEKSIONI YT', 'YOUR COLLECTION')),
                         const SizedBox(height: 16),
                       ],
                     ),
@@ -102,7 +143,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 24),
                     sliver: SliverList(
                       delegate: SliverChildBuilderDelegate(
-                        (context, index) => const AchievementShimmer(),
+                            (context, index) => const AchievementShimmer(),
                         childCount: 5,
                       ),
                     ),
@@ -171,7 +212,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                           const Icon(Icons.workspace_premium_rounded, color: kGold, size: 16),
                           const SizedBox(width: 8),
                           Text(
-                            "TROFETË E BEBIT",
+                            _t('TROFETË E BEBIT', 'BABY TROPHIES'),
                             style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w900, color: kGold, letterSpacing: 1.5),
                           ),
                         ],
@@ -179,7 +220,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      "Koleksioni i\nArritjeve",
+                      _t('Koleksioni i\nArritjeve', 'Achievement\nCollection'),
                       style: GoogleFonts.inter(fontSize: 36, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -1.5, height: 1.1),
                     ),
                   ],
@@ -226,10 +267,10 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(meta['title'], style: GoogleFonts.inter(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark)),
+                Text(_displayTitle(meta['title'] as String), style: GoogleFonts.inter(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark)),
                 const SizedBox(height: 6),
                 Text(
-                  DateFormat('dd MMMM yyyy', 'sq').format(latest.date!),
+                  _formatDate(latest.date!, long: true),
                   style: GoogleFonts.inter(fontSize: 15, color: kPrimary, fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 12),
@@ -242,7 +283,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
                     minimumSize: const Size(0, 40),
                   ),
-                  child: const Text("SHIKO PREMIËN", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 11)),
+                  child: Text(_t('SHIKO PREMIËN', 'VIEW AWARD'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 11)),
                 ),
               ],
             ),
@@ -259,7 +300,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
       child: Row(
         children: _categories.map((cat) {
           return AchievementCategoryChip(
-            label: cat['label'],
+            label: _displayCategory(cat['label'] as String),
             icon: cat['icon'],
             isSelected: _selectedCategory == cat['label'],
             onTap: () => setState(() => _selectedCategory = cat['label']),
@@ -277,10 +318,10 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
     }
 
     if (filteredMetadata.isEmpty) {
-      return const SliverFillRemaining(
+      return SliverFillRemaining(
         child: PremiumEmptyState(
-          title: "Së shpejti...",
-          subtitle: "Vazhdoni të festoni çdo moment të rritjes së bebit tuaj ❤️",
+          title: _t('Së shpejti...', 'Coming soon...'),
+          subtitle: _t('Vazhdoni të festoni çdo moment të rritjes së bebit tuaj ❤️', 'Keep celebrating every moment of your baby’s growth ❤️'),
         ),
       );
     }
@@ -289,22 +330,22 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 24),
       sliver: SliverList(
         delegate: SliverChildBuilderDelegate(
-          (context, index) {
+              (context, index) {
             final meta = filteredMetadata[index];
             final entry = milestones.firstWhere(
-              (m) => m.title == meta['title'],
+                  (m) => m.title == meta['title'],
               orElse: () => MilestoneEntry(id: '', title: meta['title'], category: meta['cat']),
             );
 
             double mockProgress = entry.isCompleted ? 1.0 : (index / (filteredMetadata.length * 2));
 
             return PremiumAchievementCard(
-              title: meta['title'],
-              description: meta['desc'],
+              title: _displayTitle(meta['title'] as String),
+              description: _displayDescription(meta),
               icon: meta['icon'],
               isUnlocked: entry.isCompleted,
               unlockDate: entry.isCompleted && entry.date != null
-                  ? DateFormat('dd MMM yyyy', 'sq').format(entry.date!)
+                  ? _formatDate(entry.date!)
                   : null,
               progress: mockProgress,
               heroTag: 'achievement_${meta['title']}',
@@ -322,14 +363,15 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
       context,
       MaterialPageRoute(
         builder: (context) => AchievementDetailScreen(
-          title: meta['title'],
-          description: meta['desc'],
+          title: _displayTitle(meta['title'] as String),
+          originalTitle: meta['title'] as String,
+          description: _displayDescription(meta),
           icon: meta['icon'],
           isUnlocked: isUnlocked,
           unlockDate: isUnlocked && date != null
-              ? DateFormat('dd MMMM yyyy', 'sq').format(date)
+              ? _formatDate(date, long: true)
               : null,
-          category: _categories.firstWhere((c) => c['id'] == meta['cat'])['label'],
+          category: _displayCategory(_categories.firstWhere((c) => c['id'] == meta['cat'])['label'] as String),
           categoryId: meta['cat'],
           heroTag: 'achievement_${meta['title']}',
         ),

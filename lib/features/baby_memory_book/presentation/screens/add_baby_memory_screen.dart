@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 import '../../../../theme/baby_theme.dart';
 import '../../domain/entities/baby_memory.dart';
 import '../controllers/memory_book_controller.dart';
@@ -34,7 +35,7 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
   File? _imageFile;
   final ImagePicker _picker = ImagePicker();
   bool _isGeneratingAI = false;
-  String _aiStatusMessage = 'AI po mendon...';
+  String? _aiStatusMessage;
 
   Future<void> _pickImage() async {
     final XFile? image = await _picker.pickImage(source: ImageSource.gallery, imageQuality: 70);
@@ -47,9 +48,10 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
   }
 
   Future<void> _analyzeSelectedPhoto(XFile image) async {
+    final l10n = AppLocalizations.of(context)!;
     setState(() {
       _isGeneratingAI = true;
-      _aiStatusMessage = 'AI po analizon foton...';
+      _aiStatusMessage = l10n.aiAnalyzingPhoto;
     });
 
     try {
@@ -61,14 +63,14 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
       final result = await aiService.analyzeMemoryPhoto(
         imageBytes: bytes,
         mimeType: mimeType,
-        language: 'sq',
+        language: l10n.localeName,
       );
 
       if (mounted) {
         setState(() {
           _descriptionController.text = result;
           if (_titleController.text.isEmpty) {
-            _titleController.text = 'Moment i çmuar';
+            _titleController.text = l10n.preciousMoment;
           }
         });
       }
@@ -80,23 +82,24 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
   }
 
   Future<void> _generateAIContent() async {
+    final l10n = AppLocalizations.of(context)!;
     if (_descriptionController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Ju lutem shkruani diçka që AI ta përpunojë')),
+        SnackBar(content: Text(l10n.writeSomethingAi)),
       );
       return;
     }
 
     setState(() {
       _isGeneratingAI = true;
-      _aiStatusMessage = 'AI po pasuron tregimin...';
+      _aiStatusMessage = l10n.aiEnrichingStory;
     });
 
     try {
       final aiService = AIMemoryService();
       final result = await aiService.generateMemoryContent(
         input: _descriptionController.text,
-        language: 'sq',
+        language: l10n.localeName,
       );
 
       if (mounted) {
@@ -107,7 +110,7 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gabim AI: $e')),
+          SnackBar(content: Text(l10n.aiErrorLabel(e.toString()))),
         );
       }
     } finally {
@@ -121,11 +124,12 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
 
     final userId = FirebaseAuth.instance.currentUser?.uid;
     if (userId == null) return;
+    final l10n = AppLocalizations.of(context)!;
 
     final memory = BabyMemory(
       id: '',
       userId: userId,
-      title: _titleController.text.isEmpty ? 'Kujtim i ri' : _titleController.text,
+      title: _titleController.text.isEmpty ? l10n.newMemoryDefaultTitle : _titleController.text,
       description: _descriptionController.text,
       category: _selectedCategory,
       date: _selectedDate,
@@ -138,7 +142,7 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
     if (mounted) {
       if (controller.error != null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gabim: ${controller.error}'), backgroundColor: Colors.redAccent),
+          SnackBar(content: Text(l10n.errorGeneric(controller.error!)), backgroundColor: Colors.redAccent),
         );
       } else {
         Navigator.pop(context);
@@ -155,6 +159,9 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    _aiStatusMessage ??= l10n.aiThinking;
+
     return Theme(
       data: Theme.of(context).copyWith(
         useMaterial3: true,
@@ -170,9 +177,9 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
             icon: const Icon(Icons.arrow_back_ios_new_rounded, color: kTextDark, size: 20),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
-            'Kujtim i ri',
-            style: TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 22, letterSpacing: -0.5),
+          title: Text(
+            l10n.newMemoryTitle,
+            style: const TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 22, letterSpacing: -0.5),
           ),
           centerTitle: true,
         ),
@@ -186,29 +193,29 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildImagePicker(),
+                    _buildImagePicker(l10n),
                     const SizedBox(height: 32),
-                    _buildSectionLabel('KATEGORIA'),
+                    _buildSectionLabel(l10n.categoryLabel),
                     const SizedBox(height: 16),
-                    _buildCategorySelector(),
+                    _buildCategorySelector(l10n),
                     const SizedBox(height: 32),
-                    _buildSectionLabel('DETALET E KUJTIMIT'),
+                    _buildSectionLabel(l10n.memoryDetailsLabel),
                     const SizedBox(height: 16),
-                    _buildDescriptionField(),
-                    _buildAIActionRow(),
+                    _buildDescriptionField(l10n),
+                    _buildAIActionRow(l10n),
                     const SizedBox(height: 24),
-                    _buildTitleField(),
+                    _buildTitleField(l10n),
                     const SizedBox(height: 24),
-                    _buildDatePicker(),
+                    _buildDatePicker(l10n),
                     const SizedBox(height: 48),
-                    _buildSaveButton(),
+                    _buildSaveButton(l10n),
                     const SizedBox(height: 60),
                   ],
                 ),
               ),
             ),
             if (_isGeneratingAI)
-              _buildAIOverlay(),
+              _buildAIOverlay(l10n),
           ],
         ),
       ),
@@ -222,7 +229,7 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
     );
   }
 
-  Widget _buildImagePicker() {
+  Widget _buildImagePicker(AppLocalizations l10n) {
     return GestureDetector(
       onTap: _pickImage,
       child: Container(
@@ -250,9 +257,9 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
                     child: const Icon(Icons.add_a_photo_rounded, size: 40, color: kPrimary),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'Shto një foto të mrekullueshme',
-                    style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w700, fontSize: 15),
+                  Text(
+                    l10n.addPhotoLabel,
+                    style: const TextStyle(color: kTextGrey, fontWeight: FontWeight.w700, fontSize: 15),
                   ),
                 ],
               ),
@@ -260,14 +267,14 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
     );
   }
 
-  Widget _buildCategorySelector() {
+  Widget _buildCategorySelector(AppLocalizations l10n) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       physics: const BouncingScrollPhysics(),
       child: Row(
         children: MemoryCategory.values.map((cat) {
           bool isSelected = _selectedCategory == cat;
-          String label = cat.toString().split('.').last.toUpperCase();
+          String label = _getCategoryLabel(cat, l10n).toUpperCase();
           return Padding(
             padding: const EdgeInsets.only(right: 10),
             child: ChoiceChip(
@@ -293,7 +300,17 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
     );
   }
 
-  Widget _buildDescriptionField() {
+  String _getCategoryLabel(MemoryCategory category, AppLocalizations l10n) {
+    switch (category) {
+      case MemoryCategory.pregnancy: return l10n.catPregnancy;
+      case MemoryCategory.birth: return l10n.catBirth;
+      case MemoryCategory.growth: return l10n.catGrowth;
+      case MemoryCategory.milestone: return l10n.catMilestone;
+      case MemoryCategory.family: return l10n.catFamily;
+    }
+  }
+
+  Widget _buildDescriptionField(AppLocalizations l10n) {
     return Container(
       decoration: BoxDecoration(
         color: kWhite,
@@ -307,19 +324,19 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
         maxLines: 5,
         style: const TextStyle(fontWeight: FontWeight.w600, color: kTextDark, fontSize: 16),
         decoration: InputDecoration(
-          hintText: 'Përshkruani këtë moment të veçantë...',
+          hintText: l10n.memoryDescriptionHint,
           hintStyle: TextStyle(color: Colors.grey.shade400, fontWeight: FontWeight.w500),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
           filled: true,
           fillColor: kWhite,
           contentPadding: const EdgeInsets.all(24),
         ),
-        validator: (val) => val == null || val.isEmpty ? 'Ju lutem shkruani diçka' : null,
+        validator: (val) => val == null || val.isEmpty ? l10n.requiredField : null,
       ),
     );
   }
 
-  Widget _buildAIActionRow() {
+  Widget _buildAIActionRow(AppLocalizations l10n) {
     return Padding(
       padding: const EdgeInsets.only(top: 12, right: 4),
       child: Align(
@@ -327,9 +344,9 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
         child: TextButton.icon(
           onPressed: _isGeneratingAI ? null : _generateAIContent,
           icon: const Icon(Icons.auto_awesome_rounded, size: 18, color: kPrimary),
-          label: const Text(
-            'PËRMIRËSO ME AI',
-            style: TextStyle(color: kPrimary, fontWeight: FontWeight.w900, fontSize: 12, letterSpacing: 1),
+          label: Text(
+            l10n.enhanceWithAi,
+            style: const TextStyle(color: kPrimary, fontWeight: FontWeight.w900, fontSize: 12, letterSpacing: 1),
           ),
           style: TextButton.styleFrom(
             backgroundColor: kPrimary.withOpacity(0.08),
@@ -341,7 +358,7 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
     );
   }
 
-  Widget _buildTitleField() {
+  Widget _buildTitleField(AppLocalizations l10n) {
     return Container(
       decoration: BoxDecoration(
         color: kWhite,
@@ -354,7 +371,7 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
         controller: _titleController,
         style: const TextStyle(fontWeight: FontWeight.w800, color: kTextDark),
         decoration: InputDecoration(
-          labelText: 'Titulli i Kujtimit',
+          labelText: l10n.memoryTitleLabel,
           labelStyle: TextStyle(color: kTextGrey, fontWeight: FontWeight.w700),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
           filled: true,
@@ -365,7 +382,8 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
     );
   }
 
-  Widget _buildDatePicker() {
+  Widget _buildDatePicker(AppLocalizations l10n) {
+    final locale = Localizations.localeOf(context).languageCode;
     return Container(
       decoration: BoxDecoration(
         color: kWhite,
@@ -376,8 +394,8 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
       ),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-        title: const Text('Data', style: TextStyle(fontWeight: FontWeight.w900, color: kTextDark)),
-        subtitle: Text(DateFormat('dd MMMM yyyy', 'sq').format(_selectedDate), style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w600)),
+        title: Text(l10n.dateLabel, style: const TextStyle(fontWeight: FontWeight.w900, color: kTextDark)),
+        subtitle: Text(DateFormat('dd MMMM yyyy', locale).format(_selectedDate), style: const TextStyle(color: kTextGrey, fontWeight: FontWeight.w600)),
         trailing: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(color: kPrimary.withOpacity(0.1), shape: BoxShape.circle),
@@ -396,7 +414,7 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
     );
   }
 
-  Widget _buildSaveButton() {
+  Widget _buildSaveButton(AppLocalizations l10n) {
     return Consumer<MemoryBookController>(
       builder: (context, controller, child) {
         final bool isBusy = controller.isLoading || _isGeneratingAI;
@@ -423,14 +441,14 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
                     height: 24,
                     child: CircularProgressIndicator(color: kWhite, strokeWidth: 3),
                   )
-                : const Text('RUAJ KUJTIMIN', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1.5)),
+                : Text(l10n.saveMemoryBtn.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1.5)),
           ),
         );
       },
     );
   }
 
-  Widget _buildAIOverlay() {
+  Widget _buildAIOverlay(AppLocalizations l10n) {
     return Container(
       color: Colors.black.withOpacity(0.4),
       child: Center(
@@ -447,15 +465,15 @@ class _AddBabyMemoryScreenState extends State<AddBabyMemoryScreen> {
               const CircularProgressIndicator(color: kPrimary, strokeWidth: 3),
               const SizedBox(height: 24),
               Text(
-                _aiStatusMessage,
+                _aiStatusMessage ?? l10n.aiThinking,
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: kTextDark),
               ),
               const SizedBox(height: 12),
               Text(
-                'Inteligjenca Artificiale po krijon magji...',
+                l10n.aiMagicMessage,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: kTextGrey, fontSize: 14, fontWeight: FontWeight.w500),
+                style: const TextStyle(color: kTextGrey, fontSize: 14, fontWeight: FontWeight.w500),
               ),
             ],
           ),

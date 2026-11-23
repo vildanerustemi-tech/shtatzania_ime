@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class CountdownCard extends StatelessWidget {
   final DateTime dueDate;
@@ -9,10 +10,12 @@ class CountdownCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final due = DateTime(dueDate.year, dueDate.month, dueDate.day);
     final daysLeft = due.difference(today).inDays;
+    final localeCode = Localizations.localeOf(context).languageCode;
 
     return Container(
       width: double.infinity,
@@ -22,8 +25,8 @@ class CountdownCard extends StatelessWidget {
         children: [
           _buildInfoItem(
             context,
-            'Data e lindjes',
-            DateFormat('d MMMM yyyy', 'sq').format(dueDate),
+            l10n.birthDate,
+            DateFormat.yMMMMd(localeCode).format(dueDate),
             Icons.calendar_today_rounded,
             crossAxisAlignment: CrossAxisAlignment.start,
           ),
@@ -39,8 +42,8 @@ class CountdownCard extends StatelessWidget {
           const Spacer(),
           _buildInfoItem(
             context,
-            'Ditë të mbetura',
-            daysLeft > 0 ? '$daysLeft ditë' : 'Mirësevjen beb! 💖',
+            l10n.remainingDays,
+            daysLeft > 0 ? l10n.daysRemaining(daysLeft) : l10n.babyWelcome,
             Icons.timer_outlined,
             crossAxisAlignment: CrossAxisAlignment.end,
             isHighlight: true,

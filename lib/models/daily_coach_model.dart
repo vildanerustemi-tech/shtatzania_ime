@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class DailyCoachAdvice {
   final String id;
   final String userId;
+  final String languageCode;
   final DateTime date;
   final int pregnancyWeek;
   final String babyDevelopment;
@@ -16,6 +17,7 @@ class DailyCoachAdvice {
   DailyCoachAdvice({
     required this.id,
     required this.userId,
+    required this.languageCode,
     required this.date,
     required this.pregnancyWeek,
     required this.babyDevelopment,
@@ -32,6 +34,7 @@ class DailyCoachAdvice {
     return DailyCoachAdvice(
       id: doc.id,
       userId: data['userId'] ?? '',
+      languageCode: data['languageCode'] ?? 'sq',
       date: (data['date'] as Timestamp).toDate(),
       pregnancyWeek: data['pregnancyWeek'] ?? 0,
       babyDevelopment: data['babyDevelopment'] ?? '',
@@ -47,6 +50,7 @@ class DailyCoachAdvice {
   Map<String, dynamic> toMap() {
     return {
       'userId': userId,
+      'languageCode': languageCode,
       'date': Timestamp.fromDate(date),
       'pregnancyWeek': pregnancyWeek,
       'babyDevelopment': babyDevelopment,
@@ -62,6 +66,7 @@ class DailyCoachAdvice {
   DailyCoachAdvice copyWith({
     String? id,
     String? userId,
+    String? languageCode,
     DateTime? date,
     int? pregnancyWeek,
     String? babyDevelopment,
@@ -71,10 +76,12 @@ class DailyCoachAdvice {
     String? motivationalMessage,
     bool? isFavorite,
     DateTime? createdAt,
+
   }) {
     return DailyCoachAdvice(
       id: id ?? this.id,
       userId: userId ?? this.userId,
+      languageCode: languageCode ?? this.languageCode,
       date: date ?? this.date,
       pregnancyWeek: pregnancyWeek ?? this.pregnancyWeek,
       babyDevelopment: babyDevelopment ?? this.babyDevelopment,

@@ -2,16 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
 import 'package:shtatzania_ime_new/services/ad_service.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class CheckupsScreen extends StatelessWidget {
   const CheckupsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        title: const Text('Kontrollat & Vizitat'),
+        title: Text(l10n.checkupsTitle),
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
@@ -24,10 +26,26 @@ class CheckupsScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildCheckupCard('Vizita e Parë', 'Java 8-12: Konfirmimi i shtatzënisë dhe dëgjimi i rrahjeve të zemrës.', Icons.calendar_today_rounded),
-                  _buildCheckupCard('Eko Morfologjike', 'Java 20-22: Kontrolli i detajuar i organeve të bebes.', Icons.biotech_rounded),
-                  _buildCheckupCard('Testi i Glukozës', 'Java 24-28: Kontrolli për diabetin gestacional.', Icons.bloodtype_rounded),
-                  _buildCheckupCard('Vizitat e Fundit', 'Java 36+: Kontrolli i pozicionit të bebes çdo javë.', Icons.health_and_safety_rounded),
+                  _buildCheckupCard(
+                    l10n.checkupFirstVisitTitle,
+                    l10n.checkupFirstVisitDesc,
+                    Icons.calendar_today_rounded,
+                  ),
+                  _buildCheckupCard(
+                    l10n.checkupMorphologyTitle,
+                    l10n.checkupMorphologyDesc,
+                    Icons.biotech_rounded,
+                  ),
+                  _buildCheckupCard(
+                    l10n.checkupGlucoseTitle,
+                    l10n.checkupGlucoseDesc,
+                    Icons.bloodtype_rounded,
+                  ),
+                  _buildCheckupCard(
+                    l10n.checkupFinalVisitsTitle,
+                    l10n.checkupFinalVisitsDesc,
+                    Icons.health_and_safety_rounded,
+                  ),
                   const SizedBox(height: 20),
                 ],
               ),

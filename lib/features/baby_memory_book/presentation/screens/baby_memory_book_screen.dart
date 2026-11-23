@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
 import 'package:shtatzania_ime_new/services/ad_service.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 import '../../../../theme/baby_theme.dart';
 import '../../../../widgets/premium_widgets.dart';
 import '../controllers/memory_book_controller.dart';
@@ -38,6 +39,7 @@ class _BabyMemoryBookScreenState extends State<BabyMemoryBookScreen> {
   @override
   Widget build(BuildContext context) {
     final userId = FirebaseAuth.instance.currentUser?.uid ?? '';
+    final l10n = AppLocalizations.of(context)!;
 
     return Theme(
       data: Theme.of(context).copyWith(
@@ -58,27 +60,27 @@ class _BabyMemoryBookScreenState extends State<BabyMemoryBookScreen> {
             }
 
             if (controller.memories.isEmpty && !controller.isLoading) {
-              return _buildEmptyState();
+              return _buildEmptyState(l10n);
             }
 
             return CustomScrollView(
               physics: const BouncingScrollPhysics(),
               slivers: [
-                _buildSliverAppBar(),
+                _buildSliverAppBar(l10n),
                 SliverPadding(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                   sliver: SliverList(
                     delegate: SliverChildListDelegate([
-                      _buildWelcomeHeader(),
+                      _buildWelcomeHeader(l10n),
                       const SizedBox(height: 24),
-                      _buildHeaderStats(controller),
+                      _buildHeaderStats(controller, l10n),
                       const SizedBox(height: 32),
                       if (controller.memories.isNotEmpty)
-                        _buildLatestMemorySpotlight(controller.memories.first),
+                        _buildLatestMemorySpotlight(controller.memories.first, l10n),
                       const SizedBox(height: 32),
-                      _buildAIActionCard(userId, controller),
+                      _buildAIActionCard(userId, controller, l10n),
                       const SizedBox(height: 40),
-                      _buildSectionLabel('TIMELINE I KUJTIMEVE'),
+                      _buildSectionLabel(l10n.memoryTimeline),
                       const SizedBox(height: 20),
                     ]),
                   ),
@@ -89,7 +91,7 @@ class _BabyMemoryBookScreenState extends State<BabyMemoryBookScreen> {
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {
                         final memory = controller.memories[index];
-                        return _buildTimelineItem(memory, userId, index == controller.memories.length - 1);
+                        return _buildTimelineItem(memory, userId, index == controller.memories.length - 1, l10n);
                       },
                       childCount: controller.memories.length,
                     ),
@@ -100,13 +102,13 @@ class _BabyMemoryBookScreenState extends State<BabyMemoryBookScreen> {
             );
           },
         ),
-        floatingActionButton: _buildFAB(),
+        floatingActionButton: _buildFAB(l10n),
         bottomNavigationBar: const BannerAdWidget(),
       ),
     );
   }
 
-  Widget _buildSliverAppBar() {
+  Widget _buildSliverAppBar(AppLocalizations l10n) {
     return SliverAppBar(
       expandedHeight: 0,
       floating: true,
@@ -114,9 +116,9 @@ class _BabyMemoryBookScreenState extends State<BabyMemoryBookScreen> {
       backgroundColor: kBackground,
       elevation: 0,
       scrolledUnderElevation: 0,
-      title: const Text(
-        'Libri i Jetës',
-        style: TextStyle(
+      title: Text(
+        l10n.memoryBookTitle,
+        style: const TextStyle(
           color: kTextDark,
           fontWeight: FontWeight.w900,
           fontSize: 26,
@@ -144,17 +146,17 @@ class _BabyMemoryBookScreenState extends State<BabyMemoryBookScreen> {
     );
   }
 
-  Widget _buildWelcomeHeader() {
+  Widget _buildWelcomeHeader(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Mirë se erdhe, mami',
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+        Text(
+          l10n.helloMom(l10n.mom),
+          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
         ),
         const SizedBox(height: 4),
         Text(
-          'Çdo moment është një thesar i ri.',
+          l10n.memorySubTitle,
           style: TextStyle(fontSize: 15, color: kTextGrey, fontWeight: FontWeight.w500),
         ),
       ],
@@ -168,12 +170,12 @@ class _BabyMemoryBookScreenState extends State<BabyMemoryBookScreen> {
     );
   }
 
-  Widget _buildHeaderStats(MemoryBookController controller) {
+  Widget _buildHeaderStats(MemoryBookController controller, AppLocalizations l10n) {
     return Row(
       children: [
-        _buildStatCard('${controller.memories.length}', 'Kujtime', Icons.auto_stories_rounded, kPrimary),
+        _buildStatCard('${controller.memories.length}', l10n.memoriesLabel, Icons.auto_stories_rounded, kPrimary),
         const SizedBox(width: 16),
-        _buildStatCard('${(controller.memories.length / 40 * 100).toInt()}%', 'Ecuria', Icons.auto_graph_rounded, const Color(0xFF42A5F5)),
+        _buildStatCard('${(controller.memories.length / 40 * 100).toInt()}%', l10n.progressLabel, Icons.auto_graph_rounded, const Color(0xFF42A5F5)),
       ],
     );
   }
@@ -210,11 +212,11 @@ class _BabyMemoryBookScreenState extends State<BabyMemoryBookScreen> {
     );
   }
 
-  Widget _buildLatestMemorySpotlight(BabyMemory memory) {
+  Widget _buildLatestMemorySpotlight(BabyMemory memory, AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionLabel('KUJTIMI I FUNDIT'),
+        _buildSectionLabel(l10n.lastMemoryLabel),
         const SizedBox(height: 16),
         Container(
           width: double.infinity,
@@ -235,7 +237,7 @@ class _BabyMemoryBookScreenState extends State<BabyMemoryBookScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(DateFormat('dd MMMM yyyy', 'sq').format(memory.date), style: const TextStyle(color: kPrimary, fontWeight: FontWeight.w900, fontSize: 11)),
+                    Text(DateFormat('dd MMMM yyyy', l10n.localeName).format(memory.date), style: const TextStyle(color: kPrimary, fontWeight: FontWeight.w900, fontSize: 11)),
                     const SizedBox(height: 8),
                     Text(memory.title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: kTextDark)),
                     const SizedBox(height: 8),
@@ -250,7 +252,7 @@ class _BabyMemoryBookScreenState extends State<BabyMemoryBookScreen> {
     );
   }
 
-  Widget _buildAIActionCard(String userId, MemoryBookController controller) {
+  Widget _buildAIActionCard(String userId, MemoryBookController controller, AppLocalizations l10n) {
     final bool isBusy = controller.isLoading;
 
     return Container(
@@ -266,7 +268,7 @@ class _BabyMemoryBookScreenState extends State<BabyMemoryBookScreen> {
           onTap: isBusy
               ? null
               : () async {
-                  final book = await controller.generateBook(userId, 'sq');
+                  final book = await controller.generateBook(userId, l10n.localeName);
                   if (book != null && mounted) {
                     AdService().showInterstitialAd();
                     Navigator.push(context, MaterialPageRoute(builder: (context) => GenerateBookScreen(book: book)));
@@ -285,20 +287,20 @@ class _BabyMemoryBookScreenState extends State<BabyMemoryBookScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                         decoration: BoxDecoration(color: kWhite.withOpacity(0.2), borderRadius: BorderRadius.circular(100)),
                         child: Text(
-                          isBusy ? 'DUKE PËRPUNUAR' : 'AI STORYTELLER',
+                          isBusy ? l10n.processingStatus : l10n.aiStorytellerStatus,
                           style: const TextStyle(color: kWhite, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1),
                         ),
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        isBusy ? 'Duke gjeneruar...' : 'Gjenero Librin AI',
+                        isBusy ? l10n.generatingStatus : l10n.generateAiBook,
                         style: const TextStyle(color: kWhite, fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: -0.5),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         isBusy
-                            ? 'AI po shndërron kujtimet tuaja në një tregim të mrekullueshëm. Ju lutem prisni...'
-                            : 'AI do të shndërrojë kujtimet tuaja në një tregim të mrekullueshëm.',
+                            ? l10n.aiGeneratingDescription
+                            : l10n.aiGenerateDescription,
                         style: TextStyle(color: kWhite.withOpacity(0.9), fontSize: 14, height: 1.4),
                       ),
                     ],
@@ -323,7 +325,7 @@ class _BabyMemoryBookScreenState extends State<BabyMemoryBookScreen> {
     );
   }
 
-  Widget _buildTimelineItem(BabyMemory memory, String userId, bool isLast) {
+  Widget _buildTimelineItem(BabyMemory memory, String userId, bool isLast, AppLocalizations l10n) {
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -339,7 +341,7 @@ class _BabyMemoryBookScreenState extends State<BabyMemoryBookScreen> {
                 boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 15, offset: const Offset(0, 6))],
               ),
               child: InkWell(
-                onTap: () => _showMemoryOptions(memory, userId),
+                onTap: () => _showMemoryOptions(memory, userId, l10n),
                 borderRadius: BorderRadius.circular(24),
                 child: Padding(
                   padding: const EdgeInsets.all(20),
@@ -363,7 +365,7 @@ class _BabyMemoryBookScreenState extends State<BabyMemoryBookScreen> {
                           children: [
                             Text(memory.title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: kTextDark)),
                             const SizedBox(height: 4),
-                            Text(DateFormat('dd MMM, yyyy', 'sq').format(memory.date), style: TextStyle(color: kTextGrey, fontSize: 12, fontWeight: FontWeight.w600)),
+                            Text(DateFormat('dd MMM, yyyy', l10n.localeName).format(memory.date), style: TextStyle(color: kTextGrey, fontSize: 12, fontWeight: FontWeight.w600)),
                           ],
                         ),
                       ),
@@ -392,18 +394,18 @@ class _BabyMemoryBookScreenState extends State<BabyMemoryBookScreen> {
     );
   }
 
-  Widget _buildFAB() {
+  Widget _buildFAB(AppLocalizations l10n) {
     return FloatingActionButton.extended(
       onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const AddBabyMemoryScreen())),
       backgroundColor: kPrimary,
       elevation: 10,
       icon: const Icon(Icons.favorite_rounded, color: kWhite, size: 24),
-      label: const Text('SHTO KUJTIM', style: TextStyle(color: kWhite, fontWeight: FontWeight.w900, letterSpacing: 1)),
+      label: Text(l10n.addMemoryBtn, style: const TextStyle(color: kWhite, fontWeight: FontWeight.w900, letterSpacing: 1)),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       color: kBackground,
@@ -418,16 +420,16 @@ class _BabyMemoryBookScreenState extends State<BabyMemoryBookScreen> {
               child: const Icon(Icons.auto_stories_rounded, size: 80, color: Color(0xFFF8DCE8)),
             ),
             const SizedBox(height: 40),
-            const Text('Nisni Ditarin e Bebit', textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5)),
+            Text(l10n.startBabyDiary, textAlign: TextAlign.center, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5)),
             const SizedBox(height: 12),
-            Text('Ruani çdo rrahje zemre dhe moment të veçantë në këtë rrugëtim unik.', textAlign: TextAlign.center, style: TextStyle(color: kTextGrey, fontSize: 16, height: 1.5)),
+            Text(l10n.babyDiaryDescription, textAlign: TextAlign.center, style: TextStyle(color: kTextGrey, fontSize: 16, height: 1.5)),
             const SizedBox(height: 48),
             SizedBox(
               width: double.infinity, height: 64,
               child: ElevatedButton(
                 onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const AddBabyMemoryScreen())),
                 style: ElevatedButton.styleFrom(backgroundColor: kPrimary, foregroundColor: kWhite, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)), elevation: 8),
-                child: const Text('SHTO KUJTIMIN E PARË', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1)),
+                child: Text(l10n.addFirstMemoryBtn, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1)),
               ),
             ),
           ],
@@ -436,7 +438,7 @@ class _BabyMemoryBookScreenState extends State<BabyMemoryBookScreen> {
     );
   }
 
-  void _showMemoryOptions(BabyMemory memory, String userId) {
+  void _showMemoryOptions(BabyMemory memory, String userId, AppLocalizations l10n) {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -450,16 +452,16 @@ class _BabyMemoryBookScreenState extends State<BabyMemoryBookScreen> {
             const SizedBox(height: 32),
             ListTile(
               leading: Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: kPrimary.withOpacity(0.1), shape: BoxShape.circle), child: const Icon(Icons.ios_share_rounded, color: kPrimary, size: 20)),
-              title: const Text('Shpërndaj Kujtimin', style: TextStyle(fontWeight: FontWeight.w800, color: kTextDark)),
+              title: Text(l10n.shareMemory, style: const TextStyle(fontWeight: FontWeight.w800, color: kTextDark)),
               onTap: () => Navigator.pop(context),
             ),
             const SizedBox(height: 8),
             ListTile(
               leading: Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: Colors.red.shade50, shape: BoxShape.circle), child: Icon(Icons.delete_outline_rounded, color: Colors.red.shade300, size: 20)),
-              title: const Text('Fshi Kujtimin', style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFFE57373))),
+              title: Text(l10n.deleteMemory, style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFFE57373))),
               onTap: () {
                 Navigator.pop(context);
-                _confirmDelete(context, memory, userId);
+                _confirmDelete(context, memory, userId, l10n);
               },
             ),
           ],
@@ -468,27 +470,27 @@ class _BabyMemoryBookScreenState extends State<BabyMemoryBookScreen> {
     );
   }
 
-  void _confirmDelete(BuildContext context, BabyMemory memory, String userId) {
+  void _confirmDelete(BuildContext context, BabyMemory memory, String userId, AppLocalizations l10n) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: const Text('Fshi Kujtimin', style: TextStyle(fontWeight: FontWeight.w900)),
-        content: const Text('A jeni të sigurt që dëshironi të fshini këtë kujtim përgjithmonë?'),
+        title: Text(l10n.deleteMemory, style: const TextStyle(fontWeight: FontWeight.w900)),
+        content: Text(l10n.deleteMemoryConfirmation),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Anulo', style: TextStyle(color: kTextGrey, fontWeight: FontWeight.bold)),
+            child: Text(l10n.cancel, style: const TextStyle(color: kTextGrey, fontWeight: FontWeight.bold)),
           ),
           TextButton(
             onPressed: () {
               context.read<MemoryBookController>().deleteMemory(memory.id, userId);
               Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Kujtimi u fshi me sukses'), behavior: SnackBarBehavior.floating),
+                SnackBar(content: Text(l10n.memoryDeletedSuccess), behavior: SnackBarBehavior.floating),
               );
             },
-            child: const Text('Fshi', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+            child: Text(l10n.delete, style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
           ),
         ],
       ),

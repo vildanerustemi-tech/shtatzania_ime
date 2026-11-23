@@ -6,7 +6,7 @@ import '../data/who_guidelines_seeder.dart';
 
 class WhoViewModel extends ChangeNotifier {
   final WhoRepository _repository = WhoRepository();
-  
+
   HealthEvent? _todayEvent;
   List<WhoGuideline> _guidelines = [];
   bool _isLoading = false;
@@ -22,27 +22,64 @@ class WhoViewModel extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
 
+    // Ngarkojmë listën e udhëzimeve nga Seeder-i (lokale, s'duhet të bllokohet nga rrjeti)
+    _guidelines = WhoGuidelineSeeder.getGuidelines();
+
     try {
-      // Ngarkojmë eventin e ditës (Dinamik/Date-based)
+      // Ngarkojmë eventin e ditës (Dinamik/Date-based nga repository)
       _todayEvent = await _repository.getTodayHealthEvent();
-      
-      // Ngarkojmë listën e udhëzimeve (nga Seeder-i ekzistues)
-      _guidelines = WhoGuidelineSeeder.getGuidelines();
-      
     } catch (e) {
-      _errorMessage = "Dështoi ngarkimi i të dhënave: $e";
+      // Nëse dështon eventi i ditës, nuk bllokojmë shfaqjen e udhëzimeve
+      debugPrint("Gabim gjatë marrjes së eventit të ditës: $e");
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
 
-  // Mund të shtohet logjikë për filtra nëse nevojitet
-  List<WhoGuideline> getFilteredGuidelines(String category, String searchQuery) {
+  List<WhoGuideline> getFilteredGuidelines(String categoryKey, String searchQuery) {
     return _guidelines.where((g) {
-      final matchesCategory = category == 'Të gjitha' || g.category == category;
-      final matchesSearch = g.titleSq.toLowerCase().contains(searchQuery.toLowerCase());
+      // Category filtering: Use internal key for logic
+      bool matchesCategory = false;
+
+      if (categoryKey == 'categoryAll') {
+        matchesCategory = true;
+      } else {
+        // Map keys to seeder values
+        final String internalCategory = _mapInternalKeyToSeederValue(categoryKey);
+        matchesCategory = g.category == internalCategory;
+
+        // Special case for Mental Health which might be tagged as 'Mendja' or 'Shëndeti Mendor'
+        if (categoryKey == 'categoryMentalHealth' && g.category == 'Mendja') {
+          matchesCategory = true;
+        }
+        if (categoryKey == 'categoryMind' && g.category == 'Shëndeti Mendor') {
+          matchesCategory = true;
+        }
+      }
+
+      // Search filtering: Check both Albanian and English titles
+      final String query = searchQuery.toLowerCase();
+      final bool matchesSearch = query.isEmpty ||
+                                g.titleSq.toLowerCase().contains(query) ||
+                                g.titleEn.toLowerCase().contains(query);
+
       return matchesCategory && matchesSearch;
     }).toList();
+  }
+
+  String _mapInternalKeyToSeederValue(String key) {
+    switch (key) {
+      case 'categoryNutrition': return 'Ushqyerja';
+      case 'categoryPhysicalActivity': return 'Aktiviteti Fizik';
+      case 'categoryClinicalCare': return 'Kujdesi Klinik';
+      case 'categoryMentalHealth': return 'Shëndeti Mendor';
+      case 'categorySupplements': return 'Suplemente';
+      case 'categorySafety': return 'Siguria';
+      case 'categoryMind': return 'Mendja';
+      case 'categoryPreparation': return 'Përgatitja';
+      case 'categoryActivity': return 'Aktiviteti';
+      default: return key;
+    }
   }
 }

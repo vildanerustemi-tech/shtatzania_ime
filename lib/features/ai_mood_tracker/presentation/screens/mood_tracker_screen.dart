@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 import 'package:shtatzania_ime_new/services/ad_service.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
 import 'package:shtatzania_ime_new/screens/ai/ai_assistant_screen.dart';
@@ -26,12 +27,12 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
   static const kWhite = Colors.white;
   static const kTextDark = Color(0xFF2D3142);
   static const kTextGrey = Color(0xFF6B7280);
-  
+
   // Wellness Accents
   static const kSoftLavender = Color(0xFFE1BEE7);
   static const kSoftMint = Color(0xFFC8E6C9);
   static const kSoftPeach = Color(0xFFFFE0B2);
-  
+
   static const kCardRadius = 32.0;
 
   @override
@@ -45,6 +46,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Theme(
       data: Theme.of(context).copyWith(
         useMaterial3: true,
@@ -62,32 +64,31 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
             return CustomScrollView(
               physics: const BouncingScrollPhysics(),
               slivers: [
-                _buildSliverAppBar(),
+                _buildSliverAppBar(l10n),
                 SliverPadding(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                   sliver: SliverList(
                     delegate: SliverChildListDelegate([
-                      _buildHeader(),
+                      _buildHeader(l10n),
                       const SizedBox(height: 28),
                       if (controller.entries.isNotEmpty)
-                        _buildMainWellnessCard(controller.entries.first)
+                        _buildMainWellnessCard(l10n, controller.entries.first)
                       else
-                        _buildEmptyDashboard(),
+                        _buildEmptyDashboard(l10n),
                       const SizedBox(height: 32),
-                      _buildSectionLabel('VEPRIMET E SHPEJTA'),
+                      _buildSectionLabel(l10n.moodQuickActions),
                       const SizedBox(height: 16),
-                      _buildQuickActions(),
+                      _buildQuickActions(l10n),
                       const SizedBox(height: 32),
-                      _buildSectionLabel('ECURIA JUAJ'),
+                      _buildSectionLabel(l10n.moodYourProgress),
                       const SizedBox(height: 16),
                       MoodChartWidget(entries: controller.entries),
                       const SizedBox(height: 32),
-                      _buildDailyMotivation(),
+                      _buildDailyMotivation(l10n),
                       const SizedBox(height: 32),
-                      _buildSectionLabel('HISTORIA & MBËSHTETJA AI'),
+                      _buildSectionLabel(l10n.moodHistoryAiSupport),
                       const SizedBox(height: 16),
-                      if (controller.entries.isEmpty)
-                        _buildEmptyHistory()
+                      if (controller.entries.isEmpty) _buildEmptyHistory(l10n)
                     ]),
                   ),
                 ),
@@ -96,7 +97,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     sliver: SliverList(
                       delegate: SliverChildBuilderDelegate(
-                        (context, index) => _buildWellnessTimelineItem(controller.entries[index]),
+                        (context, index) => _buildWellnessTimelineItem(l10n, controller.entries[index]),
                         childCount: controller.entries.length,
                       ),
                     ),
@@ -106,27 +107,28 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
             );
           },
         ),
-        floatingActionButton: _buildCheckInFAB(),
+        floatingActionButton: _buildCheckInFAB(l10n),
         bottomNavigationBar: const BannerAdWidget(),
       ),
     );
   }
 
-  Widget _buildSliverAppBar() {
+  Widget _buildSliverAppBar(AppLocalizations l10n) {
     return SliverAppBar(
       expandedHeight: 0,
       floating: true,
       backgroundColor: kBackground,
       elevation: 0,
       scrolledUnderElevation: 0,
-      title: const Text(
-        'Wellbeing AI',
-        style: TextStyle(
+      title: Text(
+        l10n.wellnessAI,
+        style: const TextStyle(
           color: kTextDark,
           fontWeight: FontWeight.w900,
           fontSize: 26,
           letterSpacing: -1.2,
         ),
+        overflow: TextOverflow.ellipsis,
       ),
       actions: [
         IconButton(
@@ -145,18 +147,22 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Mirëmëngjes, mami',
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+        Text(
+          l10n.moodGoodMorning,
+          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 4),
         Text(
-          'Si ndihet shpirti juaj sot?',
-          style: TextStyle(fontSize: 15, color: kTextGrey, fontWeight: FontWeight.w500),
+          l10n.moodHowDoYouFeel,
+          style: const TextStyle(fontSize: 15, color: kTextGrey, fontWeight: FontWeight.w500),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
       ],
     );
@@ -166,10 +172,12 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
     return Text(
       label,
       style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: kPrimary, letterSpacing: 1.5),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
     );
   }
 
-  Widget _buildMainWellnessCard(MoodEntry entry) {
+  Widget _buildMainWellnessCard(AppLocalizations l10n, MoodEntry entry) {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -200,7 +208,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: kWhite.withOpacity(0.2), 
+                        color: kWhite.withOpacity(0.2),
                         shape: BoxShape.circle,
                       ),
                       child: Text(_getEmojiForMood(entry.mood), style: const TextStyle(fontSize: 32)),
@@ -211,12 +219,18 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'DISPONIMI I FUNDIT',
-                            style: TextStyle(color: kWhite.withOpacity(0.8), fontWeight: FontWeight.w900, fontSize: 10, letterSpacing: 1.2),
+                            l10n.moodLatestMood,
+                            style: TextStyle(
+                                color: kWhite.withOpacity(0.8), fontWeight: FontWeight.w900, fontSize: 10, letterSpacing: 1.2),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                           Text(
-                            _getMoodName(entry.mood),
-                            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kWhite, letterSpacing: -0.5),
+                            _getMoodName(l10n, entry.mood),
+                            style:
+                                const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kWhite, letterSpacing: -0.5),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
                       ),
@@ -256,32 +270,32 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
     );
   }
 
-  Widget _buildQuickActions() {
+  Widget _buildQuickActions(AppLocalizations l10n) {
     return Row(
       children: [
-        _buildActionItem('Bisedo', Icons.psychology_rounded, const Color(0xFF42A5F5)),
+        _buildActionItem(l10n.moodChat, Icons.psychology_rounded, const Color(0xFF42A5F5), l10n),
         const SizedBox(width: 16),
-        _buildActionItem('Meditim', Icons.spa_rounded, const Color(0xFF66BB6A)),
+        _buildActionItem(l10n.moodMeditation, Icons.spa_rounded, const Color(0xFF66BB6A), l10n),
         const SizedBox(width: 16),
-        _buildActionItem('Ditari', Icons.edit_note_rounded, const Color(0xFFFFA726)),
+        _buildActionItem(l10n.moodJournal, Icons.edit_note_rounded, const Color(0xFFFFA726), l10n),
       ],
     );
   }
 
-  Widget _buildActionItem(String title, IconData icon, Color color) {
+  Widget _buildActionItem(String title, IconData icon, Color color, AppLocalizations l10n) {
     return Expanded(
       child: Material(
         color: kWhite,
         borderRadius: BorderRadius.circular(24),
         child: InkWell(
           onTap: () {
-            if (title == 'Bisedo') {
+            if (title == l10n.moodChat) {
               Navigator.push(context, MaterialPageRoute(builder: (_) => const AIAssistantScreen()));
             }
           },
           borderRadius: BorderRadius.circular(24),
           child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 18),
+            padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(24),
               boxShadow: [
@@ -299,6 +313,9 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
                 Text(
                   title,
                   style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: kTextDark),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
                 ),
               ],
             ),
@@ -308,7 +325,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
     );
   }
 
-  Widget _buildDailyMotivation() {
+  Widget _buildDailyMotivation(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
@@ -329,23 +346,27 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
                 child: const Icon(Icons.wb_sunny_rounded, color: Color(0xFFE64A19), size: 18),
               ),
               const SizedBox(width: 12),
-              const Text(
-                'MOMENT MOTIVUES',
-                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 11, color: Color(0xFFE64A19), letterSpacing: 1.2),
+              Expanded(
+                child: Text(
+                  l10n.moodMotivationalMoment,
+                  style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 11, color: Color(0xFFE64A19), letterSpacing: 1.2),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Ju jeni duke krijuar një mrekulli çdo sekondë. Mos harroni të merrni 5 minuta për të falënderuar trupin tuaj sot.',
-            style: TextStyle(fontSize: 15, height: 1.6, color: kTextDark, fontWeight: FontWeight.w600),
+          Text(
+            l10n.moodMotivationalMessage,
+            style: const TextStyle(fontSize: 15, height: 1.6, color: kTextDark, fontWeight: FontWeight.w600),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildWellnessTimelineItem(MoodEntry entry) {
+  Widget _buildWellnessTimelineItem(AppLocalizations l10n, MoodEntry entry) {
     final moodColor = _getColorForMood(entry.mood);
     return Container(
       margin: const EdgeInsets.only(bottom: 24),
@@ -365,35 +386,42 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        Text(_getEmojiForMood(entry.mood), style: const TextStyle(fontSize: 20)),
-                        const SizedBox(width: 12),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              DateFormat('dd MMMM, HH:mm', 'sq').format(entry.createdAt),
-                              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: kTextDark),
-                            ),
-                            Text(
-                              'Java ${entry.pregnancyWeek}',
-                              style: TextStyle(color: kTextGrey, fontSize: 11, fontWeight: FontWeight.w700),
-                            ),
-                          ],
-                        ),
-                      ],
+                    Text(_getEmojiForMood(entry.mood), style: const TextStyle(fontSize: 20)),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            DateFormat('dd MMMM, HH:mm', Localizations.localeOf(context).languageCode).format(entry.createdAt),
+                            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: kTextDark),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text(
+                            '${l10n.week} ${entry.pregnancyWeek}',
+                            style: TextStyle(color: kTextGrey, fontSize: 11, fontWeight: FontWeight.w700),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
                     ),
-                    _buildMoodBadge(entry.mood),
+                    const SizedBox(width: 12),
+                    _buildMoodBadge(l10n, entry.mood),
                   ],
                 ),
                 if (entry.notes.isNotEmpty) ...[
                   const SizedBox(height: 16),
                   Text(
                     entry.notes,
-                    style: TextStyle(fontSize: 14, color: kTextDark.withOpacity(0.8), height: 1.5, fontWeight: FontWeight.w500, fontStyle: FontStyle.italic),
+                    style: TextStyle(
+                        fontSize: 14,
+                        color: kTextDark.withOpacity(0.8),
+                        height: 1.5,
+                        fontWeight: FontWeight.w500,
+                        fontStyle: FontStyle.italic),
                   ),
                 ],
               ],
@@ -413,9 +441,13 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
                     children: [
                       Icon(Icons.auto_awesome_rounded, color: moodColor, size: 16),
                       const SizedBox(width: 8),
-                      Text(
-                        'PËRGJIGJJA E ASISTENTIT AI',
-                        style: TextStyle(fontWeight: FontWeight.w900, fontSize: 10, color: moodColor, letterSpacing: 1.2),
+                      Expanded(
+                        child: Text(
+                          l10n.moodAiAssistantResponse,
+                          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 10, color: moodColor, letterSpacing: 1.2),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
                   ),
@@ -432,7 +464,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
     );
   }
 
-  Widget _buildMoodBadge(MoodType mood) {
+  Widget _buildMoodBadge(AppLocalizations l10n, MoodType mood) {
     final color = _getColorForMood(mood);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -441,13 +473,13 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
         borderRadius: BorderRadius.circular(100),
       ),
       child: Text(
-        _getMoodName(mood).toUpperCase(),
+        _getMoodName(l10n, mood).toUpperCase(),
         style: TextStyle(color: color, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 0.5),
       ),
     );
   }
 
-  Widget _buildCheckInFAB() {
+  Widget _buildCheckInFAB(AppLocalizations l10n) {
     return Hero(
       tag: 'fab_mood',
       child: Container(
@@ -462,13 +494,12 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
           ],
         ),
         child: FloatingActionButton.extended(
-          heroTag: null, // shto këtë
+          heroTag: null,
           onPressed: () async {
             final result = await Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) =>
-                const MoodCheckInScreen(pregnancyWeek: 24),
+                builder: (context) => const MoodCheckInScreen(pregnancyWeek: 24),
               ),
             );
 
@@ -483,9 +514,9 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
             color: Colors.white,
             size: 28,
           ),
-          label: const Text(
-            'CHECK-IN',
-            style: TextStyle(
+          label: Text(
+            l10n.moodCheckIn,
+            style: const TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.w900,
               letterSpacing: 1,
@@ -499,7 +530,7 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
     );
   }
 
-  Widget _buildEmptyDashboard() {
+  Widget _buildEmptyDashboard(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(32),
       decoration: BoxDecoration(
@@ -511,60 +542,79 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
         children: [
           const Icon(Icons.spa_rounded, size: 64, color: kSoftLavender),
           const SizedBox(height: 24),
-          const Text(
-            'Fillo rrugëtimin tënd',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: kTextDark),
+          Text(
+            l10n.moodStartJourney,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: kTextDark),
+            textAlign: TextAlign.center,
           ),
           const SizedBox(height: 12),
           Text(
-            'Gjurmoni disponimin tuaj për të marrë mbështetje emocionale nga AI.',
+            l10n.moodTrackForAiSupport,
             textAlign: TextAlign.center,
-            style: TextStyle(color: kTextGrey, fontSize: 14, fontWeight: FontWeight.w500, height: 1.5),
+            style: const TextStyle(color: kTextGrey, fontSize: 14, fontWeight: FontWeight.w500, height: 1.5),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildEmptyHistory() {
-    return const Center(
+  Widget _buildEmptyHistory(AppLocalizations l10n) {
+    return Center(
       child: Padding(
-        padding: EdgeInsets.all(32),
-        child: Text('Nuk ka të dhëna ende.', style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w600)),
+        padding: const EdgeInsets.all(32),
+        child: Text(l10n.moodNoDataYet, style: const TextStyle(color: kTextGrey, fontWeight: FontWeight.w600)),
       ),
     );
   }
 
   String _getEmojiForMood(MoodType mood) {
     switch (mood) {
-      case MoodType.happy: return '😊';
-      case MoodType.good: return '🙂';
-      case MoodType.neutral: return '😐';
-      case MoodType.sad: return '😔';
-      case MoodType.anxious: return '😟';
-      case MoodType.overwhelmed: return '😫';
+      case MoodType.happy:
+        return '😊';
+      case MoodType.good:
+        return '🙂';
+      case MoodType.neutral:
+        return '😐';
+      case MoodType.sad:
+        return '😔';
+      case MoodType.anxious:
+        return '😟';
+      case MoodType.overwhelmed:
+        return '😫';
     }
   }
 
-  String _getMoodName(MoodType mood) {
+  String _getMoodName(AppLocalizations l10n, MoodType mood) {
     switch (mood) {
-      case MoodType.happy: return 'Shumë mirë';
-      case MoodType.good: return 'Mirë';
-      case MoodType.neutral: return 'Neutral';
-      case MoodType.sad: return 'E mërzitur';
-      case MoodType.anxious: return 'Në ankth';
-      case MoodType.overwhelmed: return 'E mbingarkuar';
+      case MoodType.happy:
+        return l10n.moodVeryGood;
+      case MoodType.good:
+        return l10n.moodGood;
+      case MoodType.neutral:
+        return l10n.moodNeutral;
+      case MoodType.sad:
+        return l10n.moodSad;
+      case MoodType.anxious:
+        return l10n.moodAnxious;
+      case MoodType.overwhelmed:
+        return l10n.moodOverwhelmed;
     }
   }
 
   Color _getColorForMood(MoodType mood) {
     switch (mood) {
-      case MoodType.happy: return const Color(0xFF4CAF50);
-      case MoodType.good: return const Color(0xFF81C784);
-      case MoodType.neutral: return const Color(0xFFFFB74D);
-      case MoodType.sad: return const Color(0xFF42A5F5);
-      case MoodType.anxious: return const Color(0xFF7E57C2);
-      case MoodType.overwhelmed: return const Color(0xFFE57373);
+      case MoodType.happy:
+        return const Color(0xFF4CAF50);
+      case MoodType.good:
+        return const Color(0xFF81C784);
+      case MoodType.neutral:
+        return const Color(0xFFFFB74D);
+      case MoodType.sad:
+        return const Color(0xFF42A5F5);
+      case MoodType.anxious:
+        return const Color(0xFF7E57C2);
+      case MoodType.overwhelmed:
+        return const Color(0xFFE57373);
     }
   }
 }

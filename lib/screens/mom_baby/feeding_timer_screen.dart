@@ -4,6 +4,7 @@ import 'package:shtatzania_ime_new/models/baby_tracker_models.dart';
 import 'package:shtatzania_ime_new/services/baby_tracker_service.dart';
 import 'package:shtatzania_ime_new/theme/baby_theme.dart';
 import 'package:shtatzania_ime_new/widgets/premium_widgets.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class FeedingTimerScreen extends StatefulWidget {
   const FeedingTimerScreen({super.key});
@@ -46,9 +47,10 @@ class _FeedingTimerScreenState extends State<FeedingTimerScreen> {
   }
 
   Future<void> _saveSession() async {
+    final l10n = AppLocalizations.of(context)!;
     if (_seconds < 10) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Sesioni është shumë i shkurtër për t\'u ruajtur.')),
+        SnackBar(content: Text(l10n.sessionTooShort)),
       );
       return;
     }
@@ -82,12 +84,14 @@ class _FeedingTimerScreenState extends State<FeedingTimerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Theme(
       data: BabyTheme.theme,
       child: Scaffold(
         backgroundColor: BabyTheme.background,
         appBar: AppBar(
-          title: const Text('Kronometri i Ushqyerjes'),
+          title: Text(l10n.feedingTimer),
           leading: IconButton(
             icon: const Icon(Icons.close_rounded),
             onPressed: () => Navigator.pop(context),
@@ -96,11 +100,11 @@ class _FeedingTimerScreenState extends State<FeedingTimerScreen> {
         body: Column(
           children: [
             const Spacer(),
-            _buildTimerDisplay(),
+            _buildTimerDisplay(l10n),
             const Spacer(),
-            _buildSideSelector(),
+            _buildSideSelector(l10n),
             const SizedBox(height: 48),
-            _buildControls(),
+            _buildControls(l10n),
             const SizedBox(height: 60),
           ],
         ),
@@ -108,7 +112,7 @@ class _FeedingTimerScreenState extends State<FeedingTimerScreen> {
     );
   }
 
-  Widget _buildTimerDisplay() {
+  Widget _buildTimerDisplay(AppLocalizations l10n) {
     return Column(
       children: [
         ProgressRing(
@@ -127,7 +131,7 @@ class _FeedingTimerScreenState extends State<FeedingTimerScreen> {
         ),
         const SizedBox(height: 24),
         Text(
-          _isRunning ? 'Sesioni në vazhdim...' : 'Sesioni i ndalur',
+          _isRunning ? l10n.sessionOngoing : l10n.sessionStopped,
           style: TextStyle(
             color: _isRunning ? BabyTheme.primary : BabyTheme.textSecondary,
             fontWeight: FontWeight.bold,
@@ -137,18 +141,18 @@ class _FeedingTimerScreenState extends State<FeedingTimerScreen> {
     );
   }
 
-  Widget _buildSideSelector() {
+  Widget _buildSideSelector(AppLocalizations l10n) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         _SideButton(
-          label: 'MAJTAS',
+          label: l10n.left.toUpperCase(),
           isSelected: _side == 'left',
           onTap: () => setState(() => _side = 'left'),
         ),
         const SizedBox(width: 24),
         _SideButton(
-          label: 'DJATHTAS',
+          label: l10n.right.toUpperCase(),
           isSelected: _side == 'right',
           onTap: () => setState(() => _side = 'right'),
         ),
@@ -156,7 +160,7 @@ class _FeedingTimerScreenState extends State<FeedingTimerScreen> {
     );
   }
 
-  Widget _buildControls() {
+  Widget _buildControls(AppLocalizations l10n) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32),
       child: Row(
@@ -168,7 +172,7 @@ class _FeedingTimerScreenState extends State<FeedingTimerScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 18),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               ),
-              child: const Text('Rifillo', style: TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(l10n.restart, style: const TextStyle(fontWeight: FontWeight.bold)),
             ),
           ),
           const SizedBox(width: 16),
@@ -192,7 +196,7 @@ class _FeedingTimerScreenState extends State<FeedingTimerScreen> {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                 elevation: 0,
               ),
-              child: const Text('Ruaj', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+              child: Text(l10n.save, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
             ),
           ),
         ],

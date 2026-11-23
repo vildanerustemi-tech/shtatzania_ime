@@ -4,6 +4,7 @@ import 'package:shtatzania_ime_new/widgets/custom_text_field.dart';
 import 'package:shtatzania_ime_new/services/auth_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
+import '../../l10n/generated/app_localizations.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -21,12 +22,13 @@ class _SignupScreenState extends State<SignupScreen> {
   final AuthService _authService = AuthService();
   bool _isLoading = false;
 
-  String _getAlbanianErrorMessage(String code) {
+  String _getLocalizedErrorMessage(BuildContext context, String code) {
+    final l10n = AppLocalizations.of(context)!;
     switch (code) {
-      case 'email-already-in-use': return 'Ky email është tashmë në përdorim.';
-      case 'invalid-email': return 'Email-i nuk është i vlefshëm.';
-      case 'weak-password': return 'Fjalëkalimi është shumë i dobët.';
-      default: return 'Ndodhi një gabim gjatë regjistrimit.';
+      case 'email-already-in-use': return l10n.errorEmailInUse;
+      case 'invalid-email': return l10n.errorInvalidEmail;
+      case 'weak-password': return l10n.errorWeakPassword;
+      default: return l10n.errorSignupFailed;
     }
   }
 
@@ -36,27 +38,28 @@ class _SignupScreenState extends State<SignupScreen> {
     final email = _emailController.text.trim();
     final password = _passwordController.text.trim();
     final confirmPassword = _confirmPasswordController.text.trim();
+    final l10n = AppLocalizations.of(context)!;
 
     if (name.isEmpty || email.isEmpty || password.isEmpty || confirmPassword.isEmpty) {
-      _showError('Ju lutem plotësoni të gjitha fushat e detyrueshme');
+      _showError(l10n.fillAllRequiredFields);
       return;
     }
     if (password != confirmPassword) {
-      _showError('Fjalëkalimet nuk përputhen');
+      _showError(l10n.passwordsDontMatch);
       return;
     }
 
     setState(() => _isLoading = true);
     try {
       await _authService.signUp(
-        email: email, 
-        password: password, 
+        email: email,
+        password: password,
         name: name,
         babyName: babyName.isNotEmpty ? babyName : 'Bebi',
       );
       if (mounted) Navigator.pushNamedAndRemoveUntil(context, '/main', (route) => false);
     } on FirebaseAuthException catch (e) {
-      if (mounted) _showError(_getAlbanianErrorMessage(e.code));
+      if (mounted) _showError(_getLocalizedErrorMessage(context, e.code));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -76,6 +79,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
@@ -91,51 +95,50 @@ class _SignupScreenState extends State<SignupScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Krijo Llogari',
+                l10n.createAccount,
                 style: Theme.of(context).textTheme.displayLarge?.copyWith(fontSize: 28),
               ),
               const SizedBox(height: 12),
               Text(
-                'Filloni udhëtimin tuaj të mrekullueshëm me ne.',
+                l10n.signupSubtitle,
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppTheme.textSecondary),
               ),
               const SizedBox(height: 40),
               CustomTextField(
                 controller: _nameController,
-                label: 'Emri i plotë (Mami)',
+                label: l10n.fullName,
                 prefixIcon: Icons.person_outline_rounded,
               ),
               const SizedBox(height: 16),
               CustomTextField(
                 controller: _babyNameController,
-                label: 'Emri i bebit (Fakultative)',
+                label: l10n.babyNameOptional,
                 prefixIcon: Icons.child_care_rounded,
-
               ),
               const SizedBox(height: 16),
               CustomTextField(
                 controller: _emailController,
-                label: 'Email',
+                label: l10n.email,
                 prefixIcon: Icons.email_outlined,
                 keyboardType: TextInputType.emailAddress,
               ),
               const SizedBox(height: 16),
               CustomTextField(
                 controller: _passwordController,
-                label: 'Fjalëkalimi',
+                label: l10n.password,
                 prefixIcon: Icons.lock_outline_rounded,
                 obscureText: true,
               ),
               const SizedBox(height: 16),
               CustomTextField(
                 controller: _confirmPasswordController,
-                label: 'Konfirmo fjalëkalimin',
+                label: l10n.confirmPassword,
                 prefixIcon: Icons.lock_reset_rounded,
                 obscureText: true,
               ),
               const SizedBox(height: 40),
               CustomButton(
-                text: 'Regjistrohu',
+                text: l10n.signup,
                 isLoading: _isLoading,
                 onPressed: _handleSignup,
               ),
@@ -143,12 +146,12 @@ class _SignupScreenState extends State<SignupScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text('Keni një llogari?', style: TextStyle(color: AppTheme.textSecondary)),
+                  Text(l10n.haveAccount, style: const TextStyle(color: AppTheme.textSecondary)),
                   TextButton(
                     onPressed: _navigateToLogin,
-                    child: const Text(
-                      'Hyr tani',
-                      style: TextStyle(color: AppTheme.primaryColor, fontWeight: FontWeight.bold),
+                    child: Text(
+                      l10n.loginNow,
+                      style: const TextStyle(color: AppTheme.primaryColor, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ],

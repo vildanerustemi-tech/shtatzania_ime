@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class WhoGuidelinesCard extends StatelessWidget {
   final VoidCallback onTap;
@@ -13,6 +14,7 @@ class WhoGuidelinesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       decoration: AppTheme.softCardDecoration.copyWith(
@@ -46,7 +48,7 @@ class WhoGuidelinesCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                
+
                 Padding(
                   padding: const EdgeInsets.all(24.0),
                   child: Row(
@@ -71,9 +73,9 @@ class WhoGuidelinesCard extends StatelessWidget {
                           size: 32,
                         ),
                       ),
-                      
+
                       const SizedBox(width: 20),
-                      
+
                       // Text Content
                       Expanded(
                         child: Column(
@@ -83,8 +85,8 @@ class WhoGuidelinesCard extends StatelessWidget {
                             Row(
                               children: [
                                 Text(
-                                  "WHO Guidelines",
-                                  style: TextStyle(
+                                  l10n.whoGuidelines,
+                                  style: const TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.w800,
                                     color: AppTheme.textPrimary,
@@ -100,7 +102,7 @@ class WhoGuidelinesCard extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Text(
-                                    "Java $currentWeek",
+                                    l10n.weekLabel(currentWeek),
                                     style: const TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.w700,
@@ -112,8 +114,8 @@ class WhoGuidelinesCard extends StatelessWidget {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              "Udhëzime zyrtare të OBSH-së për një shtatzëni të sigurt",
-                              style: TextStyle(
+                              l10n.medicalAdviceDesc,
+                              style: const TextStyle(
                                 fontSize: 13,
                                 color: AppTheme.textSecondary,
                                 height: 1.3,
@@ -123,7 +125,7 @@ class WhoGuidelinesCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      
+
                       // Elegant Arrow
                       Icon(
                         Icons.arrow_forward_ios_rounded,

@@ -9,7 +9,9 @@ class ForumComment {
   final String content;
   final DateTime createdAt;
   final DateTime? updatedAt;
-  final String language; // Added for multilingual support
+  final String language;
+  final List<String> mentions;
+  final String? imageUrl;
 
   ForumComment({
     required this.id,
@@ -20,7 +22,9 @@ class ForumComment {
     required this.content,
     required this.createdAt,
     this.updatedAt,
-    this.language = 'sq', // Default to Albanian
+    this.language = 'sq',
+    this.mentions = const [],
+    this.imageUrl,
   });
 
   factory ForumComment.fromFirestore(DocumentSnapshot doc) {
@@ -35,6 +39,8 @@ class ForumComment {
       createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       updatedAt: (data['updatedAt'] as Timestamp?)?.toDate(),
       language: data['language'] ?? 'sq',
+      mentions: List<String>.from(data['mentions'] ?? []),
+      imageUrl: data['imageUrl'],
     );
   }
 }

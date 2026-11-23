@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:intl/intl.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 import '../../../../theme/baby_theme.dart';
 import '../../../../widgets/premium_widgets.dart';
 import '../../domain/entities/baby_memory_book.dart';
@@ -24,15 +25,15 @@ class _GenerateBookScreenState extends State<GenerateBookScreen> {
   static const kTextGrey = Color(0xFF6B7280);
   static const kCardRadius = 32.0;
 
-  void _shareBook() {
-    final text = 'Libri i Kujtimeve të Bebit tim: ${widget.book.title}\n\n'
-        '${widget.book.generatedStory}\n\n'
-        'Krijuar me dashuri në aplikacionin "Shtatzania Ime" me ndihmën e AI.';
+  void _shareBook(AppLocalizations l10n) {
+    final text = l10n.memoryBookShareText(widget.book.title, widget.book.generatedStory);
     Share.share(text);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Theme(
       data: Theme.of(context).copyWith(
         useMaterial3: true,
@@ -43,24 +44,24 @@ class _GenerateBookScreenState extends State<GenerateBookScreen> {
         body: CustomScrollView(
           physics: const BouncingScrollPhysics(),
           slivers: [
-            _buildSliverAppBar(),
+            _buildSliverAppBar(l10n),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(24, 10, 24, 60),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildBookCover(),
+                    _buildBookCover(l10n),
                     const SizedBox(height: 48),
-                    _buildSectionHeader('HISTORIA E JETËS', Icons.auto_awesome_rounded),
+                    _buildSectionHeader(l10n.lifeStoryTitle, Icons.auto_awesome_rounded),
                     const SizedBox(height: 20),
                     _buildStoryCard(),
                     const SizedBox(height: 48),
-                    _buildSectionHeader('KAPITUJT E KUJTIMEVE', Icons.collections_bookmark_rounded),
+                    _buildSectionHeader(l10n.memoryChaptersTitle, Icons.collections_bookmark_rounded),
                     const SizedBox(height: 20),
-                    _buildChapterGrid(),
+                    _buildChapterGrid(l10n),
                     const SizedBox(height: 48),
-                    _buildExportSection(),
+                    _buildExportSection(l10n),
                     const SizedBox(height: 40),
                   ],
                 ),
@@ -72,7 +73,7 @@ class _GenerateBookScreenState extends State<GenerateBookScreen> {
     );
   }
 
-  Widget _buildSliverAppBar() {
+  Widget _buildSliverAppBar(AppLocalizations l10n) {
     return SliverAppBar(
       expandedHeight: 0,
       floating: true,
@@ -84,13 +85,13 @@ class _GenerateBookScreenState extends State<GenerateBookScreen> {
         icon: const Icon(Icons.arrow_back_ios_new_rounded, color: kTextDark, size: 20),
         onPressed: () => Navigator.pop(context),
       ),
-      title: const Text(
-        'Libri im AI',
-        style: TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 22, letterSpacing: -0.5),
+      title: Text(
+        l10n.memoryBookAiTitle,
+        style: const TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 22, letterSpacing: -0.5),
       ),
       actions: [
         IconButton(
-          onPressed: _shareBook,
+          onPressed: () => _shareBook(l10n),
           icon: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(color: kPrimary.withOpacity(0.1), shape: BoxShape.circle),
@@ -120,7 +121,9 @@ class _GenerateBookScreenState extends State<GenerateBookScreen> {
     );
   }
 
-  Widget _buildBookCover() {
+  Widget _buildBookCover(AppLocalizations l10n) {
+    final locale = Localizations.localeOf(context).languageCode;
+
     return Center(
       child: Hero(
         tag: 'book_cover',
@@ -138,7 +141,6 @@ class _GenerateBookScreenState extends State<GenerateBookScreen> {
             borderRadius: BorderRadius.circular(kCardRadius),
             child: Stack(
               children: [
-                // Decorative background
                 Positioned.fill(
                   child: Container(
                     decoration: BoxDecoration(
@@ -150,23 +152,21 @@ class _GenerateBookScreenState extends State<GenerateBookScreen> {
                     ),
                   ),
                 ),
-                // Cover Art / Illustration placeholder
                 Positioned(
                   top: 40,
                   left: 0,
                   right: 0,
                   child: Icon(Icons.auto_stories_rounded, size: 120, color: kPrimary.withOpacity(0.1)),
                 ),
-                // Title Area
                 Positioned(
                   bottom: 0,
                   left: 0,
                   right: 0,
                   child: Container(
                     padding: const EdgeInsets.all(32),
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                       color: kWhite,
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+                      borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
@@ -189,9 +189,9 @@ class _GenerateBookScreenState extends State<GenerateBookScreen> {
                             color: kPrimary.withOpacity(0.08),
                             borderRadius: BorderRadius.circular(100),
                           ),
-                          child: const Text(
-                            'KRIJUAR NGA AI ME DASHURI',
-                            style: TextStyle(
+                          child: Text(
+                            l10n.createdByAiWithLove,
+                            style: const TextStyle(
                               color: kPrimary,
                               fontWeight: FontWeight.w900,
                               fontSize: 10,
@@ -201,8 +201,8 @@ class _GenerateBookScreenState extends State<GenerateBookScreen> {
                         ),
                         const SizedBox(height: 20),
                         Text(
-                          'Data e krijimit: ${DateFormat('dd MMMM, yyyy', 'sq').format(widget.book.createdAt)}',
-                          style: TextStyle(color: kTextGrey, fontSize: 12, fontWeight: FontWeight.w600),
+                          l10n.creationDateLabel(DateFormat('dd MMMM, yyyy', locale).format(widget.book.createdAt)),
+                          style: const TextStyle(color: kTextGrey, fontSize: 12, fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),
@@ -247,7 +247,7 @@ class _GenerateBookScreenState extends State<GenerateBookScreen> {
     );
   }
 
-  Widget _buildChapterGrid() {
+  Widget _buildChapterGrid(AppLocalizations l10n) {
     // Group memories by category as "Chapters"
     final Map<MemoryCategory, List<BabyMemory>> grouped = {};
     for (var m in widget.book.memories) {
@@ -256,13 +256,13 @@ class _GenerateBookScreenState extends State<GenerateBookScreen> {
 
     return Column(
       children: grouped.entries.map((entry) {
-        return _buildChapterCard(entry.key, entry.value);
+        return _buildChapterCard(entry.key, entry.value, l10n);
       }).toList(),
     );
   }
 
-  Widget _buildChapterCard(MemoryCategory category, List<BabyMemory> memories) {
-    final String label = category.toString().split('.').last.toUpperCase();
+  Widget _buildChapterCard(MemoryCategory category, List<BabyMemory> memories, AppLocalizations l10n) {
+    final String label = _getCategoryLabel(category, l10n);
     final IconData icon = _getCategoryIcon(category);
     final Color color = _getCategoryColor(category);
 
@@ -289,8 +289,8 @@ class _GenerateBookScreenState extends State<GenerateBookScreen> {
             style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: kTextDark),
           ),
           subtitle: Text(
-            '${memories.length} kujtime',
-            style: TextStyle(color: kTextGrey, fontSize: 12, fontWeight: FontWeight.w600),
+            l10n.memoriesCount(memories.length),
+            style: const TextStyle(color: kTextGrey, fontSize: 12, fontWeight: FontWeight.w600),
           ),
           children: [
             SizedBox(
@@ -307,12 +307,12 @@ class _GenerateBookScreenState extends State<GenerateBookScreen> {
                     margin: const EdgeInsets.only(right: 12),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
-                      image: memory.mediaUrl != null 
+                      image: memory.mediaUrl != null
                         ? DecorationImage(image: NetworkImage(memory.mediaUrl!), fit: BoxFit.cover)
                         : null,
                       color: kBackground,
                     ),
-                    child: memory.mediaUrl == null 
+                    child: memory.mediaUrl == null
                       ? Center(child: Icon(icon, color: color.withOpacity(0.3)))
                       : null,
                   );
@@ -325,7 +325,7 @@ class _GenerateBookScreenState extends State<GenerateBookScreen> {
     );
   }
 
-  Widget _buildExportSection() {
+  Widget _buildExportSection(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(28),
@@ -340,13 +340,13 @@ class _GenerateBookScreenState extends State<GenerateBookScreen> {
         children: [
           const Icon(Icons.picture_as_pdf_rounded, color: kWhite, size: 40),
           const SizedBox(height: 16),
-          const Text(
-            'Ruaj si Dokument',
-            style: TextStyle(color: kWhite, fontSize: 18, fontWeight: FontWeight.w900),
+          Text(
+            l10n.saveAsDocument,
+            style: const TextStyle(color: kWhite, fontSize: 18, fontWeight: FontWeight.w900),
           ),
           const SizedBox(height: 8),
           Text(
-            'Shkarkoni librin e kujtimeve në format PDF për ta printuar ose ruajtur përgjithmonë.',
+            l10n.exportPdfDesc,
             textAlign: TextAlign.center,
             style: TextStyle(color: kWhite.withOpacity(0.7), fontSize: 13, height: 1.4),
           ),
@@ -357,7 +357,7 @@ class _GenerateBookScreenState extends State<GenerateBookScreen> {
             child: ElevatedButton(
               onPressed: () {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Eksportimi në PDF do të jetë i disponueshëm së shpejti!')),
+                  SnackBar(content: Text(l10n.exportComingSoon)),
                 );
               },
               style: ElevatedButton.styleFrom(
@@ -366,12 +366,22 @@ class _GenerateBookScreenState extends State<GenerateBookScreen> {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 elevation: 0,
               ),
-              child: const Text('EKSPORTONI LIBRIN', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, letterSpacing: 1)),
+              child: Text(l10n.exportBookBtn, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, letterSpacing: 1)),
             ),
           ),
         ],
       ),
     );
+  }
+
+  String _getCategoryLabel(MemoryCategory category, AppLocalizations l10n) {
+    switch (category) {
+      case MemoryCategory.pregnancy: return l10n.catPregnancy;
+      case MemoryCategory.birth: return l10n.catBirth;
+      case MemoryCategory.growth: return l10n.catGrowth;
+      case MemoryCategory.milestone: return l10n.catMilestone;
+      case MemoryCategory.family: return l10n.catFamily;
+    }
   }
 
   IconData _getCategoryIcon(MemoryCategory category) {

@@ -14,6 +14,8 @@ class ForumPost {
   final DateTime? updatedAt;
   final String language;
   final List<String> likedBy;
+  final List<String> mentions;
+  final String? imageUrl;
 
   ForumPost({
     required this.id,
@@ -29,16 +31,16 @@ class ForumPost {
     this.updatedAt,
     this.language = 'sq',
     this.likedBy = const [],
+    this.mentions = const [],
+    this.imageUrl,
   });
 
   factory ForumPost.fromFirestore(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>? ?? {};
-    
-    // Robust date parsing to handle missing fields, nulls, or different types
-    // and prevent crashes for existing documents.
+
     DateTime date;
     dynamic rawCreatedAt = data['createdAt'];
-    
+
     if (rawCreatedAt is Timestamp) {
       date = rawCreatedAt.toDate();
     } else if (rawCreatedAt is String) {
@@ -46,7 +48,6 @@ class ForumPost {
     } else if (rawCreatedAt is int) {
       date = DateTime.fromMillisecondsSinceEpoch(rawCreatedAt);
     } else {
-      // Fallback for documents missing the createdAt field
       date = DateTime.now();
     }
 
@@ -64,6 +65,8 @@ class ForumPost {
       updatedAt: (data['updatedAt'] as Timestamp?)?.toDate(),
       language: data['language'] ?? 'sq',
       likedBy: List<String>.from(data['likedBy'] ?? []),
+      mentions: List<String>.from(data['mentions'] ?? []),
+      imageUrl: data['imageUrl'],
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
 import 'package:shtatzania_ime_new/models/who_guideline.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class WhoGuidelineDetailScreen extends StatelessWidget {
   final WhoGuideline guideline;
@@ -10,40 +11,42 @@ class WhoGuidelineDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color catColor;
-    switch (guideline.category) {
-      case 'Ushqyerja': catColor = const Color(0xFF6BCB77); break;
-      case 'Aktiviteti Fizik': catColor = const Color(0xFF4D96FF); break;
-      case 'Kujdesi Klinik': catColor = const Color(0xFFFF6B6B); break;
-      case 'Shëndeti Mendor': catColor = const Color(0xFF9B72AA); break;
-      default: catColor = AppTheme.primaryColor;
-    }
+    final l10n = AppLocalizations.of(context)!;
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+
+    final Color catColor = WhoGuideline.getCategoryColor(guideline.category);
+    final String categoryLabel = WhoGuideline.getLocalizedCategory(context, guideline.category);
+
+    final title = isEn ? guideline.titleEn : guideline.titleSq;
+    final content = isEn ? guideline.contentEn : guideline.contentSq;
+    final recommendations = isEn ? guideline.recommendationsEn : guideline.recommendationsSq;
+    final disclaimerText = isEn ? guideline.disclaimerEn : guideline.disclaimerSq;
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
-          _buildAppBar(context, catColor),
+          _buildAppBar(context, catColor, categoryLabel),
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.all(24.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildHeader(catColor),
+                  _buildHeader(context, catColor, title),
                   const SizedBox(height: 24),
-                  _buildImportanceBadge(),
+                  _buildImportanceBadge(context),
                   const SizedBox(height: 24),
-                  _buildContentSection(),
-                  if (guideline.recommendationsSq.isNotEmpty) ...[
+                  _buildContentSection(context, content),
+                  if (recommendations.isNotEmpty) ...[
                     const SizedBox(height: 32),
-                    _buildRecommendationsSection(catColor),
+                    _buildRecommendationsSection(context, catColor, recommendations),
                   ],
                   const SizedBox(height: 32),
-                  _buildTagsSection(),
+                  _buildTagsSection(context),
                   const SizedBox(height: 40),
-                  _buildFooter(),
+                  _buildFooter(context, disclaimerText, guideline.referenceUrl != null),
                   const SizedBox(height: 100),
                 ],
               ),
@@ -54,7 +57,7 @@ class WhoGuidelineDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildAppBar(BuildContext context, Color catColor) {
+  Widget _buildAppBar(BuildContext context, Color catColor, String categoryLabel) {
     return SliverAppBar(
       expandedHeight: 0,
       pinned: true,
@@ -66,7 +69,7 @@ class WhoGuidelineDetailScreen extends StatelessWidget {
         onPressed: () => Navigator.pop(context),
       ),
       title: Text(
-        guideline.category,
+        categoryLabel,
         style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w800,
@@ -80,12 +83,13 @@ class WhoGuidelineDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(Color catColor) {
+  Widget _buildHeader(BuildContext context, Color catColor, String title) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          guideline.titleSq,
+          title,
           style: const TextStyle(
             fontSize: 28,
             fontWeight: FontWeight.w900,
@@ -96,8 +100,7 @@ class WhoGuidelineDetailScreen extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Wrap(
-          spacing: 12,
-          runSpacing: 8,
+          spacing: 12, runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Container(
@@ -112,7 +115,7 @@ class WhoGuidelineDetailScreen extends StatelessWidget {
                   const Icon(Icons.timer_outlined, size: 14, color: AppTheme.primaryColor),
                   const SizedBox(width: 6),
                   Text(
-                    "${guideline.estimatedReadTime} min lexim",
+                    l10n.minRead(guideline.estimatedReadTime),
                     style: const TextStyle(
                       color: AppTheme.primaryColor,
                       fontSize: 12,
@@ -123,7 +126,7 @@ class WhoGuidelineDetailScreen extends StatelessWidget {
               ),
             ),
             Text(
-              "Përditësuar: ${DateFormat('dd MMM yyyy').format(guideline.lastUpdated)}",
+              l10n.updatedAt(DateFormat('dd MMM yyyy', Localizations.localeOf(context).languageCode).format(guideline.lastUpdated)),
               style: TextStyle(color: AppTheme.textTertiary, fontSize: 12),
             ),
           ],
@@ -132,7 +135,8 @@ class WhoGuidelineDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildImportanceBadge() {
+  Widget _buildImportanceBadge(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     Color color;
     String label;
     IconData icon;
@@ -140,17 +144,17 @@ class WhoGuidelineDetailScreen extends StatelessWidget {
     switch (guideline.importance) {
       case GuidelineImportance.critical:
         color = const Color(0xFFFF4B4B);
-        label = "REKOMANDIM KRITIK";
+        label = l10n.criticalRecommendation;
         icon = Icons.warning_amber_rounded;
         break;
       case GuidelineImportance.high:
         color = const Color(0xFFFF9F29);
-        label = "RËNDËSI E LARTË";
+        label = l10n.highImportance;
         icon = Icons.priority_high_rounded;
         break;
       default:
         color = AppTheme.primaryColor;
-        label = "UDHËZIM I PËRGJITHSHËM";
+        label = l10n.generalGuideline;
         icon = Icons.info_outline_rounded;
     }
 
@@ -183,13 +187,14 @@ class WhoGuidelineDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildContentSection() {
+  Widget _buildContentSection(BuildContext context, String content) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          "Përmbledhja",
-          style: TextStyle(
+        Text(
+          l10n.summary,
+          style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w800,
             color: AppTheme.textPrimary,
@@ -197,7 +202,7 @@ class WhoGuidelineDetailScreen extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text(
-          guideline.contentSq,
+          content,
           style: TextStyle(
             fontSize: 16,
             color: AppTheme.textPrimary.withOpacity(0.8),
@@ -209,20 +214,21 @@ class WhoGuidelineDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildRecommendationsSection(Color themeColor) {
+  Widget _buildRecommendationsSection(BuildContext context, Color themeColor, List<String> recommendations) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          "Rekomandimet Specifike",
-          style: TextStyle(
+        Text(
+          l10n.specificRecommendations,
+          style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w800,
             color: AppTheme.textPrimary,
           ),
         ),
         const SizedBox(height: 16),
-        ...guideline.recommendationsSq.map((rec) => Padding(
+        ...recommendations.map((rec) => Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,13 +255,14 @@ class WhoGuidelineDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTagsSection() {
+  Widget _buildTagsSection(BuildContext context) {
     if (guideline.tags.isEmpty) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          "Tags",
+          l10n.tags,
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.bold,
@@ -288,7 +295,8 @@ class WhoGuidelineDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildFooter() {
+  Widget _buildFooter(BuildContext context, String disclaimerText, bool hasReference) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -310,7 +318,7 @@ class WhoGuidelineDetailScreen extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  "Mohimi i Përgjegjësisë",
+                  l10n.disclaimer,
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
@@ -324,19 +332,19 @@ class WhoGuidelineDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            guideline.disclaimerSq,
+            disclaimerText,
             style: TextStyle(
               fontSize: 12,
               color: AppTheme.textSecondary,
               height: 1.5,
             ),
           ),
-          if (guideline.referenceUrl != null) ...[
+          if (hasReference) ...[
             const SizedBox(height: 16),
             const Divider(),
             const SizedBox(height: 8),
             Text(
-              "Burimi: World Health Organization (WHO)",
+              l10n.sourceWho,
               style: TextStyle(
                 fontSize: 11,
                 color: AppTheme.textTertiary,

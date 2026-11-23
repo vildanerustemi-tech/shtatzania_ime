@@ -5,32 +5,47 @@ import 'package:shtatzania_ime_new/models/who_guideline.dart';
 import 'package:shtatzania_ime_new/screens/tools/who_guideline_detail_screen.dart';
 import 'package:shtatzania_ime_new/viewmodels/who_viewmodel.dart';
 import 'package:shtatzania_ime_new/models/health_event.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
-class WhoGuidelinesScreen extends StatefulWidget {
+class WhoGuidelinesScreen extends StatelessWidget {
   const WhoGuidelinesScreen({super.key});
 
   @override
-  State<WhoGuidelinesScreen> createState() => _WhoGuidelinesScreenState();
+  Widget build(BuildContext context) {
+    return const WhoGuidelinesContent();
+  }
 }
 
-class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
+class WhoGuidelinesContent extends StatefulWidget {
+  const WhoGuidelinesContent({super.key});
+
+  @override
+  State<WhoGuidelinesContent> createState() => _WhoGuidelinesContentState();
+}
+
+class _WhoGuidelinesContentState extends State<WhoGuidelinesContent> {
   final WhoViewModel _viewModel = WhoViewModel();
-  String _selectedCategory = 'Të gjitha';
+  String? _selectedCategoryKey;
   final TextEditingController _searchController = TextEditingController();
   bool _isSearching = false;
 
-  final List<String> _categories = [
-    'Të gjitha',
-    'Ushqyerja',
-    'Aktiviteti Fizik',
-    'Kujdesi Klinik',
-    'Shëndeti Mendor',
-    'Stili i Jetesës'
+  final List<String> _categoryKeys = [
+    'categoryAll',
+    'categoryNutrition',
+    'categoryPhysicalActivity',
+    'categoryClinicalCare',
+    'categoryMentalHealth',
+    'categorySupplements',
+    'categorySafety',
+    'categoryMind',
+    'categoryPreparation',
+    'categoryActivity'
   ];
 
   @override
   void initState() {
     super.initState();
+    _selectedCategoryKey = _categoryKeys[0];
     _viewModel.init();
   }
 
@@ -41,42 +56,61 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
     super.dispose();
   }
 
+  String _getCategoryName(BuildContext context, String key) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (key) {
+      case 'categoryAll': return l10n.categoryAll;
+      case 'categoryNutrition': return l10n.categoryNutrition;
+      case 'categoryPhysicalActivity': return l10n.categoryPhysicalActivity;
+      case 'categoryClinicalCare': return l10n.categoryClinicalCare;
+      case 'categoryMentalHealth': return l10n.categoryMentalHealth;
+      case 'categorySupplements': return l10n.categorySupplements;
+      case 'categorySafety': return l10n.categorySafety;
+      case 'categoryMind': return l10n.categoryMind;
+      case 'categoryPreparation': return l10n.categoryPreparation;
+      case 'categoryActivity': return l10n.categoryActivity;
+      default: return l10n.categoryAll;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       body: ListenableBuilder(
         listenable: _viewModel,
         builder: (context, _) {
-          if (_viewModel.isLoading) {
+          if (_viewModel.isLoading && _viewModel.guidelines.isEmpty) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (_viewModel.errorMessage != null && _viewModel.todayEvent == null) {
-            return _buildErrorState();
+          if (_viewModel.errorMessage != null && _viewModel.guidelines.isEmpty) {
+            return _buildErrorState(l10n);
           }
 
           final filteredGuidelines = _viewModel.getFilteredGuidelines(
-            _selectedCategory,
+            _selectedCategoryKey!,
             _searchController.text,
           );
 
           return CustomScrollView(
             physics: const BouncingScrollPhysics(),
             slivers: [
-              _buildAppBar(),
+              _buildAppBar(l10n),
               SliverToBoxAdapter(
-                child: _buildDynamicHeroBanner(_viewModel.todayEvent),
+                child: _buildDynamicHeroBanner(_viewModel.todayEvent, l10n),
               ),
               SliverToBoxAdapter(child: _buildCategoryFilters()),
               if (filteredGuidelines.isEmpty)
-                SliverFillRemaining(child: _buildEmptyState())
+                SliverFillRemaining(child: _buildEmptyState(l10n))
               else
                 SliverPadding(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                   sliver: SliverList(
                     delegate: SliverChildBuilderDelegate(
-                      (context, index) => _buildGuidelineCard(filteredGuidelines[index]),
+                      (context, index) => _buildGuidelineCard(filteredGuidelines[index], l10n),
                       childCount: filteredGuidelines.length,
                     ),
                   ),
@@ -86,11 +120,11 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
           );
         },
       ),
-      bottomSheet: _buildPersistentDisclaimer(),
+      bottomSheet: _buildPersistentDisclaimer(l10n),
     );
   }
 
-  Widget _buildAppBar() {
+  Widget _buildAppBar(AppLocalizations l10n) {
     return SliverAppBar(
       expandedHeight: 0,
       floating: true,
@@ -102,11 +136,12 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
         duration: const Duration(milliseconds: 300),
         child: _isSearching
             ? TextField(
+                key: const ValueKey('searching'),
                 controller: _searchController,
                 autofocus: true,
                 style: const TextStyle(fontSize: 16),
                 decoration: InputDecoration(
-                  hintText: 'Kërko udhëzime...',
+                  hintText: l10n.searchGuidelinesHint,
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
@@ -114,9 +149,10 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
                 ),
                 onChanged: (val) => setState(() {}),
               )
-            : const Text(
-                "Udhëzimet e OBSH",
-                style: TextStyle(
+            : Text(
+                l10n.whoGuidelines,
+                key: const ValueKey('title'),
+                style: const TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 20,
                   color: AppTheme.textPrimary,
@@ -143,8 +179,9 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
     );
   }
 
-  Widget _buildDynamicHeroBanner(HealthEvent? event) {
+  Widget _buildDynamicHeroBanner(HealthEvent? event, AppLocalizations l10n) {
     if (event == null) return const SizedBox();
+    final locale = Localizations.localeOf(context).languageCode;
 
     return Container(
       margin: const EdgeInsets.all(20),
@@ -178,14 +215,14 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "Sot, ${DateFormat('d MMMM', 'sq').format(DateTime.now())}",
+                      "${l10n.today}, ${DateFormat('d MMMM', locale).format(DateTime.now())}",
                       style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w500),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      event.title,
+                      event.getTitle(context),
                       style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -206,18 +243,18 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
           ),
           const SizedBox(height: 16),
           Text(
-            event.description,
+            event.getDescription(context),
             style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 8),
           Text(
-            event.content,
+            event.getContent(context),
             style: TextStyle(color: Colors.white.withOpacity(0.9), fontSize: 13, height: 1.4),
           ),
           if (event.source != null) ...[
             const SizedBox(height: 12),
             Text(
-              "Burimi: ${event.source}",
+              "${l10n.source}: ${event.source}",
               style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 10, fontStyle: FontStyle.italic),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -235,16 +272,16 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        itemCount: _categories.length,
+        itemCount: _categoryKeys.length,
         itemBuilder: (context, index) {
-          final cat = _categories[index];
-          final isSelected = _selectedCategory == cat;
+          final key = _categoryKeys[index];
+          final isSelected = _selectedCategoryKey == key;
           return Padding(
             padding: const EdgeInsets.only(right: 8),
             child: ChoiceChip(
-              label: Text(cat),
+              label: Text(_getCategoryName(context, key)),
               selected: isSelected,
-              onSelected: (val) => setState(() => _selectedCategory = cat),
+              onSelected: (val) => setState(() => _selectedCategoryKey = key),
               backgroundColor: Colors.white,
               selectedColor: AppTheme.primaryColor,
               labelStyle: TextStyle(
@@ -263,15 +300,13 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
     );
   }
 
-  Widget _buildGuidelineCard(WhoGuideline guideline) {
-    Color catColor;
-    switch (guideline.category) {
-      case 'Ushqyerja': catColor = const Color(0xFF6BCB77); break;
-      case 'Aktiviteti Fizik': catColor = const Color(0xFF4D96FF); break;
-      case 'Kujdesi Klinik': catColor = const Color(0xFFFF6B6B); break;
-      case 'Shëndeti Mendor': catColor = const Color(0xFF9B72AA); break;
-      default: catColor = AppTheme.primaryColor;
-    }
+  Widget _buildGuidelineCard(WhoGuideline guideline, AppLocalizations l10n) {
+    final Color catColor = WhoGuideline.getCategoryColor(guideline.category);
+    final String categoryLabel = WhoGuideline.getLocalizedCategory(context, guideline.category);
+
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+    final title = isEn ? guideline.titleEn : guideline.titleSq;
+    final content = isEn ? guideline.contentEn : guideline.contentSq;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -306,7 +341,7 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
-                          guideline.category,
+                          categoryLabel,
                           style: TextStyle(color: catColor, fontSize: 10, fontWeight: FontWeight.w800),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -319,7 +354,7 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
                         Icon(Icons.timer_outlined, size: 14, color: AppTheme.textTertiary),
                         const SizedBox(width: 4),
                         Text(
-                          "${guideline.estimatedReadTime} min",
+                          l10n.minRead(guideline.estimatedReadTime),
                           style: TextStyle(color: AppTheme.textTertiary, fontSize: 11),
                         ),
                       ],
@@ -328,14 +363,14 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  guideline.titleSq,
+                  title,
                   style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  guideline.contentSq,
+                  content,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 13, color: AppTheme.textSecondary, height: 1.4),
@@ -355,7 +390,7 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
                           const SizedBox(width: 8),
                           Flexible(
                             child: Text(
-                              "Rekomanduar nga OBSH",
+                              l10n.recommendedByWho,
                               style: TextStyle(color: AppTheme.textSecondary, fontSize: 11, fontWeight: FontWeight.w600),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -372,9 +407,9 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
                           color: Colors.amber.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: const Text(
-                          "KRITIKE",
-                          style: TextStyle(color: Colors.amber, fontSize: 9, fontWeight: FontWeight.bold),
+                        child: Text(
+                          l10n.critical,
+                          style: const TextStyle(color: Colors.amber, fontSize: 9, fontWeight: FontWeight.bold),
                         ),
                       ),
                     ],
@@ -388,7 +423,7 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(AppLocalizations l10n) {
     return Center(
       child: SingleChildScrollView(
         child: Column(
@@ -403,14 +438,14 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
               child: Icon(Icons.search_off_rounded, size: 64, color: AppTheme.primaryColor.withOpacity(0.3)),
             ),
             const SizedBox(height: 24),
-            const Text(
-              "Asnjë rezultat",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
+            Text(
+              l10n.noResultsFound,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
             ),
             const SizedBox(height: 8),
-            const Text(
-              "Provoni të kërkoni me fjalë të tjera.",
-              style: TextStyle(color: AppTheme.textSecondary),
+            Text(
+              l10n.tryOtherKeywords,
+              style: const TextStyle(color: AppTheme.textSecondary),
               textAlign: TextAlign.center,
             ),
           ],
@@ -419,7 +454,7 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
     );
   }
 
-  Widget _buildErrorState() {
+  Widget _buildErrorState(AppLocalizations l10n) {
     return Center(
       child: SingleChildScrollView(
         child: Column(
@@ -427,11 +462,11 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
           children: [
             const Icon(Icons.error_outline, size: 60, color: Colors.redAccent),
             const SizedBox(height: 16),
-            Text(_viewModel.errorMessage ?? "Ndodhi një gabim", textAlign: TextAlign.center),
+            Text(_viewModel.errorMessage ?? l10n.errorUnknown("Unknown"), textAlign: TextAlign.center),
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: () => _viewModel.init(),
-              child: const Text("Provo përsëri"),
+              child: Text(l10n.retry),
             )
           ],
         ),
@@ -439,7 +474,7 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
     );
   }
 
-  Widget _buildPersistentDisclaimer() {
+  Widget _buildPersistentDisclaimer(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -451,9 +486,9 @@ class _WhoGuidelinesScreenState extends State<WhoGuidelinesScreen> {
         children: [
           Icon(Icons.info_outline_rounded, size: 16, color: AppTheme.textTertiary),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Text(
-              "Ky informacion shërben vetëm për qëllime edukative dhe nuk zëvendëson këshillën mjekësore.",
+              l10n.educationalDisclaimer,
               style: TextStyle(fontSize: 10, color: AppTheme.textTertiary, height: 1.3),
             ),
           ),

@@ -11,10 +11,17 @@ service cloud.firestore {
     // User profile rules
     match /users/{userId} {
       allow read: if isSignedIn();
-      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow create: if isSignedIn()
+          && request.auth.uid == userId
+          && !request.resource.data.keys().hasAny(['isPremium']);
       allow update: if isSignedIn() && (
-        request.auth.uid == userId ||
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['followersCount'])
+        (
+          request.auth.uid == userId
+          && !request.resource.data.diff(resource.data)
+              .affectedKeys().hasAny(['isPremium'])
+        ) ||
+        request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly(['followersCount'])
       );
       allow delete: if isSignedIn() && request.auth.uid == userId;
 
@@ -67,6 +74,16 @@ service cloud.firestore {
 
     match /forum_reports/{reportId} {
       allow create: if isSignedIn();
+    }
+
+    // Forum Author Index for @mentions - Nested safely to avoid generic wildcard
+    match /forum_metadata/authors/index/{userId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+
+      match /tracked_posts/{postId} {
+        allow read, write: if false;
+      }
     }
 
     match /daily_ai_coach/{adviceId} {

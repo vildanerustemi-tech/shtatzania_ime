@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
 import 'package:shtatzania_ime_new/services/ad_service.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
-import '../../../../theme/baby_theme.dart';
-import '../../../../widgets/premium_widgets.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 import '../controllers/baby_names_controller.dart';
 import 'name_discovery_screen.dart';
 import 'favorite_names_screen.dart';
@@ -23,28 +21,15 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
   static const kWhite = Colors.white;
   static const kTextDark = Color(0xFF2D3142);
   static const kTextGrey = Color(0xFF6B7280);
-  static const kCardRadius = 28.0;
 
-  String _selectedGender = 'vajzë';
-  String _selectedOrigin = 'Shqiptar';
-  String _selectedStyle = 'Modern';
+  String? _selectedGender;
+  String? _selectedOrigin;
+  String? _selectedStyle;
   final List<String> _selectedMeanings = [];
-  
+
   final TextEditingController _motherPrefsController = TextEditingController();
   final TextEditingController _fatherPrefsController = TextEditingController();
   bool _showCoupleMatching = false;
-
-  final List<String> _origins = ['Shqiptar', 'Europian', 'Arab', 'Biblik', 'Ndërkombëtar'];
-  final List<String> _styles = ['Modern', 'Tradicional', 'I rrallë', 'I shkurtër', 'Luksoz', 'Unik'];
-  final List<Map<String, dynamic>> _meanings = [
-    {'label': 'Dashuri', 'icon': Icons.favorite_rounded},
-    {'label': 'Forcë', 'icon': Icons.fitness_center_rounded},
-    {'label': 'Shpresë', 'icon': Icons.wb_sunny_rounded},
-    {'label': 'Dituri', 'icon': Icons.auto_stories_rounded},
-    {'label': 'Lumturi', 'icon': Icons.sentiment_very_satisfied_rounded},
-    {'label': 'Natyrë', 'icon': Icons.eco_rounded},
-    {'label': 'Besim', 'icon': Icons.church_rounded},
-  ];
 
   @override
   void dispose() {
@@ -53,14 +38,14 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
     super.dispose();
   }
 
-  void _generateNames() async {
+  void _generateNames(AppLocalizations l10n) async {
     final controller = context.read<BabyNamesController>();
-    
+
     await controller.generateNames(
-      gender: _selectedGender,
-      language: 'sq',
-      style: _selectedStyle,
-      origin: _selectedOrigin,
+      gender: _selectedGender ?? 'vajzë',
+      language: l10n.localeName,
+      style: _selectedStyle ?? 'Modern',
+      origin: _selectedOrigin ?? 'Shqiptar',
       meanings: _selectedMeanings,
       motherPreferences: _motherPrefsController.text.isNotEmpty ? _motherPrefsController.text : null,
       fatherPreferences: _fatherPrefsController.text.isNotEmpty ? _fatherPrefsController.text : null,
@@ -70,7 +55,7 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
       if (controller.error != null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Gabim: ${controller.error}'),
+            content: Text('${l10n.errorGeneric(controller.error!)}'),
             backgroundColor: Colors.redAccent,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -88,6 +73,40 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    // Initialize defaults based on locale if not set
+    _selectedGender ??= 'vajzë';
+    _selectedOrigin ??= l10n.originAlbanian;
+    _selectedStyle ??= l10n.styleModern;
+
+    final List<String> origins = [
+      l10n.originAlbanian,
+      l10n.originEuropean,
+      l10n.originArabic,
+      l10n.originBiblical,
+      l10n.originInternational
+    ];
+
+    final List<String> styles = [
+      l10n.styleModern,
+      l10n.styleTraditional,
+      l10n.styleRare,
+      l10n.styleShort,
+      l10n.styleLuxurious,
+      l10n.styleUnique
+    ];
+
+    final List<Map<String, dynamic>> meanings = [
+      {'label': l10n.meaningLove, 'icon': Icons.favorite_rounded},
+      {'label': l10n.meaningStrength, 'icon': Icons.fitness_center_rounded},
+      {'label': l10n.meaningHope, 'icon': Icons.wb_sunny_rounded},
+      {'label': l10n.meaningKnowledge, 'icon': Icons.auto_stories_rounded},
+      {'label': l10n.meaningHappiness, 'icon': Icons.sentiment_very_satisfied_rounded},
+      {'label': l10n.meaningNature, 'icon': Icons.eco_rounded},
+      {'label': l10n.meaningFaith, 'icon': Icons.church_rounded},
+    ];
+
     return Theme(
       data: Theme.of(context).copyWith(
         useMaterial3: true,
@@ -95,7 +114,6 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
           seedColor: kPrimary,
           primary: kPrimary,
           surface: kWhite,
-          background: kBackground,
         ),
       ),
       child: Scaffold(
@@ -104,9 +122,9 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
           backgroundColor: Colors.transparent,
           elevation: 0,
           scrolledUnderElevation: 0,
-          title: const Text(
-            'Emrat AI',
-            style: TextStyle(
+          title: Text(
+            l10n.aiBabyNames,
+            style: const TextStyle(
               color: kTextDark,
               fontWeight: FontWeight.w900,
               fontSize: 28,
@@ -137,7 +155,7 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
         body: Consumer<BabyNamesController>(
           builder: (context, controller, child) {
             if (controller.isLoading) {
-              return _buildLoadingState();
+              return _buildLoadingState(l10n);
             }
 
             return SingleChildScrollView(
@@ -146,27 +164,27 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildHeader(),
+                  _buildHeader(l10n),
                   const SizedBox(height: 32),
-                  _buildSectionLabel('GJINIA'),
+                  _buildSectionLabel(l10n.genderLabel),
                   const SizedBox(height: 16),
-                  _buildGenderSelector(),
+                  _buildGenderSelector(l10n),
                   const SizedBox(height: 32),
-                  _buildSectionLabel('ORIGJINA'),
+                  _buildSectionLabel(l10n.originLabel),
                   const SizedBox(height: 16),
-                  _buildOriginSelector(),
+                  _buildOriginSelector(origins),
                   const SizedBox(height: 32),
-                  _buildSectionLabel('STILI I EMRIT'),
+                  _buildSectionLabel(l10n.styleLabel),
                   const SizedBox(height: 16),
-                  _buildStyleSelector(),
+                  _buildStyleSelector(styles),
                   const SizedBox(height: 32),
-                  _buildSectionLabel('KUPTIMI I PREFERUAR'),
+                  _buildSectionLabel(l10n.preferredMeaningLabel),
                   const SizedBox(height: 16),
-                  _buildMeaningSelector(),
+                  _buildMeaningSelector(meanings),
                   const SizedBox(height: 32),
-                  _buildCoupleMatchingSection(),
+                  _buildCoupleMatchingSection(l10n),
                   const SizedBox(height: 48),
-                  _buildGenerateButton(),
+                  _buildGenerateButton(l10n),
                   const SizedBox(height: 60),
                 ],
               ),
@@ -178,18 +196,18 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Gjej emrin perfekt',
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+        Text(
+          l10n.findPerfectName,
+          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
         ),
         const SizedBox(height: 6),
         Text(
-          'Zbuloni emra kuptimplotë me ndihmën e AI.',
-          style: TextStyle(fontSize: 15, color: kTextGrey, fontWeight: FontWeight.w500),
+          l10n.discoverMeaningfulNames,
+          style: const TextStyle(fontSize: 15, color: kTextGrey, fontWeight: FontWeight.w500),
         ),
       ],
     );
@@ -202,14 +220,14 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
     );
   }
 
-  Widget _buildGenderSelector() {
+  Widget _buildGenderSelector(AppLocalizations l10n) {
     return Row(
       children: [
-        _buildGenderOption('Djalë', 'djalë', Icons.male_rounded, const Color(0xFF42A5F5)),
+        _buildGenderOption(l10n.boy, 'djalë', Icons.male_rounded, const Color(0xFF42A5F5)),
         const SizedBox(width: 12),
-        _buildGenderOption('Vajzë', 'vajzë', Icons.female_rounded, kPrimary),
+        _buildGenderOption(l10n.girl, 'vajzë', Icons.female_rounded, kPrimary),
         const SizedBox(width: 12),
-        _buildGenderOption('Uniseks', 'uniseks', Icons.transgender_rounded, const Color(0xFF7E57C2)),
+        _buildGenderOption(l10n.unisex, 'uniseks', Icons.transgender_rounded, const Color(0xFF7E57C2)),
       ],
     );
   }
@@ -250,31 +268,31 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
     );
   }
 
-  Widget _buildOriginSelector() {
+  Widget _buildOriginSelector(List<String> origins) {
     return Wrap(
       spacing: 12,
       runSpacing: 12,
-      children: _origins.map((o) => _buildFilterChip(o, _selectedOrigin == o, () {
+      children: origins.map((o) => _buildFilterChip(o, _selectedOrigin == o, () {
         setState(() => _selectedOrigin = o);
       })).toList(),
     );
   }
 
-  Widget _buildStyleSelector() {
+  Widget _buildStyleSelector(List<String> styles) {
     return Wrap(
       spacing: 12,
       runSpacing: 12,
-      children: _styles.map((s) => _buildFilterChip(s, _selectedStyle == s, () {
+      children: styles.map((s) => _buildFilterChip(s, _selectedStyle == s, () {
         setState(() => _selectedStyle = s);
       })).toList(),
     );
   }
 
-  Widget _buildMeaningSelector() {
+  Widget _buildMeaningSelector(List<Map<String, dynamic>> meanings) {
     return Wrap(
       spacing: 12,
       runSpacing: 12,
-      children: _meanings.map((m) {
+      children: meanings.map((m) {
         bool isSelected = _selectedMeanings.contains(m['label']);
         return _buildFilterChip(
           m['label'],
@@ -330,7 +348,7 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
     );
   }
 
-  Widget _buildCoupleMatchingSection() {
+  Widget _buildCoupleMatchingSection(AppLocalizations l10n) {
     return Column(
       children: [
         GestureDetector(
@@ -339,7 +357,7 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
               color: kWhite,
-              borderRadius: BorderRadius.circular(kCardRadius),
+              borderRadius: BorderRadius.circular(28.0),
               boxShadow: [
                 BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 20, offset: const Offset(0, 8)),
               ],
@@ -352,13 +370,13 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
                   child: const Icon(Icons.people_alt_rounded, color: kPrimary),
                 ),
                 const SizedBox(width: 20),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Përshtatje për çiftin', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: kTextDark)),
-                      SizedBox(height: 4),
-                      Text('Bazuar në pëlqimet e të dyve', style: TextStyle(fontSize: 13, color: kTextGrey, fontWeight: FontWeight.w500)),
+                      Text(l10n.coupleMatching, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: kTextDark)),
+                      const SizedBox(height: 4),
+                      Text(l10n.basedOnBothLikes, style: const TextStyle(fontSize: 13, color: kTextGrey, fontWeight: FontWeight.w500)),
                     ],
                   ),
                 ),
@@ -367,7 +385,7 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
             ),
           ),
         ),
-        if (_showCoupleMatching) 
+        if (_showCoupleMatching)
           AnimatedContainer(
             duration: const Duration(milliseconds: 400),
             curve: Curves.easeInOut,
@@ -375,7 +393,7 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
               color: kWhite,
-              borderRadius: BorderRadius.circular(kCardRadius),
+              borderRadius: BorderRadius.circular(28.0),
               boxShadow: [
                 BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 20, offset: const Offset(0, 8)),
               ],
@@ -384,16 +402,16 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
               children: [
                 _buildTextField(
                   controller: _motherPrefsController,
-                  label: 'Emrat e preferuar të nënës',
-                  hint: 'psh. Arba, Bora, Dea',
+                  label: l10n.motherFavNames,
+                  hint: l10n.motherFavHint,
                   icon: Icons.female_rounded,
                   color: Colors.pink.shade300,
                 ),
                 const SizedBox(height: 20),
                 _buildTextField(
                   controller: _fatherPrefsController,
-                  label: 'Emrat e preferuar të babait',
-                  hint: 'psh. Drini, Luan, Genti',
+                  label: l10n.fatherFavNames,
+                  hint: l10n.fatherFavHint,
                   icon: Icons.male_rounded,
                   color: Colors.blue.shade300,
                 ),
@@ -427,7 +445,7 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
     );
   }
 
-  Widget _buildGenerateButton() {
+  Widget _buildGenerateButton(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       height: 64,
@@ -438,21 +456,21 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
         ],
       ),
       child: ElevatedButton(
-        onPressed: _generateNames,
+        onPressed: () => _generateNames(l10n),
         style: ElevatedButton.styleFrom(
           backgroundColor: kPrimary,
           foregroundColor: kWhite,
           elevation: 0,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         ),
-        child: const Row(
+        child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.auto_awesome_rounded, color: kWhite, size: 24),
-            SizedBox(width: 12),
+            const Icon(Icons.auto_awesome_rounded, color: kWhite, size: 24),
+            const SizedBox(width: 12),
             Text(
-              'GJENERO EMRA ME AI',
-              style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1.5),
+              l10n.generateAiNamesBtn,
+              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1.5),
             ),
           ],
         ),
@@ -460,21 +478,21 @@ class _AIBabyNamesScreenState extends State<AIBabyNamesScreen> {
     );
   }
 
-  Widget _buildLoadingState() {
+  Widget _buildLoadingState(AppLocalizations l10n) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const CircularProgressIndicator(color: kPrimary, strokeWidth: 3),
           const SizedBox(height: 32),
-          const Text(
-            'AI po kërkon emrat perfektë...',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+          Text(
+            l10n.aiLookingForNames,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
           ),
           const SizedBox(height: 8),
           Text(
-            'Personalizimi sipas stilit tuaj',
-            style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w600, fontSize: 15),
+            l10n.customizingToStyle,
+            style: const TextStyle(color: kTextGrey, fontWeight: FontWeight.w600, fontSize: 15),
           ),
         ],
       ),

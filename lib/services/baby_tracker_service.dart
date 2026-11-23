@@ -19,13 +19,13 @@ class BabyTrackerService {
     }, SetOptions(merge: true));
   }
 
-  // Requirement: Activate Baby Mode with specific fields
-  Future<void> activateBabyMode() async {
+  // Improved: Activate Baby Mode with a specific birth date
+  Future<void> activateBabyMode(DateTime birthDate) async {
     if (_uid == null) return;
     await _db.collection('users').doc(_uid).set({
       'appMode': AppMode.baby.index,
       'babyBorn': true,
-      'birthDate': FieldValue.serverTimestamp(),
+      'birthDate': Timestamp.fromDate(birthDate),
     }, SetOptions(merge: true));
   }
 
@@ -44,6 +44,20 @@ class BabyTrackerService {
       if (data == null) return AppMode.pregnancy;
       final modeIndex = data['appMode'] as int?;
       return modeIndex == 1 ? AppMode.baby : AppMode.pregnancy;
+    });
+  }
+
+  // Watch the entire user document for real-time updates (mode, birthDate, name)
+  Stream<DocumentSnapshot?> watchUserDoc() {
+    if (_uid == null) return Stream.value(null);
+    return _db.collection('users').doc(_uid).snapshots();
+  }
+
+  // Update birth date separately if needed
+  Future<void> updateBirthDate(DateTime birthDate) async {
+    if (_uid == null) return;
+    await _db.collection('users').doc(_uid).update({
+      'birthDate': Timestamp.fromDate(birthDate),
     });
   }
 

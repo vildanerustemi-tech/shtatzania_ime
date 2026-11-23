@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
 import 'package:shtatzania_ime_new/services/ad_service.dart';
@@ -8,10 +9,11 @@ class VitaminsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        title: const Text('Vitaminat'),
+        title: Text(l10n.vitamins),
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
@@ -24,33 +26,37 @@ class VitaminsScreen extends StatelessWidget {
               children: [
                 _buildVitaminCard(
                   context,
-                  'Acidi Folik',
-                  'I rëndësishëm për zhvillimin e tubit neural.',
-                  '400 mcg në ditë',
+                  l10n,
+                  l10n.vitaminsFolicAcidTitle,
+                  l10n.vitaminsFolicAcidDesc,
+                  '400 mcg ${l10n.vitaminsPerDay}',
                   Icons.spa,
                   Colors.green,
                 ),
                 _buildVitaminCard(
                   context,
-                  'Hekuri',
-                  'Ndihmon në parandalimin e anemisë.',
-                  '27 mg në ditë',
+                  l10n,
+                  l10n.vitaminsIronTitle,
+                  l10n.vitaminsIronDesc,
+                  '27 mg ${l10n.vitaminsPerDay}',
                   Icons.bloodtype,
                   Colors.red,
                 ),
                 _buildVitaminCard(
                   context,
-                  'Kalciumi',
-                  'Për eshtra dhe dhëmbë të fortë.',
-                  '1000 mg në ditë',
+                  l10n,
+                  l10n.vitaminsCalciumTitle,
+                  l10n.vitaminsCalciumDesc,
+                  '1000 mg ${l10n.vitaminsPerDay}',
                   Icons.wb_sunny,
                   Colors.orange,
                 ),
                 _buildVitaminCard(
                   context,
-                  'Vitamina D',
-                  'Ndihmon në përthithjen e kalciumit.',
-                  '600 IU në ditë',
+                  l10n,
+                  l10n.vitaminsVitaminDTitle,
+                  l10n.vitaminsVitaminDDesc,
+                  '600 IU ${l10n.vitaminsPerDay}',
                   Icons.light_mode,
                   Colors.blue,
                 ),
@@ -61,14 +67,14 @@ class VitaminsScreen extends StatelessWidget {
                     color: AppTheme.primaryColor.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
-                      Icon(Icons.info_outline, color: AppTheme.primaryColor),
-                      SizedBox(width: 12),
+                      const Icon(Icons.info_outline, color: AppTheme.primaryColor),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'Konsultohuni gjithmonë me mjekun tuaj para se të filloni çdo suplement.',
-                          style: TextStyle(
+                          l10n.vitaminsConsultDoctor,
+                          style: const TextStyle(
                             color: AppTheme.textPrimary,
                             fontWeight: FontWeight.w500,
                           ),
@@ -88,6 +94,7 @@ class VitaminsScreen extends StatelessWidget {
 
   Widget _buildVitaminCard(
     BuildContext context,
+    AppLocalizations l10n,
     String name,
     String desc,
     String dose,
@@ -143,7 +150,7 @@ class VitaminsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Doza: $dose',
+                    '${l10n.vitaminsDoseLabel} $dose',
                     style: TextStyle(
                       color: color,
                       fontWeight: FontWeight.w600,

@@ -1,62 +1,49 @@
-import 'dart:convert';
-import 'package:google_generative_ai/google_generative_ai.dart';
-import '../../../../config.dart';
+import 'package:shtatzania_ime_new/services/premium_ai_gateway_service.dart';
+import 'package:shtatzania_ime_new/services/premium_ai_local_test.dart';
 import '../models/mood_entry_model.dart';
 
 class MoodService {
-  final String _apiKey = AppConfig.geminiApiKey;
-
   Future<String> getAIEmotionalSupport({
     required List<MoodEntryModel> history,
     required String currentNotes,
     required int pregnancyWeek,
     required String language,
   }) async {
-    final model = GenerativeModel(
-      model: 'gemini-2.5-flash',
-      apiKey: _apiKey,
-    );
+    final input = {
+      'history': history.take(5).map((e) => {
+        'mood': e.mood.name,
+        'notes': e.notes,
+      }).toList(),
+      'currentNotes': currentNotes,
+      'pregnancyWeek': pregnancyWeek,
+    };
 
-    final historyText = history.take(5).map((e) => 'Mood: ${e.mood.name}, Notes: ${e.notes}').join('\n');
-    final prompt = _buildPrompt(historyText, currentNotes, pregnancyWeek, language);
+    if (PremiumAiLocalTest.enabled) {
+      return await PremiumAiLocalTest.request(
+        feature: 'moodTracker',
+        operation: 'getAIEmotionalSupport',
+        language: language,
+        input: input,
+      );
+    }
 
     try {
-      final response = await model.generateContent([Content.text(prompt)]);
-      final text = response.text;
-      if (text == null || text.isEmpty) {
-        throw Exception('AI failed to generate emotional support');
-      }
-      return text;
+      final response = await PremiumAiGatewayService.invoke(
+        feature: 'moodTracker',
+        operation: 'getAIEmotionalSupport',
+        language: language,
+        input: input,
+      );
+
+      // Backend returns {"supportMessage": "...", "reflectionQuestion": "...", "selfCareActivity": "...", "safetyNote": "..."}
+      // The current UI expects a single string response. We combine them or return the message.
+      final message = response['supportMessage'] ?? '';
+      final question = response['reflectionQuestion'] ?? '';
+      final activity = response['selfCareActivity'] ?? '';
+
+      return '$message\n\n$question\n\n$activity';
     } catch (e) {
-      throw Exception('Error during AI mood analysis: $e');
+      throw Exception('Dështoi mbështetja emocionale nga AI: $e');
     }
-  }
-
-  String _buildPrompt(String history, String notes, int week, String language) {
-    String langName = language == 'sq' ? 'Albanian' : (language == 'mk' ? 'Macedonian' : 'English');
-
-    return '''
-You are a compassionate and empathetic emotional wellness assistant for pregnant and postpartum mothers.
-The mother is currently in week $week of her journey.
-
-RECENT HISTORY:
-$history
-
-CURRENT NOTES:
-"$notes"
-
-YOUR GOAL:
-1. Provide gentle, supportive, and non-judgmental emotional guidance.
-2. Offer a reflection question to help her process her feelings.
-3. Suggest one small, actionable self-care activity.
-4. Keep the tone warm, positive, and validating.
-
-IMPORTANT SAFETY RULES:
-- DO NOT provide medical or psychological diagnoses (e.g., do not say "You have PPD").
-- If the notes indicate severe distress, thoughts of self-harm, or extreme anxiety, add a clear but gentle recommendation to contact a healthcare professional or a trusted person immediately.
-- This is general wellness support, not therapy.
-
-Please respond in $langName.
-''';
   }
 }

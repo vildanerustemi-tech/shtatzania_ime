@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class ChatBubble extends StatelessWidget {
   final String text;
@@ -13,6 +14,8 @@ class ChatBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Align(
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
@@ -33,8 +36,8 @@ class ChatBubble extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: isMe 
-                  ? kPrimary.withOpacity(0.15) 
+              color: isMe
+                  ? kPrimary.withOpacity(0.15)
                   : Colors.black.withOpacity(0.04),
               blurRadius: 15,
               offset: const Offset(0, 6),
@@ -52,7 +55,7 @@ class ChatBubble extends StatelessWidget {
                   const Icon(Icons.auto_awesome_rounded, color: kPrimary, size: 12),
                   const SizedBox(width: 6),
                   Text(
-                    'ASISTENTI AI',
+                    l10n.aiLabel,
                     style: TextStyle(
                       color: kPrimary.withOpacity(0.8),
                       fontWeight: FontWeight.w900,

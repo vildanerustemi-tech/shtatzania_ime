@@ -14,7 +14,10 @@ import 'package:shtatzania_ime_new/theme/app_theme.dart';
 import 'package:shtatzania_ime_new/theme/baby_theme.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'dart:async';
+import 'package:intl/intl.dart';
 import 'package:shtatzania_ime_new/screens/tools/who_guidelines_screen.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
+import 'package:shtatzania_ime_new/utils/pregnancy_content_localizer.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -26,17 +29,14 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   AudioPlayer? _player;
   Timer? _stopTimer;
-  
-  // Duke e bërë static, kjo vlerë ruhet në memorie gjatë gjithë sesionit të app-it
-  // dhe nuk resetohet kur navigojmë mes faqeve.
+
   static bool _hasPlayedInThisSession = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    
-    // Luaj audion vetëm nëse nuk është luajtur ende në këtë hapje të aplikacionit
+
     if (!_hasPlayedInThisSession) {
       _playWelcomeAudio();
     }
@@ -66,8 +66,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     super.dispose();
   }
 
-  // 🔥 PREMIUM WHO GUIDELINES FEATURED SECTION
   Widget _buildWhoGuidelinesCard(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.98, end: 1.0),
       duration: const Duration(milliseconds: 800),
@@ -147,15 +147,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                     borderRadius: BorderRadius.circular(10),
                                     border: Border.all(color: Colors.white.withOpacity(0.3), width: 1),
                                   ),
-                                  child: const Row(
+                                  child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(Icons.verified_user_rounded, color: Colors.white, size: 14),
-                                      SizedBox(width: 6),
+                                      const Icon(Icons.verified_user_rounded, color: Colors.white, size: 14),
+                                      const SizedBox(width: 6),
                                       Flexible(
                                         child: Text(
-                                          'WHO Official Style Guidelines',
-                                          style: TextStyle(
+                                          l10n.whoOfficialGuidelines,
+                                          style: const TextStyle(
                                             color: Colors.white,
                                             fontSize: 9,
                                             fontWeight: FontWeight.w800,
@@ -174,9 +174,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             ],
                           ),
                           const SizedBox(height: 24),
-                          const Text(
-                            'Udhëzimet e OBSH',
-                            style: TextStyle(
+                          Text(
+                            l10n.whoGuidelines,
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 26,
                               fontWeight: FontWeight.w900,
@@ -188,7 +188,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'Këshilla mjekësore për çdo javë të shtatzënisë',
+                            l10n.medicalAdviceDesc,
                             style: TextStyle(
                               color: Colors.white.withOpacity(0.95),
                               fontSize: 14,
@@ -215,9 +215,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                       )
                                     ],
                                   ),
-                                  child: const Text(
-                                    'Shiko udhëzimet',
-                                    style: TextStyle(
+                                  child: Text(
+                                    l10n.viewGuidelines,
+                                    style: const TextStyle(
                                       color: AppTheme.primaryColor,
                                       fontSize: 15,
                                       fontWeight: FontWeight.w900,
@@ -255,8 +255,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  // 🔥 PREMIUM ALL TOOLS BUTTON - IMPROVED UI/UX
   Widget _buildAllToolsButton(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.95, end: 1.0),
       duration: const Duration(milliseconds: 600),
@@ -309,9 +309,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Të gjitha mjetet',
-                          style: TextStyle(
+                        Text(
+                          l10n.allTools,
+                          style: const TextStyle(
                             color: Colors.white,
                             fontSize: 20,
                             fontWeight: FontWeight.w900,
@@ -322,7 +322,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Zbulo çdo gjë që të duhet',
+                          l10n.discoverEverything,
                           style: TextStyle(
                             color: Colors.white.withOpacity(0.9),
                             fontSize: 13,
@@ -359,6 +359,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final AuthService authService = AuthService();
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
@@ -366,7 +367,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         stream: authService.authStateChanges,
         builder: (context, authSnapshot) {
           if (authSnapshot.hasError) {
-            return Center(child: Text('Gabim: ${authSnapshot.error}'));
+            return Center(child: Text(l10n.errorGeneric(authSnapshot.error.toString())));
           }
           if (authSnapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
@@ -374,7 +375,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
           final user = authSnapshot.data;
           if (user == null) {
-            return const Center(child: Text('Ju lutem kyçuni përsëri'));
+            return Center(child: Text(l10n.pleaseLoginAgain));
           }
 
           return StreamBuilder<DocumentSnapshot>(
@@ -384,21 +385,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 .snapshots(),
             builder: (context, snapshot) {
               if (snapshot.hasError) {
-                return Center(child: Text('Gabim: ${snapshot.error}'));
+                return Center(child: Text(l10n.errorGeneric(snapshot.error.toString())));
               }
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Center(child: CircularProgressIndicator());
               }
 
               DateTime? lmpDate;
-              String userName = 'Nënë';
+              String userName = l10n.mom;
               if (snapshot.hasData && snapshot.data != null && snapshot.data!.exists) {
                 final data = snapshot.data!.data() as Map<String, dynamic>?;
                 if (data != null) {
                   if (data['lmpDate'] != null && data['lmpDate'] is Timestamp) {
                     lmpDate = (data['lmpDate'] as Timestamp).toDate();
                   }
-                  userName = data['fullName'] ?? data['displayName'] ?? 'Nënë';
+                  userName = data['fullName'] ?? data['displayName'] ?? l10n.mom;
                 }
               }
 
@@ -421,9 +422,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     elevation: 0,
                     automaticallyImplyLeading: false,
                     centerTitle: false,
-                    title: const Text(
-                      'SHTATZANIA IME',
-                      style: TextStyle(
+                    title: Text(
+                      l10n.myPregnancy,
+                      style: const TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w900,
                         color: AppTheme.primaryColor,
@@ -449,7 +450,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           const SizedBox(height: 16),
                           CountdownCard(dueDate: calculation.dueDate),
                           const SizedBox(height: 32),
-                          _buildSectionHeader(context, 'Mjetet e Shpejta'),
+                          _buildSectionHeader(context, l10n.quickTools),
                           const SizedBox(height: 16),
                           _buildQuickActions(context),
                           const SizedBox(height: 8),
@@ -477,11 +478,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Widget _buildGreeting(BuildContext context, String name) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Mirë se erdhe,',
+          l10n.welcomeGreeting,
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
             color: AppTheme.textSecondary.withOpacity(0.8),
             fontWeight: FontWeight.w600,
@@ -507,6 +509,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Widget _buildBabyModeAction(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return GestureDetector(
       onTap: () => Navigator.pushNamed(context, '/mom-baby'),
       child: Container(
@@ -524,15 +527,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
           ],
         ),
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.child_care_rounded, color: BabyTheme.primary, size: 18),
-            SizedBox(width: 6),
+            const Icon(Icons.child_care_rounded, color: BabyTheme.primary, size: 18),
+            const SizedBox(width: 6),
             Flexible(
               child: Text(
-                'Baby Mode',
-                style: TextStyle(
+                l10n.babyMode,
+                style: const TextStyle(
                   color: BabyTheme.primary,
                   fontWeight: FontWeight.w900,
                   fontSize: 11,
@@ -571,6 +574,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Widget _buildSetupView(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(40.0),
@@ -587,7 +591,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
             const SizedBox(height: 32),
             Text(
-              'Mirësevini!',
+              l10n.welcomeTitle,
               style: Theme.of(context).textTheme.displayLarge?.copyWith(fontSize: 28),
               textAlign: TextAlign.center,
               maxLines: 1,
@@ -595,14 +599,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
             const SizedBox(height: 16),
             Text(
-              'Për të filluar ndjekjen, ju lutem vendosni datën e fundit të menstruacioneve.',
+              l10n.setupDescription,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppTheme.textSecondary),
             ),
             const SizedBox(height: 48),
             ElevatedButton(
               onPressed: () => Navigator.pushNamed(context, '/calculator'),
-              child: const Text('Vendos datën e LMP'),
+              child: Text(l10n.setLmpDate),
             ),
           ],
         ),
@@ -611,6 +615,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Widget _buildCurrentWeekCard(BuildContext context, PregnancyResult calc, WeekData data) {
+    final l10n = AppLocalizations.of(context)!;
+    final localeCode = Localizations.localeOf(context).languageCode;
+
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -637,7 +644,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Java ${calc.week}',
+                  l10n.weekLabel(calc.week),
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 42,
@@ -650,7 +657,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Dita ${calc.day}',
+                  l10n.dayLabel(calc.day),
                   style: TextStyle(
                     color: Colors.white.withOpacity(0.9),
                     fontSize: 20,
@@ -685,7 +692,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        'Lindja: ${calc.dueDate.day}/${calc.dueDate.month}/${calc.dueDate.year}',
+                        l10n.dueDateLabel(l10n.dueDate, DateFormat.yMMMMd(localeCode).format(calc.dueDate)),
                         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -710,6 +717,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Widget _buildSectionHeader(BuildContext context, String title, {VoidCallback? onTap}) {
+    final l10n = AppLocalizations.of(context)!;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -724,9 +732,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         if (onTap != null)
           TextButton(
             onPressed: onTap,
-            child: const Text(
-              'Të gjitha →',
-              style: TextStyle(color: AppTheme.primaryColor, fontWeight: FontWeight.w700, fontSize: 13),
+            child: Text(
+              l10n.allAction,
+              style: const TextStyle(color: AppTheme.primaryColor, fontWeight: FontWeight.w700, fontSize: 13),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -736,6 +744,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Widget _buildQuickActions(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return GridView.count(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -744,14 +753,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       crossAxisSpacing: 20,
       childAspectRatio: 1.0,
       children: [
-        _buildActionItem(context, 'Kamera', '/photos', 'camera'),
-        _buildActionItem(context, 'Pesha', '/weight', 'weight'),
-        _buildActionItem(context, 'Tensioni', '/bp', 'blood_pressure'),
-        _buildActionItem(context, 'Kujtesa', '/reminders', 'reminder'),
-        _buildActionItem(context, 'Kalkulator', '/calculator', 'calculator_pregnancy'),
-        _buildActionItem(context, 'Shkelmimet', '/kick-counter', 'kick_counter'),
-        _buildActionItem(context, 'Ovulimi', '/ovulation', 'ovulation'),
-        _buildActionItem(context, 'Glukoza', '/glucose', 'glucose'),
+        _buildActionItem(context, l10n.camera, '/photos', 'camera'),
+        _buildActionItem(context, l10n.weight, '/weight', 'weight'),
+        _buildActionItem(context, l10n.bloodPressure, '/bp', 'blood_pressure'),
+        _buildActionItem(context, l10n.reminders, '/reminders', 'reminder'),
+        _buildActionItem(context, l10n.calculator, '/calculator', 'calculator_pregnancy'),
+        _buildActionItem(context, l10n.kicks, '/kick-counter', 'kick_counter'),
+        _buildActionItem(context, l10n.ovulation, '/ovulation', 'ovulation'),
+        _buildActionItem(context, l10n.glucose, '/glucose', 'glucose'),
       ],
     );
   }
@@ -786,7 +795,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         child: Image.asset(
                           'assets/icon/3d/$iconName.png',
                           fit: BoxFit.contain,
-                          errorBuilder: (context, error, stackTrace) => 
+                          errorBuilder: (context, error, stackTrace) =>
                               const Icon(Icons.apps, color: AppTheme.primaryColor, size: 48),
                         ),
                       ),
@@ -815,13 +824,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Widget _buildAIAndForumCards(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Row(
       children: [
         Expanded(
           child: _buildSmallFeatureCard(
             context,
-            'Pyet AI',
-            'Asistenti juaj AI',
+            l10n.askAi,
+            l10n.aiAssistant,
             Icons.auto_awesome_rounded,
             const Color(0xFF918AEC),
                 () => Navigator.pushNamed(context, '/ai-chat'),
@@ -831,8 +841,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         Expanded(
           child: _buildSmallFeatureCard(
             context,
-            'Forumi',
-            'Komuniteti',
+            l10n.forum,
+            l10n.community,
             Icons.people_alt_rounded,
             const Color(0xFFFBA85C),
                 () => Navigator.pushNamed(context, '/forum'),
@@ -888,9 +898,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  // 🔥 PREMIUM BABY DEVELOPMENT FEATURED SECTION
   Widget _buildBabyGrowthCard(BuildContext context, WeekData data) {
+    final l10n = AppLocalizations.of(context)!;
     final int displayWeek = data.week.clamp(1, 40);
+    final babySizeStr = PregnancyContentLocalizer.getBabySize(context, data);
 
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.98, end: 1.0),
@@ -968,15 +979,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(color: Colors.white.withOpacity(0.4), width: 1),
                                   ),
-                                  child: const Row(
+                                  child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(Icons.auto_awesome, color: AppTheme.primaryColor, size: 14),
-                                      SizedBox(width: 8),
+                                      const Icon(Icons.auto_awesome, color: AppTheme.primaryColor, size: 14),
+                                      const SizedBox(width: 8),
                                       Flexible(
                                         child: Text(
-                                          'Ndjek zhvillimin javor të foshnjës',
-                                          style: TextStyle(
+                                          l10n.weeklyDevelopmentSubtitle,
+                                          style: const TextStyle(
                                             color: AppTheme.textPrimary,
                                             fontSize: 10,
                                             fontWeight: FontWeight.w800,
@@ -995,9 +1006,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             ],
                           ),
                           const SizedBox(height: 24),
-                          const Text(
-                            'Zhvillimi i bebes',
-                            style: TextStyle(
+                          Text(
+                            l10n.babyDevelopment,
+                            style: const TextStyle(
                               color: AppTheme.textPrimary,
                               fontSize: 28,
                               fontWeight: FontWeight.w900,
@@ -1008,9 +1019,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 4),
-                          const Text(
-                            'Çdo javë sjell ndryshime të reja',
-                            style: TextStyle(
+                          Text(
+                            l10n.everyWeekNewChanges,
+                            style: const TextStyle(
                               color: AppTheme.textSecondary,
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
@@ -1057,9 +1068,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      const Text(
-                                        'JAVA',
-                                        style: TextStyle(
+                                      Text(
+                                        l10n.week.toUpperCase(),
+                                        style: const TextStyle(
                                           color: AppTheme.primaryColor,
                                           fontWeight: FontWeight.w900,
                                           fontSize: 12,
@@ -1068,7 +1079,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
-                                        'Bebi është sa një ${babySizeNames[displayWeek] ?? ""}',
+                                        l10n.babySizeAs(babySizeStr),
                                         style: const TextStyle(
                                           fontSize: 18,
                                           fontWeight: FontWeight.w900,
@@ -1109,9 +1120,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                       )
                                     ],
                                   ),
-                                  child: const Text(
-                                    'Shiko zhvillimin',
-                                    style: TextStyle(
+                                  child: Text(
+                                    l10n.viewDevelopment,
+                                    style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 16,
                                       fontWeight: FontWeight.w900,
@@ -1184,35 +1195,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildInfoItem(IconData icon, String label, String value) {
-    return Column(
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 14, color: AppTheme.textSecondary.withOpacity(0.6)),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                label,
-                style: TextStyle(fontSize: 11, color: AppTheme.textSecondary.withOpacity(0.8), fontWeight: FontWeight.w600),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Text(
-          value,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ],
     );
   }
 }

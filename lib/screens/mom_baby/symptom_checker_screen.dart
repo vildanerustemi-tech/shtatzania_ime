@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shtatzania_ime_new/theme/baby_theme.dart';
 import 'package:shtatzania_ime_new/widgets/premium_widgets.dart';
-import 'package:shtatzania_ime_new/services/ad_service.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class SymptomCheckerScreen extends StatefulWidget {
   const SymptomCheckerScreen({super.key});
@@ -11,55 +11,66 @@ class SymptomCheckerScreen extends StatefulWidget {
 }
 
 class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
-  final AdService _adService = AdService();
-  String? _selectedSymptom;
+  String? _selectedSymptomKey;
 
   final Map<String, Map<String, dynamic>> _symptomLogic = {
-    'Temperaturë': {
-      'icon': Icons.thermostat_rounded,
-      'color': Colors.redAccent,
-      'guidance': [
-        'Nëse bebi është nën 3 muaj dhe ka mbi 38°C, kontaktoni mjekun menjëherë.',
-        'Për bebet mbi 6 muaj, temperatura deri në 39°C mund të trajtohet me lëngje dhe pushim nëse bebi është aktiv.',
-        'Mos përdorni aspirinë. Përdorni vetëm paracetamol/ibuprofen pas konsultës me mjekun.'
-      ],
-    },
-    'Kollë': {
-      'icon': Icons.air_rounded,
-      'color': Colors.blueAccent,
-      'guidance': [
-        'Përdorni lagështues ajri në dhomë.',
-        'Pastroni rrugët e frymëmarrjes me ujë fiziologjik.',
-        'Nëse kolla tingëllon si "leje" (barking), mund të jetë krup.'
-      ],
-    },
-    'Vjellje': {
-      'icon': Icons.opacity_rounded,
-      'color': Colors.orangeAccent,
-      'guidance': [
-        'Ofroni shpesh sasi të vogla qumështi ose solucione hidratuese.',
-        'Monitoroni numrin e pelenave të lagura.',
-        'Ndaloni ushqimet e ngurta përkohësisht.'
-      ],
-    },
-    'Skuqje (Rash)': {
-      'icon': Icons.grain_rounded,
-      'color': Colors.pinkAccent,
-      'guidance': [
-        'Skuqja e zakonshme e pelenave kërkon ekspozim ndaj ajrit dhe krem mbrojtës.',
-        'Nëse skuqja shoqërohet me ethe, konsultohuni me pediatrin.',
-      ],
-    }
+    'fever': {'icon': Icons.thermostat_rounded, 'color': Colors.redAccent},
+    'cough': {'icon': Icons.air_rounded, 'color': Colors.blueAccent},
+    'vomiting': {'icon': Icons.opacity_rounded, 'color': Colors.orangeAccent},
+    'rash': {'icon': Icons.grain_rounded, 'color': Colors.pinkAccent},
   };
+
+  String _getSymptomName(String key, AppLocalizations l10n) {
+    switch (key) {
+      case 'fever':
+        return l10n.symptomFever;
+      case 'cough':
+        return l10n.symptomCough;
+      case 'vomiting':
+        return l10n.symptomVomiting;
+      case 'rash':
+        return l10n.symptomRash;
+      default:
+        return key;
+    }
+  }
+
+  List<String> _getSymptomGuidance(String key, AppLocalizations l10n) {
+    switch (key) {
+      case 'fever':
+        return [
+          l10n.symptomFeverGuidance1,
+          l10n.symptomFeverGuidance2,
+          l10n.symptomFeverGuidance3,
+        ];
+      case 'cough':
+        return [
+          l10n.symptomCoughGuidance1,
+          l10n.symptomCoughGuidance2,
+          l10n.symptomCoughGuidance3,
+        ];
+      case 'vomiting':
+        return [
+          l10n.symptomVomitingGuidance1,
+          l10n.symptomVomitingGuidance2,
+          l10n.symptomVomitingGuidance3,
+        ];
+      case 'rash':
+        return [l10n.symptomRashGuidance1, l10n.symptomRashGuidance2];
+      default:
+        return [];
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Theme(
       data: BabyTheme.theme,
       child: Scaffold(
         backgroundColor: BabyTheme.background,
         appBar: AppBar(
-          title: const Text('Kontrolluesi i Simptomave'),
+          title: Text(l10n.symptomCheckerTitle),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded),
             onPressed: () => Navigator.pop(context),
@@ -71,13 +82,13 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildDisclaimer(),
+              _buildDisclaimer(l10n),
               const SizedBox(height: 32),
-              const SectionHeader(title: 'Çfarë po shqetëson bebin?'),
+              SectionHeader(title: l10n.symptomCheckerWhatAilsBaby),
               const SizedBox(height: 16),
-              _buildSymptomGrid(),
+              _buildSymptomGrid(l10n),
               const SizedBox(height: 32),
-              if (_selectedSymptom != null) _buildSmartGuidance(),
+              if (_selectedSymptomKey != null) _buildSmartGuidance(l10n),
               const SizedBox(height: 100),
             ],
           ),
@@ -86,18 +97,27 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
     );
   }
 
-  Widget _buildDisclaimer() {
+  Widget _buildDisclaimer(AppLocalizations l10n) {
     return GlassCard(
       padding: const EdgeInsets.all(20),
       color: Colors.redAccent.withOpacity(0.05),
-      child: const Row(
+      child: Row(
         children: [
-          Icon(Icons.gpp_maybe_rounded, color: Colors.redAccent, size: 32),
-          SizedBox(width: 16),
+          const Icon(
+            Icons.gpp_maybe_rounded,
+            color: Colors.redAccent,
+            size: 32,
+          ),
+          const SizedBox(width: 16),
           Expanded(
             child: Text(
-              'KY MJET NUK JEP DIAGNOZË. Informacioni është vetëm për qëllime edukative. Në raste serioze, kontaktoni mjekun tuaj.',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Colors.redAccent, height: 1.4),
+              l10n.symptomCheckerDisclaimer,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w900,
+                color: Colors.redAccent,
+                height: 1.4,
+              ),
             ),
           ),
         ],
@@ -105,7 +125,7 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
     );
   }
 
-  Widget _buildSymptomGrid() {
+  Widget _buildSymptomGrid(AppLocalizations l10n) {
     return GridView.count(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -114,20 +134,31 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
       crossAxisSpacing: 16,
       childAspectRatio: 1.3,
       children: _symptomLogic.entries.map((e) {
-        final bool isSelected = _selectedSymptom == e.key;
+        final isSelected = _selectedSymptomKey == e.key;
+        final color = e.value['color'] as Color;
+        final icon = e.value['icon'] as IconData;
         return PremiumCard(
           onTap: () {
-            setState(() => _selectedSymptom = e.key);
-            _adService.showInterstitial();
+            setState(() => _selectedSymptomKey = e.key);
           },
-          color: isSelected ? e.value['color'].withOpacity(0.1) : Colors.white,
+          color: isSelected ? color.withOpacity(0.1) : Colors.white,
           padding: const EdgeInsets.all(16),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(e.value['icon'], color: e.value['color'], size: 28),
+              Icon(icon, color: color, size: 28),
               const SizedBox(height: 12),
-              Text(e.key, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: isSelected ? e.value['color'] : BabyTheme.textPrimary)),
+              Text(
+                _getSymptomName(e.key, l10n),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 15,
+                  color: isSelected ? color : BabyTheme.textPrimary,
+                ),
+              ),
             ],
           ),
         );
@@ -135,14 +166,17 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
     );
   }
 
-  Widget _buildSmartGuidance() {
-    final data = _symptomLogic[_selectedSymptom]!;
+  Widget _buildSmartGuidance(AppLocalizations l10n) {
+    final key = _selectedSymptomKey!;
+    final guidance = _getSymptomGuidance(key, l10n);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionHeader(title: 'Udhëzime për $_selectedSymptom'),
+        SectionHeader(
+          title: l10n.symptomCheckerGuidanceFor(_getSymptomName(key, l10n)),
+        ),
         const SizedBox(height: 16),
-        ...List.generate(data['guidance'].length, (index) => _buildGuidelineItem(data['guidance'][index])),
+        ...guidance.map(_buildGuidelineItem),
       ],
     );
   }
@@ -153,9 +187,23 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.check_circle_rounded, color: BabyTheme.success, size: 20),
+          const Icon(
+            Icons.check_circle_rounded,
+            color: BabyTheme.success,
+            size: 20,
+          ),
           const SizedBox(width: 12),
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 14, height: 1.5, fontWeight: FontWeight.w600, color: BabyTheme.textPrimary))),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontSize: 14,
+                height: 1.5,
+                fontWeight: FontWeight.w600,
+                color: BabyTheme.textPrimary,
+              ),
+            ),
+          ),
         ],
       ),
     );

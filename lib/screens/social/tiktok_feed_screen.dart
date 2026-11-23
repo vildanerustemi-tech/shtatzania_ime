@@ -4,7 +4,7 @@ import 'package:visibility_detector/visibility_detector.dart';
 import 'package:shtatzania_ime_new/models/social_models.dart';
 import 'package:shtatzania_ime_new/services/social_service.dart';
 import 'package:shtatzania_ime_new/theme/baby_theme.dart';
-import 'package:shtatzania_ime_new/widgets/premium_widgets.dart';
+
 import 'package:share_plus/share_plus.dart';
 import 'social_profile_screen.dart';
 
@@ -18,6 +18,9 @@ class TikTokFeedScreen extends StatefulWidget {
 class _TikTokFeedScreenState extends State<TikTokFeedScreen> {
   final SocialService _socialService = SocialService();
 
+  bool get _english => Localizations.localeOf(context).languageCode == 'en';
+  String _t(String sq, String en) => _english ? en : sq;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -29,14 +32,14 @@ class _TikTokFeedScreenState extends State<TikTokFeedScreen> {
           return StreamBuilder<List<SocialPost>>(
             stream: _socialService.getFeedPosts(),
             builder: (context, snapshot) {
-              if (!snapshot.hasData) return const Center(child: CircularProgressIndicator(color: Colors.white));
+              if (!snapshot.hasData) return Center(child: CircularProgressIndicator(color: Colors.white));
               final posts = snapshot.data!
                   .where((p) => p.type == 'video' && !blockedUsers.contains(p.userId))
                   .toList();
 
               if (posts.isEmpty) {
-                return const Center(
-                  child: Text("Nuk ka video ende", 
+                return Center(
+                  child: Text(_t("Nuk ka video ende", "No videos yet"),
                     style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)
                   )
                 );
@@ -69,6 +72,9 @@ class _TikTokPostPlayerState extends State<TikTokPostPlayer> {
   late VideoPlayerController _controller;
   bool _initialized = false;
   final SocialService _socialService = SocialService();
+
+  bool get _english => Localizations.localeOf(context).languageCode == 'en';
+  String _t(String sq, String en) => _english ? en : sq;
 
   @override
   void initState() {
@@ -156,14 +162,14 @@ class _TikTokPostPlayerState extends State<TikTokPostPlayer> {
                           child: widget.post.userPhotoUrl == null ? const Icon(Icons.person, color: Colors.white) : null,
                         ),
                         const SizedBox(width: 12),
-                        Text("@${widget.post.userName}", 
+                        Text("@${widget.post.userName}",
                           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17)
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Text(widget.post.caption, 
+                  Text(widget.post.caption,
                     style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500)
                   ),
                   const SizedBox(height: 60),
@@ -179,7 +185,7 @@ class _TikTokPostPlayerState extends State<TikTokPostPlayer> {
                 _buildAction(Icons.chat_bubble_rounded, widget.post.commentsCount.toString(), Colors.white, () {
                   // This could open comments if needed
                 }),
-                _buildAction(Icons.share_rounded, "Share", Colors.white, () {
+                _buildAction(Icons.share_rounded, _t("Shpërndaj", "Share"), Colors.white, () {
                   _sharePost(widget.post);
                 }),
                 StreamBuilder<bool>(
@@ -187,9 +193,9 @@ class _TikTokPostPlayerState extends State<TikTokPostPlayer> {
                   builder: (context, snapshot) {
                     final bool isSaved = snapshot.data ?? false;
                     return _buildAction(
-                      isSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded, 
-                      "Save", 
-                      isSaved ? BabyTheme.primary : Colors.white, 
+                      isSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                      "Save",
+                      isSaved ? BabyTheme.primary : Colors.white,
                       () => _socialService.toggleSavePost(widget.post)
                     );
                   }
@@ -232,18 +238,18 @@ class _TikTokPostPlayerState extends State<TikTokPostPlayer> {
         },
         itemBuilder: (context) => [
           if (isOwner)
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'delete',
-              child: Row(children: [Icon(Icons.delete_outline_rounded, color: Colors.red), SizedBox(width: 8), Text('Fshi')]),
+              child: Row(children: [Icon(Icons.delete_outline_rounded, color: Colors.red), SizedBox(width: 8), Text(_t('Fshi', 'Delete'))]),
             ),
-          const PopupMenuItem(
+          PopupMenuItem(
             value: 'report',
-            child: Row(children: [Icon(Icons.flag_outlined), SizedBox(width: 8), Text('Raporto')]),
+            child: Row(children: [Icon(Icons.flag_outlined), SizedBox(width: 8), Text(_t('Raporto', 'Report'))]),
           ),
           if (!isOwner)
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'block',
-              child: Row(children: [Icon(Icons.block_flipped), SizedBox(width: 8), Text('Blloko')]),
+              child: Row(children: [Icon(Icons.block_flipped), SizedBox(width: 8), Text(_t('Blloko', 'Block'))]),
             ),
         ],
       ),
@@ -262,11 +268,11 @@ class _TikTokPostPlayerState extends State<TikTokPostPlayer> {
     final bool? confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Fshi Videon?'),
-        content: const Text('A jeni të sigurt që dëshironi ta fshini këtë video?'),
+        title: Text(_t('Fshi Videon?', 'Delete Video?')),
+        content: Text(_t('A jeni të sigurt që dëshironi ta fshini këtë video?', 'Are you sure you want to delete this video?')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Anulo')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Fshi', style: TextStyle(color: Colors.red))),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(_t('Anulo', 'Cancel'))),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(_t('Fshi', 'Delete'), style: TextStyle(color: Colors.red))),
         ],
       ),
     );
@@ -274,7 +280,7 @@ class _TikTokPostPlayerState extends State<TikTokPostPlayer> {
     if (confirm == true) {
       await _socialService.deletePost(post.id);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Videoja u fshi.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_t('Videoja u fshi.', 'Video deleted.'))));
       }
     }
   }
@@ -284,15 +290,15 @@ class _TikTokPostPlayerState extends State<TikTokPostPlayer> {
     final bool? confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Raporto Videon'),
+        title: Text(_t('Raporto Videon', 'Report Video')),
         content: TextField(
           controller: reasonController,
-          decoration: const InputDecoration(hintText: 'Arsyeja e raportimit...'),
+          decoration: InputDecoration(hintText: _t('Arsyeja e raportimit...', 'Reason for reporting...')),
           autofocus: true,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Anulo')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Raporto')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(_t('Anulo', 'Cancel'))),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(_t('Raporto', 'Report'))),
         ],
       ),
     );
@@ -300,7 +306,7 @@ class _TikTokPostPlayerState extends State<TikTokPostPlayer> {
     if (confirm == true && reasonController.text.trim().isNotEmpty) {
       await _socialService.reportPost(post, reasonController.text.trim());
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Videoja u raportua.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_t('Videoja u raportua.', 'Video reported.'))));
       }
     }
   }
@@ -309,11 +315,11 @@ class _TikTokPostPlayerState extends State<TikTokPostPlayer> {
     final bool? confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Blloko Përdoruesin?'),
-        content: Text('A jeni të sigurt që dëshironi të bllokoni @${post.userName}? Nuk do të shihni më postimet e tyre.'),
+        title: Text(_t('Blloko Përdoruesin?', 'Block User?')),
+        content: Text(_t('A jeni të sigurt që dëshironi të bllokoni @${post.userName}? Nuk do të shihni më postimet e tyre.', 'Are you sure you want to block @${post.userName}? You will no longer see their posts.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Anulo')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Blloko', style: TextStyle(color: Colors.red))),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(_t('Anulo', 'Cancel'))),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(_t('Blloko', 'Block'), style: TextStyle(color: Colors.red))),
         ],
       ),
     );
@@ -321,7 +327,7 @@ class _TikTokPostPlayerState extends State<TikTokPostPlayer> {
     if (confirm == true) {
       await _socialService.blockUser(post.userId, post.userName);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Përdoruesi @${post.userName} u bllokua.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_t('Përdoruesi @${post.userName} u bllokua.', 'User @${post.userName} was blocked.'))));
       }
     }
   }

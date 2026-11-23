@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class ForumConsentPopup extends StatefulWidget {
   final VoidCallback onAccept;
@@ -16,7 +17,7 @@ class ForumConsentPopup extends StatefulWidget {
 
 class _ForumConsentPopupState extends State<ForumConsentPopup> {
   bool _isAccepted = false;
-  
+
   static const kPrimary = Color(0xFFFF5F9E);
   static const kBackground = Color(0xFFFFF7FA);
   static const kTextDark = Color(0xFF2D3142);
@@ -24,6 +25,7 @@ class _ForumConsentPopupState extends State<ForumConsentPopup> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       decoration: const BoxDecoration(
         color: kBackground,
@@ -43,9 +45,9 @@ class _ForumConsentPopupState extends State<ForumConsentPopup> {
               child: const Icon(Icons.favorite_rounded, size: 54, color: kPrimary),
             ),
             const SizedBox(height: 32),
-            const Text(
-              "Mirësevini në Komunitet",
-              style: TextStyle(
+            Text(
+              l10n.forumConsentTitle,
+              style: const TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.w900,
                 color: kTextDark,
@@ -54,9 +56,9 @@ class _ForumConsentPopupState extends State<ForumConsentPopup> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
-            const Text(
-              "Ky është një vend i sigurt për nënat. Ne vlerësojmë mirësinë, mbështetjen dhe respektin e ndërsjellë. Duke vazhduar, ju pranoni rregullat tona të sjelljes.",
-              style: TextStyle(
+            Text(
+              l10n.forumConsentText,
+              style: const TextStyle(
                 fontSize: 15,
                 height: 1.6,
                 color: kTextGrey,
@@ -65,7 +67,7 @@ class _ForumConsentPopupState extends State<ForumConsentPopup> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 40),
-            
+
             // Checkbox
             InkWell(
               onTap: () => setState(() => _isAccepted = !_isAccepted),
@@ -93,24 +95,24 @@ class _ForumConsentPopupState extends State<ForumConsentPopup> {
                           width: 2,
                         ),
                       ),
-                      child: _isAccepted 
+                      child: _isAccepted
                           ? const Icon(Icons.check, size: 16, color: Colors.white)
                           : null,
                     ),
                     const SizedBox(width: 16),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        "I pranoj dhe i respektoj rregullat",
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: kTextDark),
+                        l10n.forumConsentAgree,
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: kTextDark),
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-            
+
             const SizedBox(height: 32),
-            
+
             // Buttons
             ElevatedButton(
               onPressed: _isAccepted ? widget.onAccept : null,
@@ -121,12 +123,12 @@ class _ForumConsentPopupState extends State<ForumConsentPopup> {
                 elevation: 0,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
               ),
-              child: const Text("FILLONI TANI", style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: 1.2)),
+              child: Text(l10n.startNow.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: 1.2)),
             ),
             const SizedBox(height: 12),
             TextButton(
               onPressed: widget.onDecline,
-              child: const Text("Jo tani", style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w700)),
+              child: Text(l10n.forumNotNow, style: const TextStyle(color: kTextGrey, fontWeight: FontWeight.w700)),
             ),
           ],
         ),
@@ -148,24 +150,27 @@ class _ReportContentDialogState extends State<ReportContentDialog> {
   String? _selectedReason;
   static const kPrimary = Color(0xFFFF5F9E);
   static const kTextDark = Color(0xFF2D3142);
-  
-  final List<String> _reasons = [
-    'Gjuhë fyese',
-    'Sjellje e papërshtatshme',
-    'Spam',
-    'Informacion i rremë',
-    'Tjetër'
+
+  List<String> _getReasons(AppLocalizations l10n) => [
+    l10n.forumReportReasonOffensive,
+    l10n.forumReportReasonInappropriate,
+    l10n.forumReportReasonSpam,
+    l10n.forumReportReasonFalseInfo,
+    l10n.forumReportReasonOther
   ];
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final reasons = _getReasons(l10n);
+
     return AlertDialog(
       backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
-      title: const Text("Raporto", style: TextStyle(fontWeight: FontWeight.w900, color: kTextDark)),
+      title: Text(l10n.forumReport, style: const TextStyle(fontWeight: FontWeight.w900, color: kTextDark)),
       content: Column(
         mainAxisSize: MainAxisSize.min,
-        children: _reasons.map((reason) => RadioListTile<String>(
+        children: reasons.map((reason) => RadioListTile<String>(
           title: Text(reason, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: kTextDark)),
           value: reason,
           groupValue: _selectedReason,
@@ -177,7 +182,7 @@ class _ReportContentDialogState extends State<ReportContentDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text("Anulo", style: TextStyle(color: Color(0xFF6B7280), fontWeight: FontWeight.bold)),
+          child: Text(l10n.anulo, style: const TextStyle(color: Color(0xFF6B7280), fontWeight: FontWeight.bold)),
         ),
         ElevatedButton(
           onPressed: _selectedReason == null ? null : () => widget.onReport(_selectedReason!),
@@ -187,7 +192,7 @@ class _ReportContentDialogState extends State<ReportContentDialog> {
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           ),
-          child: const Text("Dërgo", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          child: Text(l10n.sendBtn, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         ),
       ],
     );

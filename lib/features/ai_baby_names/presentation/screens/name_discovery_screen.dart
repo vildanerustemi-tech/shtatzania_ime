@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 import '../../../../theme/baby_theme.dart';
 import '../../../../widgets/premium_widgets.dart';
 import '../controllers/baby_names_controller.dart';
@@ -27,16 +28,15 @@ class _NameDiscoveryScreenState extends State<NameDiscoveryScreen> {
   static const kTextGrey = Color(0xFF6B7280);
   static const kCardRadius = 32.0;
 
-  void _shareName(BabyName name) {
-    final text = 'Zbulova emrin perfekt për bebin tonë: ${name.name}! 🎉\n\n'
-        'Kuptimi: ${name.meaning}\n'
-        'Origjina: ${name.origin}\n\n'
-        'Gjetur me ndihmën e AI në aplikacionin "Shtatzania Ime".';
+  void _shareName(BabyName name, AppLocalizations l10n) {
+    final text = l10n.shareNameText(name.name, name.meaning, name.origin);
     Share.share(text);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Theme(
       data: Theme.of(context).copyWith(
         useMaterial3: true,
@@ -52,9 +52,9 @@ class _NameDiscoveryScreenState extends State<NameDiscoveryScreen> {
             icon: const Icon(Icons.arrow_back_ios_new_rounded, color: kTextDark, size: 20),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
-            'Zbulimi i emrave',
-            style: TextStyle(
+          title: Text(
+            l10n.nameDiscoveryTitle,
+            style: const TextStyle(
               color: kTextDark,
               fontWeight: FontWeight.w900,
               fontSize: 24,
@@ -79,7 +79,7 @@ class _NameDiscoveryScreenState extends State<NameDiscoveryScreen> {
                   ),
                   child: const Icon(Icons.compare_arrows_rounded, color: kPrimary, size: 24),
                 ),
-                tooltip: 'Krahaso emrat',
+                tooltip: l10n.compareNamesTooltip,
               ),
             ),
           ],
@@ -90,7 +90,7 @@ class _NameDiscoveryScreenState extends State<NameDiscoveryScreen> {
             final userId = FirebaseAuth.instance.currentUser?.uid ?? '';
 
             if (names.isEmpty) {
-              return _buildEmptyState();
+              return _buildEmptyState(l10n);
             }
 
             return Column(
@@ -111,7 +111,7 @@ class _NameDiscoveryScreenState extends State<NameDiscoveryScreen> {
                           name: name,
                           isFavorite: controller.isFavorite(name.name),
                           onFavoriteToggle: () => controller.toggleFavorite(name, userId),
-                          onShare: () => _shareName(name),
+                          onShare: () => _shareName(name, l10n),
                         ),
                       );
                     },
@@ -120,7 +120,7 @@ class _NameDiscoveryScreenState extends State<NameDiscoveryScreen> {
                 const SizedBox(height: 32),
                 _buildPageIndicator(names.length),
                 const SizedBox(height: 40),
-                _buildInstructions(),
+                _buildInstructions(l10n),
                 const SizedBox(height: 40),
               ],
             );
@@ -148,20 +148,20 @@ class _NameDiscoveryScreenState extends State<NameDiscoveryScreen> {
     );
   }
 
-  Widget _buildInstructions() {
+  Widget _buildInstructions(AppLocalizations l10n) {
     return Column(
       children: [
         Icon(Icons.swipe_rounded, color: kPrimary.withOpacity(0.4), size: 32),
         const SizedBox(height: 12),
-        const Text(
-          'Rrëshqitni anash për të parë më shumë',
-          style: TextStyle(color: kTextGrey, fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 0.2),
+        Text(
+          l10n.swipeForMore,
+          style: const TextStyle(color: kTextGrey, fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 0.2),
         ),
       ],
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(AppLocalizations l10n) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -172,14 +172,14 @@ class _NameDiscoveryScreenState extends State<NameDiscoveryScreen> {
             child: const Icon(Icons.search_off_rounded, size: 64, color: Color(0xFFF8DCE8)),
           ),
           const SizedBox(height: 32),
-          const Text(
-            'Nuk u gjetën emra',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+          Text(
+            l10n.noNamesFound,
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
           ),
           const SizedBox(height: 12),
-          const Text(
-            'Provoni të ndryshoni filtrat e kërkimit.',
-            style: TextStyle(color: kTextGrey, fontSize: 15, fontWeight: FontWeight.w500),
+          Text(
+            l10n.tryChangingFilters,
+            style: const TextStyle(color: kTextGrey, fontSize: 15, fontWeight: FontWeight.w500),
           ),
         ],
       ),
@@ -202,9 +202,19 @@ class _NameCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color genderColor = name.gender == 'djalë' 
-        ? const Color(0xFF42A5F5) 
-        : (name.gender == 'vajzë' ? const Color(0xFFFF5F9E) : const Color(0xFF7E57C2));
+    final l10n = AppLocalizations.of(context)!;
+    final isEn = l10n.localeName == 'en';
+
+    // Normalize gender for color matching
+    final String g = name.gender.toLowerCase();
+    final bool isBoy = g.contains('djalë') || g.contains('boy');
+    final bool isGirl = g.contains('vajzë') || g.contains('girl');
+
+    final Color genderColor = isBoy
+        ? const Color(0xFF42A5F5)
+        : (isGirl ? const Color(0xFFFF5F9E) : const Color(0xFF7E57C2));
+
+    final String displayGender = isBoy ? l10n.boy : (isGirl ? l10n.girl : l10n.unisex);
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
@@ -233,7 +243,7 @@ class _NameCard extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        _buildGenderBadge(genderColor),
+                        _buildGenderBadge(displayGender, genderColor),
                         IconButton(
                           onPressed: onShare,
                           icon: Container(
@@ -254,10 +264,10 @@ class _NameCard extends StatelessWidget {
                         color: Colors.transparent,
                         child: Text(
                           name.name,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 48,
                             fontWeight: FontWeight.w900,
-                            color: const Color(0xFF2D3142),
+                            color: Color(0xFF2D3142),
                             letterSpacing: -2.0,
                           ),
                           textAlign: TextAlign.center,
@@ -277,9 +287,9 @@ class _NameCard extends StatelessWidget {
                     const SizedBox(height: 48),
                     const Divider(height: 1),
                     const SizedBox(height: 32),
-                    _buildInfoSection(Icons.auto_awesome_rounded, 'KUPTIMI', name.meaning, genderColor),
+                    _buildInfoSection(Icons.auto_awesome_rounded, l10n.meaningLabelCaps, name.meaning, genderColor),
                     const SizedBox(height: 28),
-                    _buildInfoSection(Icons.stars_rounded, 'PSE TA ZGJIDHNI?', name.whyChoose, genderColor),
+                    _buildInfoSection(Icons.stars_rounded, l10n.whyChooseLabelCaps, name.whyChoose, genderColor),
                     const SizedBox(height: 48),
                     _buildFavoriteButton(genderColor),
                     const SizedBox(height: 32),
@@ -293,7 +303,7 @@ class _NameCard extends StatelessWidget {
     );
   }
 
-  Widget _buildGenderBadge(Color color) {
+  Widget _buildGenderBadge(String label, Color color) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
@@ -301,7 +311,7 @@ class _NameCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(100),
       ),
       child: Text(
-        name.gender.toUpperCase(),
+        label.toUpperCase(),
         style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.5),
       ),
     );
@@ -330,8 +340,8 @@ class _NameCard extends StatelessWidget {
         Text(
           value,
           style: const TextStyle(
-            fontSize: 15, 
-            fontWeight: FontWeight.w600, 
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
             height: 1.6,
             color: Color(0xFF424242),
           ),

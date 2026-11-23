@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:shtatzania_ime_new/models/social_models.dart';
 import 'package:shtatzania_ime_new/services/social_service.dart';
-import 'package:shtatzania_ime_new/widgets/premium_widgets.dart';
+
 import 'package:shtatzania_ime_new/widgets/user_avatar.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:intl/intl.dart';
+
 
 class SocialProfileScreen extends StatefulWidget {
   final String uid;
@@ -16,6 +16,9 @@ class SocialProfileScreen extends StatefulWidget {
 
 class _SocialProfileScreenState extends State<SocialProfileScreen> {
   final SocialService _socialService = SocialService();
+
+  bool get _english => Localizations.localeOf(context).languageCode == 'en';
+  String _t(String sq, String en) => _english ? en : sq;
 
   // Premium Design System Colors
   static const kPrimary = Color(0xFFFF5F9E);
@@ -39,25 +42,26 @@ class _SocialProfileScreenState extends State<SocialProfileScreen> {
         stream: FirebaseFirestore.instance.collection('users').doc(widget.uid).snapshots(),
         builder: (context, snapshot) {
           if (!snapshot.hasData) {
-            return const Scaffold(
+            return Scaffold(
               backgroundColor: kBackground,
-              body: Center(child: CircularProgressIndicator(color: kPrimary)),
+              body: Center(child: const CircularProgressIndicator(color: kPrimary)),
             );
           }
           if (!snapshot.data!.exists) {
-            return const Scaffold(
+            return Scaffold(
               backgroundColor: kBackground,
-              body: Center(child: Text("Përdoruesi nuk u gjet")),
+              body: Center(child: Text(_t("Përdoruesi nuk u gjet", "User not found"))),
             );
           }
-          
+
           final userData = SocialUser.fromMap(snapshot.data!.data() as Map<String, dynamic>);
-          
+debugPrint('[SOCIAL AUDIT] requestedUid=${widget.uid} documentId=${snapshot.data!.id} modelUid=${userData.uid} currentUserId=${_socialService.currentUserId}');
+
           return StreamBuilder<List<SocialPost>>(
             stream: _socialService.getUserPosts(widget.uid),
             builder: (context, postsSnapshot) {
               final posts = postsSnapshot.data ?? [];
-              
+
               return Scaffold(
                 backgroundColor: kBackground,
                 appBar: AppBar(
@@ -174,11 +178,11 @@ class _SocialProfileScreenState extends State<SocialProfileScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        _buildStatItem("Postime", postsCount.toString()),
+        _buildStatItem(_t("Postime", "Posts"), postsCount.toString()),
         _buildVerticalDivider(),
-        _buildStatItem("Ndjekës", user.followersCount.toString()),
+        _buildStatItem(_t("Ndjekës", "Followers"), user.followersCount.toString()),
         _buildVerticalDivider(),
-        _buildStatItem("Ndjek", user.followingCount.toString()),
+        _buildStatItem(_t("Ndjek", "Following"), user.followingCount.toString()),
       ],
     );
   }
@@ -212,7 +216,7 @@ class _SocialProfileScreenState extends State<SocialProfileScreen> {
         child: ElevatedButton.icon(
           onPressed: () => Navigator.pushNamed(context, '/settings'),
           icon: const Icon(Icons.settings_rounded, size: 18),
-          label: const Text("RREGULLIMET", style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1)),
+          label: Text(_t("RREGULLIMET", "SETTINGS"), style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1)),
           style: ElevatedButton.styleFrom(
             backgroundColor: kBackground,
             foregroundColor: kPrimary,
@@ -227,15 +231,15 @@ class _SocialProfileScreenState extends State<SocialProfileScreen> {
       stream: _socialService.isFollowing(widget.uid),
       builder: (context, snapshot) {
         final bool isFollowing = snapshot.data ?? false;
-        
+
         return Row(
           children: [
             Expanded(
               child: SizedBox(
                 height: 52,
                 child: ElevatedButton(
-                  onPressed: () => isFollowing 
-                      ? _socialService.unfollowUser(widget.uid) 
+                  onPressed: () => isFollowing
+                      ? _socialService.unfollowUser(widget.uid)
                       : _socialService.followUser(widget.uid),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: isFollowing ? kBackground : kPrimary,
@@ -245,7 +249,7 @@ class _SocialProfileScreenState extends State<SocialProfileScreen> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
                   child: Text(
-                    isFollowing ? "NDJEKUR" : "NDIQ",
+                    isFollowing ? _t("NDJEKUR", "FOLLOWING") : _t("NDIQ", "FOLLOW"),
                     style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1),
                   ),
                 ),
@@ -275,10 +279,10 @@ class _SocialProfileScreenState extends State<SocialProfileScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 24),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Text(
-            "MOMENTET",
+            _t("MOMENTET", "MOMENTS"),
             style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: kPrimary, letterSpacing: 1.5),
           ),
         ),
@@ -306,13 +310,13 @@ class _SocialProfileScreenState extends State<SocialProfileScreen> {
                         child: const Icon(Icons.lock_outline_rounded, size: 40, color: kPrimary),
                       ),
                       const SizedBox(height: 24),
-                      const Text(
-                        "Ky llogari është private",
+                      Text(
+                        _t("Ky llogari është private", "This account is private"),
                         style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: kTextDark),
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        "Ndiqni ${user.fullName} për të parë momentet e tyre të bukura.",
+                        _t("Ndiqni ${user.fullName} për të parë momentet e tyre të bukura.", "Follow ${user.fullName} to see their special moments."),
                         textAlign: TextAlign.center,
                         style: TextStyle(color: kTextGrey, fontSize: 14, fontWeight: FontWeight.w500, height: 1.4),
                       ),
@@ -327,7 +331,7 @@ class _SocialProfileScreenState extends State<SocialProfileScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(40.0),
                   child: Text(
-                    "Asnjë moment ende",
+                    _t("Asnjë moment ende", "No moments yet"),
                     style: TextStyle(color: kTextGrey.withOpacity(0.6), fontWeight: FontWeight.w600),
                   ),
                 ),
@@ -356,7 +360,7 @@ class _SocialProfileScreenState extends State<SocialProfileScreen> {
                         fit: BoxFit.cover,
                       ) : null,
                     ),
-                    child: post.imageUrl == null && post.videoUrl != null 
+                    child: post.imageUrl == null && post.videoUrl != null
                       ? const Icon(Icons.play_circle_outline, color: kPrimary, size: 30)
                       : null,
                   );
@@ -386,17 +390,17 @@ class _SocialProfileScreenState extends State<SocialProfileScreen> {
             const SizedBox(height: 32),
             ListTile(
               leading: const Icon(Icons.report_gmailerrorred_rounded, color: Colors.redAccent),
-              title: const Text('Raporto Përdoruesin', style: TextStyle(fontWeight: FontWeight.w700)),
+              title: Text(_t('Raporto Përdoruesin', 'Report User'), style: TextStyle(fontWeight: FontWeight.w700)),
               onTap: () => Navigator.pop(context),
             ),
             ListTile(
               leading: const Icon(Icons.block_flipped, color: Colors.redAccent),
-              title: const Text('Blloko Përdoruesin', style: TextStyle(fontWeight: FontWeight.w700)),
+              title: Text(_t('Blloko Përdoruesin', 'Block User'), style: TextStyle(fontWeight: FontWeight.w700)),
               onTap: () => Navigator.pop(context),
             ),
             ListTile(
               leading: const Icon(Icons.share_rounded, color: kTextDark),
-              title: const Text('Shpërndaj Profilin', style: TextStyle(fontWeight: FontWeight.w700)),
+              title: Text(_t('Shpërndaj Profilin', 'Share Profile'), style: TextStyle(fontWeight: FontWeight.w700)),
               onTap: () => Navigator.pop(context),
             ),
           ],

@@ -4,6 +4,7 @@ import 'package:shtatzania_ime_new/models/baby_tracker_models.dart';
 import 'package:shtatzania_ime_new/services/baby_tracker_service.dart';
 import 'package:shtatzania_ime_new/theme/baby_theme.dart';
 import 'package:shtatzania_ime_new/widgets/premium_widgets.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class FeedingTrackerScreen extends StatefulWidget {
   const FeedingTrackerScreen({super.key});
@@ -24,12 +25,14 @@ class _FeedingTrackerScreenState extends State<FeedingTrackerScreen> with Single
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Theme(
       data: BabyTheme.theme,
       child: Scaffold(
         backgroundColor: BabyTheme.background,
         appBar: AppBar(
-          title: const Text('Ushqyerja'),
+          title: Text(l10n.feeding),
           bottom: TabBar(
             controller: _tabController,
             indicatorColor: BabyTheme.primary,
@@ -38,10 +41,10 @@ class _FeedingTrackerScreenState extends State<FeedingTrackerScreen> with Single
             labelStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
             indicatorWeight: 3,
             indicatorPadding: const EdgeInsets.symmetric(horizontal: 24),
-            tabs: const [
-              Tab(text: 'Gjiri'),
-              Tab(text: 'Formulë'),
-              Tab(text: 'Ushqim'),
+            tabs: [
+              Tab(text: l10n.breast),
+              Tab(text: l10n.formula),
+              Tab(text: l10n.food),
             ],
           ),
         ),
@@ -63,6 +66,7 @@ class _FeedingTrackerScreenState extends State<FeedingTrackerScreen> with Single
   }
 
   Widget _buildFeedingList(String type) {
+    final l10n = AppLocalizations.of(context)!;
     return StreamBuilder<List<FeedingEntry>>(
       stream: _service.getFeedings(),
       builder: (context, snapshot) {
@@ -83,7 +87,7 @@ class _FeedingTrackerScreenState extends State<FeedingTrackerScreen> with Single
               padding: const EdgeInsets.only(bottom: 16),
               child: PremiumTimelineTile(
                 time: DateFormat('HH:mm').format(entry.startTime),
-                title: _getFeedingTitle(entry),
+                title: _getFeedingTitle(entry, l10n),
                 subtitle: _getFeedingSubtitle(entry),
                 icon: _getFeedingIcon(entry.type),
                 iconColor: _getFeedingColor(entry.type),
@@ -96,13 +100,18 @@ class _FeedingTrackerScreenState extends State<FeedingTrackerScreen> with Single
     );
   }
 
-  String _getFeedingTitle(FeedingEntry entry) {
+  String _getFeedingTitle(FeedingEntry entry, AppLocalizations l10n) {
     if (entry.type == 'breast') {
-      return 'Gjiri: ${entry.side == 'left' ? 'Majtas' : entry.side == 'right' ? 'Djathtas' : 'Të dy'}';
+      String side = entry.side == 'left'
+          ? l10n.left
+          : entry.side == 'right'
+              ? l10n.right
+              : l10n.both;
+      return l10n.feedingSideLabel(l10n.breast, side);
     } else if (entry.type == 'formula') {
-      return 'Formulë';
+      return l10n.formula;
     }
-    return entry.foodName ?? 'Ushqim';
+    return entry.foodName ?? l10n.food;
   }
 
   String _getFeedingSubtitle(FeedingEntry entry) {
@@ -131,6 +140,7 @@ class _FeedingTrackerScreenState extends State<FeedingTrackerScreen> with Single
   }
 
   Widget _buildEmptyState(String type) {
+    final l10n = AppLocalizations.of(context)!;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -138,7 +148,7 @@ class _FeedingTrackerScreenState extends State<FeedingTrackerScreen> with Single
           Icon(_getFeedingIcon(type), size: 100, color: Colors.grey.withOpacity(0.1)),
           const SizedBox(height: 24),
           Text(
-            'Nuk ka të dhëna për ushqyerjen',
+            l10n.feedingHistoryEmpty,
             style: BabyTheme.theme.textTheme.titleMedium?.copyWith(color: BabyTheme.textSecondary),
           ),
         ],
@@ -147,6 +157,7 @@ class _FeedingTrackerScreenState extends State<FeedingTrackerScreen> with Single
   }
 
   void _showAddFeedingSheet() {
+    final l10n = AppLocalizations.of(context)!;
     final currentType = _tabController.index == 0 ? 'breast' : _tabController.index == 1 ? 'formula' : 'food';
     String? side = 'left';
     double? amount;
@@ -172,9 +183,9 @@ class _FeedingTrackerScreenState extends State<FeedingTrackerScreen> with Single
             children: [
               Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2))),
               const SizedBox(height: 24),
-              Text('Shto Ushqyerje', style: BabyTheme.theme.textTheme.titleLarge),
+              Text(l10n.addFeeding, style: BabyTheme.theme.textTheme.titleLarge),
               const SizedBox(height: 32),
-              
+
               // Time Selector
               PremiumCard(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -189,7 +200,7 @@ class _FeedingTrackerScreenState extends State<FeedingTrackerScreen> with Single
                   children: [
                     const Icon(Icons.access_time_rounded, color: BabyTheme.textSecondary),
                     const SizedBox(width: 16),
-                    Text('Koha', style: BabyTheme.theme.textTheme.bodyLarge),
+                    Text(l10n.timeLabel, style: BabyTheme.theme.textTheme.bodyLarge),
                     const Spacer(),
                     Text(DateFormat('HH:mm').format(startTime), style: const TextStyle(fontWeight: FontWeight.w900, color: BabyTheme.primary)),
                   ],
@@ -198,13 +209,13 @@ class _FeedingTrackerScreenState extends State<FeedingTrackerScreen> with Single
               const SizedBox(height: 16),
 
               if (currentType == 'breast') ...[
-                const SectionHeader(title: 'Zgjidh anën'),
+                SectionHeader(title: l10n.selectSide),
                 Row(
                   children: ['left', 'right', 'both'].map((s) => Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: ChoiceChip(
-                        label: Text(s == 'left' ? 'Majtas' : s == 'right' ? 'Djathtas' : 'Të dyja'),
+                        label: Text(s == 'left' ? l10n.left : s == 'right' ? l10n.right : l10n.both),
                         selected: side == s,
                         onSelected: (val) => setModalState(() => side = s),
                         selectedColor: BabyTheme.primary,
@@ -219,7 +230,7 @@ class _FeedingTrackerScreenState extends State<FeedingTrackerScreen> with Single
                 TextField(
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
-                    labelText: 'Sasia (ml)',
+                    labelText: l10n.amountMl,
                     prefixIcon: const Icon(Icons.local_drink_rounded),
                     filled: true,
                     fillColor: Colors.grey.shade50,
@@ -231,7 +242,7 @@ class _FeedingTrackerScreenState extends State<FeedingTrackerScreen> with Single
               if (currentType == 'food') ...[
                 TextField(
                   decoration: InputDecoration(
-                    labelText: 'Emri i ushqimit',
+                    labelText: l10n.foodName,
                     prefixIcon: const Icon(Icons.restaurant_menu_rounded),
                     filled: true,
                     fillColor: Colors.grey.shade50,
@@ -242,7 +253,7 @@ class _FeedingTrackerScreenState extends State<FeedingTrackerScreen> with Single
                 const SizedBox(height: 16),
                 TextField(
                   decoration: InputDecoration(
-                    labelText: 'Reaksioni / Shënime',
+                    labelText: l10n.reactionNotes,
                     prefixIcon: const Icon(Icons.note_rounded),
                     filled: true,
                     fillColor: Colors.grey.shade50,
@@ -271,7 +282,7 @@ class _FeedingTrackerScreenState extends State<FeedingTrackerScreen> with Single
                   minimumSize: const Size(double.infinity, 60),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                 ),
-                child: const Text('Ruaj', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+                child: Text(l10n.save, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
               ),
             ],
           ),

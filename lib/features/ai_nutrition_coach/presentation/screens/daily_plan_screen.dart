@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 import '../../../../theme/baby_theme.dart';
 import '../../../../widgets/premium_widgets.dart';
 import '../controllers/nutrition_controller.dart';
@@ -26,12 +27,14 @@ class _DailyPlanScreenState extends State<DailyPlanScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<NutritionController>().generateDailyPlan('sq');
+      final l10n = AppLocalizations.of(context)!;
+      context.read<NutritionController>().generateDailyPlan(l10n.localeName);
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Theme(
       data: Theme.of(context).copyWith(
         useMaterial3: true,
@@ -52,9 +55,9 @@ class _DailyPlanScreenState extends State<DailyPlanScreen> {
             icon: const Icon(Icons.arrow_back_ios_new_rounded, color: kTextDark, size: 20),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
-            'Plani im i sotëm',
-            style: TextStyle(
+          title: Text(
+            l10n.myTodayPlan,
+            style: const TextStyle(
               color: kTextDark,
               fontWeight: FontWeight.w900,
               fontSize: 24,
@@ -66,11 +69,11 @@ class _DailyPlanScreenState extends State<DailyPlanScreen> {
         body: Consumer<NutritionController>(
           builder: (context, controller, child) {
             if (controller.isLoading) {
-              return _buildLoadingState();
+              return _buildLoadingState(l10n);
             }
 
             if (controller.currentPlan == null) {
-              return _buildErrorState(controller.error);
+              return _buildErrorState(controller.error, l10n);
             }
 
             final plan = controller.currentPlan!;
@@ -81,18 +84,18 @@ class _DailyPlanScreenState extends State<DailyPlanScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildSummaryCard(plan.dailyPlan),
+                  _buildSummaryCard(plan.dailyPlan, l10n),
                   const SizedBox(height: 40),
-                  const Text(
-                    'Sugjerimet për Vaktet',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+                  Text(
+                    l10n.mealSuggestions,
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
                   ),
                   const SizedBox(height: 20),
-                  ...plan.meals.map((meal) => _buildMealCard(meal)),
+                  ...plan.meals.map((meal) => _buildMealCard(meal, l10n)),
                   const SizedBox(height: 12),
-                  _buildListSection('Snacks të Shëndetshëm', plan.snacks, Icons.apple_rounded, Colors.orange),
+                  _buildListSection(l10n.healthySnacks, plan.snacks, Icons.apple_rounded, Colors.orange),
                   const SizedBox(height: 32),
-                  _buildListSection('Këshilla për Hidratim', plan.hydrationTips, Icons.water_drop_rounded, Colors.blue),
+                  _buildListSection(l10n.hydration, plan.hydrationTips, Icons.water_drop_rounded, Colors.blue),
                   const SizedBox(height: 48),
                 ],
               ),
@@ -103,7 +106,7 @@ class _DailyPlanScreenState extends State<DailyPlanScreen> {
     );
   }
 
-  Widget _buildSummaryCard(String summary) {
+  Widget _buildSummaryCard(String summary, AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
@@ -125,9 +128,9 @@ class _DailyPlanScreenState extends State<DailyPlanScreen> {
                 child: const Icon(Icons.auto_awesome_rounded, color: kPrimary, size: 20),
               ),
               const SizedBox(width: 12),
-              const Text(
-                'UDHËZIMI I AI',
-                style: TextStyle(fontWeight: FontWeight.w900, color: kPrimary, fontSize: 12, letterSpacing: 1.2),
+              Text(
+                l10n.aiGuidanceLabel,
+                style: const TextStyle(fontWeight: FontWeight.w900, color: kPrimary, fontSize: 12, letterSpacing: 1.2),
               ),
             ],
           ),
@@ -146,26 +149,27 @@ class _DailyPlanScreenState extends State<DailyPlanScreen> {
     );
   }
 
-  Widget _buildMealCard(MealSuggestion meal) {
+  Widget _buildMealCard(MealSuggestion meal, AppLocalizations l10n) {
     IconData mealIcon;
     Color mealColor;
-    
-    switch (meal.type.toLowerCase()) {
-      case 'mëngjesi':
-        mealIcon = Icons.wb_sunny_rounded;
-        mealColor = const Color(0xFFFBC02D);
-        break;
-      case 'dreka':
-        mealIcon = Icons.lunch_dining_rounded;
-        mealColor = const Color(0xFF42A5F5);
-        break;
-      case 'darka':
-        mealIcon = Icons.dark_mode_rounded;
-        mealColor = const Color(0xFF7E57C2);
-        break;
-      default:
-        mealIcon = Icons.restaurant_rounded;
-        mealColor = kPrimary;
+    String mealTypeLabel = meal.type;
+
+    final typeLower = meal.type.toLowerCase();
+    if (typeLower.contains('mëngjesi') || typeLower.contains('breakfast')) {
+      mealIcon = Icons.wb_sunny_rounded;
+      mealColor = const Color(0xFFFBC02D);
+      mealTypeLabel = l10n.breakfast;
+    } else if (typeLower.contains('dreka') || typeLower.contains('lunch')) {
+      mealIcon = Icons.lunch_dining_rounded;
+      mealColor = const Color(0xFF42A5F5);
+      mealTypeLabel = l10n.lunch;
+    } else if (typeLower.contains('darka') || typeLower.contains('dinner')) {
+      mealIcon = Icons.dark_mode_rounded;
+      mealColor = const Color(0xFF7E57C2);
+      mealTypeLabel = l10n.dinner;
+    } else {
+      mealIcon = Icons.restaurant_rounded;
+      mealColor = kPrimary;
     }
 
     return Container(
@@ -194,7 +198,7 @@ class _DailyPlanScreenState extends State<DailyPlanScreen> {
                     ),
                     const SizedBox(width: 12),
                     Text(
-                      meal.type.toUpperCase(),
+                      mealTypeLabel.toUpperCase(),
                       style: TextStyle(fontWeight: FontWeight.w900, color: mealColor, fontSize: 12, letterSpacing: 1.2),
                     ),
                   ],
@@ -289,28 +293,28 @@ class _DailyPlanScreenState extends State<DailyPlanScreen> {
     );
   }
 
-  Widget _buildLoadingState() {
+  Widget _buildLoadingState(AppLocalizations l10n) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const CircularProgressIndicator(color: kPrimary),
           const SizedBox(height: 32),
-          const Text(
-            'AI po përgatit planin tënd...',
-            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 20, color: kTextDark, letterSpacing: -0.5),
+          Text(
+            l10n.aiPreparingPlan,
+            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 20, color: kTextDark, letterSpacing: -0.5),
           ),
           const SizedBox(height: 8),
           Text(
-            'Personalizimi sipas nevojave tuaja',
-            style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w600, fontSize: 15),
+            l10n.personalizingForNeeds,
+            style: const TextStyle(color: kTextGrey, fontWeight: FontWeight.w600, fontSize: 15),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildErrorState(String? error) {
+  Widget _buildErrorState(String? error, AppLocalizations l10n) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(40),
@@ -320,7 +324,7 @@ class _DailyPlanScreenState extends State<DailyPlanScreen> {
             Icon(Icons.error_outline_rounded, size: 64, color: Colors.red.shade300),
             const SizedBox(height: 24),
             Text(
-              error ?? 'Ndodhi një gabim gjatë gjenerimit.',
+              error ?? l10n.dailyPlanError,
               textAlign: TextAlign.center,
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: kTextDark),
             ),
@@ -329,14 +333,14 @@ class _DailyPlanScreenState extends State<DailyPlanScreen> {
               width: double.infinity,
               height: 56,
               child: ElevatedButton(
-                onPressed: () => context.read<NutritionController>().generateDailyPlan('sq'),
+                onPressed: () => context.read<NutritionController>().generateDailyPlan(l10n.localeName),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: kPrimary,
                   foregroundColor: kWhite,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   elevation: 0,
                 ),
-                child: const Text('PROVO PËRSËRI', style: TextStyle(fontWeight: FontWeight.w900)),
+                child: Text(l10n.retryAction, style: const TextStyle(fontWeight: FontWeight.w900)),
               ),
             ),
           ],

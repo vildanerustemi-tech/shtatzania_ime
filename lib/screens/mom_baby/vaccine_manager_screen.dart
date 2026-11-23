@@ -4,6 +4,7 @@ import 'package:shtatzania_ime_new/models/baby_tracker_models.dart';
 import 'package:shtatzania_ime_new/services/baby_tracker_service.dart';
 import 'package:shtatzania_ime_new/theme/baby_theme.dart';
 import 'package:shtatzania_ime_new/widgets/premium_widgets.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class VaccineManagerScreen extends StatefulWidget {
   const VaccineManagerScreen({super.key});
@@ -17,11 +18,12 @@ class _VaccineManagerScreenState extends State<VaccineManagerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Theme(
       data: BabyTheme.theme,
       child: Scaffold(
         backgroundColor: BabyTheme.background,
-        appBar: AppBar(title: const Text('Menaxheri i Vaksinave')),
+        appBar: AppBar(title: Text(l10n.vaccineManagerTitle)),
         body: StreamBuilder<List<VaccineEntry>>(
           stream: _service.getVaccines(),
           builder: (context, snapshot) {
@@ -41,19 +43,19 @@ class _VaccineManagerScreenState extends State<VaccineManagerScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildVaccineProgress(completed.length, logs.length),
+                        _buildVaccineProgress(completed.length, logs.length, l10n),
                         const SizedBox(height: 32),
-                        const SectionHeader(title: 'Të radhës'),
+                        SectionHeader(title: l10n.upcomingLabel),
                         const SizedBox(height: 16),
                         if (upcoming.isEmpty)
-                          _buildEmptyState('Nuk ka vaksina të planifikuara')
+                          _buildEmptyState(l10n.noUpcomingVaccines)
                         else
                           ...upcoming.map((v) => _buildVaccineCard(v)),
                         const SizedBox(height: 32),
-                        const SectionHeader(title: 'Të kryera'),
+                        SectionHeader(title: l10n.completedLabel),
                         const SizedBox(height: 16),
                         if (completed.isEmpty)
-                          _buildEmptyState('Nuk ka vaksina të kryera')
+                          _buildEmptyState(l10n.noCompletedVaccines)
                         else
                           ...completed.map((v) => _buildVaccineCard(v)),
                         const SizedBox(height: 100),
@@ -68,18 +70,18 @@ class _VaccineManagerScreenState extends State<VaccineManagerScreen> {
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () => _showAddVaccineSheet(),
           backgroundColor: BabyTheme.primary,
-          label: const Text('Shto Vaksinë', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          label: Text(l10n.addVaccine, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
           icon: const Icon(Icons.add, color: Colors.white),
         ),
       ),
     );
   }
 
-  Widget _buildVaccineProgress(int completed, int total) {
+  Widget _buildVaccineProgress(int completed, int total, AppLocalizations l10n) {
     double progress = total == 0 ? 0 : completed / total;
     return PremiumCard(
       color: Colors.purpleAccent.withOpacity(0.05),
-      shadow: [],
+      shadow: const [],
       padding: const EdgeInsets.all(24),
       child: Row(
         children: [
@@ -98,9 +100,9 @@ class _VaccineManagerScreenState extends State<VaccineManagerScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Progresi i imunizimit', style: TextStyle(fontWeight: FontWeight.w700, color: BabyTheme.textSecondary)),
+                Text(l10n.immunizationProgress, style: const TextStyle(fontWeight: FontWeight.w700, color: BabyTheme.textSecondary)),
                 Text(
-                  '$completed nga $total vaksina',
+                  l10n.vaccinesCountProgress(completed, total),
                   style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: BabyTheme.textPrimary),
                 ),
               ],
@@ -137,7 +139,7 @@ class _VaccineManagerScreenState extends State<VaccineManagerScreen> {
                   Text(vaccine.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                   const SizedBox(height: 4),
                   Text(
-                    DateFormat('dd MMMM yyyy').format(vaccine.date),
+                    DateFormat('dd MMMM yyyy', Localizations.localeOf(context).toString()).format(vaccine.date),
                     style: const TextStyle(color: BabyTheme.textSecondary, fontWeight: FontWeight.w600, fontSize: 13),
                   ),
                 ],
@@ -159,6 +161,7 @@ class _VaccineManagerScreenState extends State<VaccineManagerScreen> {
   }
 
   void _showAddVaccineSheet() {
+    final l10n = AppLocalizations.of(context)!;
     String name = '';
     DateTime date = DateTime.now();
     bool isDone = false;
@@ -174,11 +177,11 @@ class _VaccineManagerScreenState extends State<VaccineManagerScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Planifiko Vaksinë', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+              Text(l10n.scheduleVaccine, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
               const SizedBox(height: 24),
               TextField(
                 decoration: InputDecoration(
-                  labelText: 'Emri i vaksinës',
+                  labelText: l10n.vaccineName,
                   prefixIcon: const Icon(Icons.vaccines_rounded),
                   filled: true,
                   fillColor: Colors.grey.shade50,
@@ -203,7 +206,7 @@ class _VaccineManagerScreenState extends State<VaccineManagerScreen> {
                   children: [
                     const Icon(Icons.calendar_today_rounded, color: BabyTheme.textSecondary, size: 20),
                     const SizedBox(width: 16),
-                    const Text('Data', style: TextStyle(fontWeight: FontWeight.w600)),
+                    Text(l10n.dateLabel, style: const TextStyle(fontWeight: FontWeight.w600)),
                     const Spacer(),
                     Text(DateFormat('dd/MM/yyyy').format(date), style: const TextStyle(fontWeight: FontWeight.w900, color: BabyTheme.primary)),
                   ],
@@ -211,7 +214,7 @@ class _VaccineManagerScreenState extends State<VaccineManagerScreen> {
               ),
               const SizedBox(height: 16),
               SwitchListTile(
-                title: const Text('E kryer', style: TextStyle(fontWeight: FontWeight.bold)),
+                title: Text(l10n.isCompletedLabel, style: const TextStyle(fontWeight: FontWeight.bold)),
                 value: isDone,
                 onChanged: (v) => setModalState(() => isDone = v),
                 activeColor: BabyTheme.primary,
@@ -229,7 +232,7 @@ class _VaccineManagerScreenState extends State<VaccineManagerScreen> {
                   minimumSize: const Size(double.infinity, 60),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                 ),
-                child: const Text('Ruaj', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+                child: Text(l10n.save, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Colors.white)),
               ),
             ],
           ),

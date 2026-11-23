@@ -1,3 +1,4 @@
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -23,7 +24,7 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
   int _currentIndex = 0;
   double _volume = 0.5;
   MusicCategory? _selectedCategory;
-  
+
   late AnimationController _playPauseController;
   late AnimationController _diskRotateController;
   Timer? _timer;
@@ -95,12 +96,12 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
   void initState() {
     super.initState();
     _initAudioPlayer();
-    
+
     _playPauseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
-    
+
     _diskRotateController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 25),
@@ -125,7 +126,7 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
     _stateSubscription = _audioPlayer.onPlayerStateChanged.listen((state) {
       if (!mounted) return;
       setState(() => _playerState = state);
-      
+
       if (state == PlayerState.playing) {
         _playPauseController.forward();
         if (!_diskRotateController.isAnimating) {
@@ -175,15 +176,15 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
 
       // Stop and Reset
       await _audioPlayer.stop();
-      
+
       Source source = track.isAsset ? AssetSource(track.url) : UrlSource(track.url);
-      
+
       // Set the source - this will start buffering for remote files
       await _audioPlayer.setSource(source);
-      
-      // For remote files, we might want to wait for duration to be non-zero 
+
+      // For remote files, we might want to wait for duration to be non-zero
       // but audioplayers handles it asynchronously.
-      
+
       if (autoPlay && mounted) {
         await _audioPlayer.resume();
       }
@@ -191,7 +192,7 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
       debugPrint("Error loading track: $e");
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Gabim gjatë ngarkimit të muzikës. Provoni përsëri.')),
+          SnackBar(content: Text(AppLocalizations.of(context)!.musicErrorLoading)),
         );
       }
     } finally {
@@ -203,7 +204,7 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
 
   Future<void> _togglePlay() async {
     if (_isLoading) return;
-    
+
     try {
       if (_playerState == PlayerState.playing) {
         await _audioPlayer.pause();
@@ -219,7 +220,7 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
 
   void _next() {
     if (_filteredTracks.isEmpty || _isLoading) return;
-    
+
     int newIndex = (_currentIndex + 1) % _filteredTracks.length;
     setState(() => _currentIndex = newIndex);
     _loadTrack(_filteredTracks[newIndex]);
@@ -228,7 +229,7 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
 
   void _previous() {
     if (_filteredTracks.isEmpty || _isLoading) return;
-    
+
     // If we are more than 3 seconds into the track, just restart it
     if (_position.inSeconds > 3) {
       _audioPlayer.seek(Duration.zero);
@@ -255,8 +256,8 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
         timer.cancel();
         setState(() => _remainingMinutes = 0);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Timer-i përfundoi. Muzika u ndal.'),
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.musicTimerFinished),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -319,9 +320,9 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
                         const SizedBox(height: 32),
                         _buildSleepTimerOptions(),
                       ] else
-                        const Padding(
-                          padding: EdgeInsets.only(top: 100),
-                          child: Center(child: Text("Nuk u gjet asnjë melodi")),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 100),
+                          child: Center(child: Text(AppLocalizations.of(context)!.musicNoMelodies)),
                         ),
                       const SizedBox(height: 32),
                       _buildPlaylistView(),
@@ -352,7 +353,7 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
             child: Column(
               children: [
                 Text(
-                  'Muzikë Relaksuese',
+                  AppLocalizations.of(context)!.musicRelaxingTitle,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w900,
                     fontSize: 18,
@@ -369,10 +370,10 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
-                      'MBYLLJA: $_remainingMinutes MIN',
+                      AppLocalizations.of(context)!.musicClosingIn(_remainingMinutes),
                       style: const TextStyle(
-                        fontSize: 10, 
-                        color: AppTheme.primaryColor, 
+                        fontSize: 10,
+                        color: AppTheme.primaryColor,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.5,
                       ),
@@ -383,7 +384,7 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
               ],
             ),
           ),
-          const SizedBox(width: 48), 
+          const SizedBox(width: 48),
         ],
       ),
     );
@@ -396,11 +397,11 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Row(
         children: [
-          _categoryChip(null, 'Të gjitha'),
-          _categoryChip(MusicCategory.piano, 'Piano'),
-          _categoryChip(MusicCategory.sleep, 'Gjumë'),
-          _categoryChip(MusicCategory.nature, 'Natyra'),
-          _categoryChip(MusicCategory.lullaby, 'Ninulla'),
+          _categoryChip(null, AppLocalizations.of(context)!.musicCatAll),
+          _categoryChip(MusicCategory.piano, AppLocalizations.of(context)!.musicCatPiano),
+          _categoryChip(MusicCategory.sleep, AppLocalizations.of(context)!.musicCatSleep),
+          _categoryChip(MusicCategory.nature, AppLocalizations.of(context)!.musicCatNature),
+          _categoryChip(MusicCategory.lullaby, AppLocalizations.of(context)!.musicCatLullaby),
         ],
       ),
     );
@@ -534,13 +535,39 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
     );
   }
 
+  String _trackTitle(MusicTrack track) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (track.id) {
+      case 'amb1': return l10n.musicTrack1Title;
+      case 'pno1': return l10n.musicTrack2Title;
+      case 'lul1': return l10n.musicTrack3Title;
+      case 'nat1': return l10n.musicTrack4Title;
+      case 'med1': return l10n.musicTrack5Title;
+      case 'pno2': return l10n.musicTrack6Title;
+      default: return track.title;
+    }
+  }
+
+  String _trackSubtitle(MusicTrack track) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (track.id) {
+      case 'amb1': return l10n.musicTrack1Sub;
+      case 'pno1': return l10n.musicTrack2Sub;
+      case 'lul1': return l10n.musicTrack3Sub;
+      case 'nat1': return l10n.musicTrack4Sub;
+      case 'med1': return l10n.musicTrack5Sub;
+      case 'pno2': return l10n.musicTrack6Sub;
+      default: return track.subtitle;
+    }
+  }
+
   Widget _buildTrackInfo(MusicTrack track) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 40),
       child: Column(
         children: [
           Text(
-            track.title,
+            _trackTitle(track),
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -553,7 +580,7 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
           ),
           const SizedBox(height: 8),
           Text(
-            track.subtitle,
+            _trackSubtitle(track),
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -571,7 +598,7 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
   Widget _buildSlider() {
     double currentPos = _position.inSeconds.toDouble();
     double totalDur = _duration.inSeconds.toDouble();
-    
+
     // Safety check for slider values
     if (totalDur <= 0) totalDur = 1.0;
     if (currentPos > totalDur) currentPos = totalDur;
@@ -615,11 +642,11 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  _formatDuration(_position), 
+                  _formatDuration(_position),
                   style: const TextStyle(fontSize: 12, color: AppTheme.textTertiary, fontWeight: FontWeight.w700)
                 ),
                 Text(
-                  _formatDuration(_duration), 
+                  _formatDuration(_duration),
                   style: const TextStyle(fontSize: 12, color: AppTheme.textTertiary, fontWeight: FontWeight.w700)
                 ),
               ],
@@ -688,7 +715,7 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
               ],
             ),
             child: Center(
-              child: _isLoading 
+              child: _isLoading
                 ? const SizedBox(width: 30, height: 30, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 3))
                 : AnimatedIcon(
                     icon: AnimatedIcons.play_pause,
@@ -714,11 +741,11 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
     return Column(
       children: [
         Text(
-          "TIMER I GJUMIT",
+          AppLocalizations.of(context)!.musicSleepTimer,
           style: TextStyle(
-            fontSize: 11, 
-            fontWeight: FontWeight.w800, 
-            color: AppTheme.textTertiary.withOpacity(0.8), 
+            fontSize: 11,
+            fontWeight: FontWeight.w800,
+            color: AppTheme.textTertiary.withOpacity(0.8),
             letterSpacing: 1.2
           ),
         ),
@@ -750,7 +777,7 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
                     child: Text(
                       "$mins m",
                       style: TextStyle(
-                        fontSize: 13, 
+                        fontSize: 13,
                         fontWeight: FontWeight.bold,
                         color: isCurrent ? Colors.white : AppTheme.textSecondary,
                       ),
@@ -774,9 +801,9 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  "KOLEKSIONI PREMIUM",
+                  AppLocalizations.of(context)!.musicPremiumCollection,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w900,
@@ -795,7 +822,7 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  "${_filteredTracks.length} Melodi",
+                  AppLocalizations.of(context)!.musicMelodiesCount(_filteredTracks.length),
                   style: const TextStyle(fontSize: 11, color: AppTheme.primaryColor, fontWeight: FontWeight.bold),
                 ),
               ),
@@ -826,7 +853,11 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
                     )
                   ] : [],
                 ),
-                child: ListTile(
+                child: Material(
+                  type: MaterialType.transparency,
+                  borderRadius: BorderRadius.circular(18),
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                   leading: Container(
                     width: 44,
@@ -842,7 +873,7 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
                     ),
                   ),
                   title: Text(
-                    track.title,
+                    _trackTitle(track),
                     style: TextStyle(
                       fontWeight: isSelected ? FontWeight.w900 : FontWeight.w700,
                       fontSize: 15,
@@ -852,17 +883,17 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
                     overflow: TextOverflow.ellipsis,
                   ),
                   subtitle: Text(
-                    track.subtitle,
+                    _trackSubtitle(track),
                     style: TextStyle(
-                      fontSize: 12, 
-                      color: isSelected ? AppTheme.primaryColor.withOpacity(0.7) : AppTheme.textSecondary, 
+                      fontSize: 12,
+                      color: isSelected ? AppTheme.primaryColor.withOpacity(0.7) : AppTheme.textSecondary,
                       fontWeight: FontWeight.w500
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  trailing: isSelected ? 
-                    const Icon(Icons.volume_up_rounded, color: AppTheme.primaryColor, size: 20) : 
+                  trailing: isSelected ?
+                    const Icon(Icons.volume_up_rounded, color: AppTheme.primaryColor, size: 20) :
                     Icon(Icons.arrow_forward_ios_rounded, size: 12, color: AppTheme.textTertiary.withOpacity(0.5)),
                   onTap: () {
                     if (_isLoading) return;
@@ -873,6 +904,7 @@ class _MusicScreenState extends State<MusicScreen> with TickerProviderStateMixin
                       _loadTrack(track);
                     }
                   },
+                  ),
                 ),
               );
             },

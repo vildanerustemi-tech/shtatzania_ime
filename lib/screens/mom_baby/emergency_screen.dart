@@ -6,11 +6,14 @@ import 'package:url_launcher/url_launcher.dart';
 class EmergencyScreen extends StatelessWidget {
   const EmergencyScreen({super.key});
 
+  bool _english(BuildContext context) =>
+      Localizations.localeOf(context).languageCode == 'en';
+
+  String _t(BuildContext context, String sq, String en) =>
+      _english(context) ? en : sq;
+
   Future<void> _makePhoneCall(String phoneNumber) async {
-    final Uri launchUri = Uri(
-      scheme: 'tel',
-      path: phoneNumber,
-    );
+    final Uri launchUri = Uri(scheme: 'tel', path: phoneNumber);
     if (await canLaunchUrl(launchUri)) {
       await launchUrl(launchUri);
     }
@@ -23,7 +26,7 @@ class EmergencyScreen extends StatelessWidget {
       child: Scaffold(
         backgroundColor: BabyTheme.background,
         appBar: AppBar(
-          title: const Text('Emergjenca'),
+          title: Text(_t(context, 'Emergjenca', 'Emergency')),
           backgroundColor: Colors.redAccent.withOpacity(0.05),
         ),
         body: SingleChildScrollView(
@@ -31,38 +34,38 @@ class EmergencyScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildEmergencyHeader(),
+              _buildEmergencyHeader(context),
               const SizedBox(height: 32),
-              const SectionHeader(title: 'Veprime të Shpejta'),
+              SectionHeader(title: _t(context, 'Veprime të Shpejta', 'Quick Actions')),
               const SizedBox(height: 16),
               _buildCallCard(
-                title: 'Ambulanca',
+                title: _t(context, 'Ambulanca', 'Ambulance'),
                 number: '127',
                 icon: Icons.emergency_rounded,
                 color: Colors.redAccent,
               ),
               const SizedBox(height: 16),
               _buildCallCard(
-                title: 'Policia',
+                title: _t(context, 'Policia', 'Police'),
                 number: '129',
                 icon: Icons.local_police_rounded,
                 color: Colors.blueAccent,
               ),
               const SizedBox(height: 32),
-              const SectionHeader(title: 'Kontaktet e Mia'),
+              SectionHeader(title: _t(context, 'Kontaktet e Mia', 'My Contacts')),
               const SizedBox(height: 16),
               _buildCallCard(
-                title: 'Pediatri',
+                title: _t(context, 'Pediatri', 'Pediatrician'),
                 number: '+35569000000',
                 icon: Icons.medical_services_rounded,
                 color: BabyTheme.primary,
               ),
               const SizedBox(height: 32),
-              const SectionHeader(title: 'Shënime Mjekësore'),
+              SectionHeader(title: _t(context, 'Shënime Mjekësore', 'Medical Notes')),
               const SizedBox(height: 16),
-              _buildMedicalNotesCard(),
+              _buildMedicalNotesCard(context),
               const SizedBox(height: 32),
-              _buildInstructionsCard(),
+              _buildInstructionsCard(context),
               const SizedBox(height: 100),
             ],
           ),
@@ -71,7 +74,7 @@ class EmergencyScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildEmergencyHeader() {
+  Widget _buildEmergencyHeader(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -79,22 +82,24 @@ class EmergencyScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(28),
         border: Border.all(color: Colors.redAccent.withOpacity(0.2)),
       ),
-      child: const Row(
+      child: Row(
         children: [
-          Icon(Icons.warning_amber_rounded, color: Colors.redAccent, size: 48),
-          SizedBox(width: 20),
+          const Icon(Icons.warning_amber_rounded, color: Colors.redAccent, size: 48),
+          const SizedBox(width: 20),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Ndihma e Shpejtë',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Colors.redAccent),
+                  _t(context, 'Ndihma e Shpejtë', 'Emergency Assistance'),
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Colors.redAccent),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(
-                  'Në rast rreziku për jetën, thirrni menjëherë 127.',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  _t(context,
+                      'Në rast rreziku për jetën, thirrni menjëherë 127.',
+                      'In a life-threatening emergency, call 127 immediately.'),
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                 ),
               ],
             ),
@@ -121,7 +126,7 @@ class EmergencyScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
-                Text(number, style: TextStyle(color: BabyTheme.textSecondary, fontWeight: FontWeight.w700)),
+                Text(number, style: const TextStyle(color: BabyTheme.textSecondary, fontWeight: FontWeight.w700)),
               ],
             ),
           ),
@@ -131,36 +136,47 @@ class EmergencyScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildMedicalNotesCard() {
+  Widget _buildMedicalNotesCard(BuildContext context) {
     return PremiumCard(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Grupi i Gjakut: A Rh+', style: TextStyle(fontWeight: FontWeight.w800)),
+          Text(_t(context, 'Grupi i Gjakut: A Rh+', 'Blood Type: A Rh+'),
+              style: const TextStyle(fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
-          const Text('Alergjitë: Penicilinë', style: TextStyle(fontWeight: FontWeight.w800, color: Colors.redAccent)),
+          Text(_t(context, 'Alergjitë: Penicilinë', 'Allergies: Penicillin'),
+              style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.redAccent)),
           const SizedBox(height: 8),
-          Text('Pesha e fundit: 6.5 kg', style: TextStyle(color: BabyTheme.textSecondary, fontWeight: FontWeight.w600)),
+          Text(_t(context, 'Pesha e fundit: 6.5 kg', 'Latest Weight: 6.5 kg'),
+              style: const TextStyle(color: BabyTheme.textSecondary, fontWeight: FontWeight.w600)),
         ],
       ),
     );
   }
 
-  Widget _buildInstructionsCard() {
+  Widget _buildInstructionsCard(BuildContext context) {
     return PremiumCard(
       color: Colors.grey.shade50,
       shadow: [],
       padding: const EdgeInsets.all(24),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Udhëzime në rast Urgjence', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
-          SizedBox(height: 16),
-          Text('1. Ruani qetësinë.', style: TextStyle(height: 1.5)),
-          Text('2. Verifikoni vetëdijen dhe frymëmarrjen e bebes.', style: TextStyle(height: 1.5)),
-          Text('3. Nëse nuk merr frymë, filloni CPR (nëse dini).', style: TextStyle(height: 1.5)),
-          Text('4. Jepni adresën e saktë operatorit të ndihmës.', style: TextStyle(height: 1.5)),
+          Text(_t(context, 'Udhëzime në rast Urgjence', 'Emergency Instructions'),
+              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+          const SizedBox(height: 16),
+          Text(_t(context, '1. Ruani qetësinë.', '1. Stay calm.'),
+              style: const TextStyle(height: 1.5)),
+          Text(_t(context, '2. Verifikoni vetëdijen dhe frymëmarrjen e bebes.',
+              '2. Check whether the baby is responsive and breathing.'),
+              style: const TextStyle(height: 1.5)),
+          Text(_t(context, '3. Nëse nuk merr frymë, filloni CPR (nëse dini).',
+              '3. If the baby is not breathing, begin CPR if you are trained.'),
+              style: const TextStyle(height: 1.5)),
+          Text(_t(context, '4. Jepni adresën e saktë operatorit të ndihmës.',
+              '4. Give the emergency operator your exact address.'),
+              style: const TextStyle(height: 1.5)),
         ],
       ),
     );

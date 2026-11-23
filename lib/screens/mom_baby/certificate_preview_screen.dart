@@ -47,6 +47,9 @@ class _CertificatePreviewScreenState extends State<CertificatePreviewScreen> {
   final AdService _adService = AdService();
   bool _isExporting = false;
 
+  bool get _english => Localizations.localeOf(context).languageCode == 'en';
+  String _t(String sq, String en) => _english ? en : sq;
+
   // Premium Design System Colors
   static const kPrimary = Color(0xFFFF5F9E);
   static const kBackground = Color(0xFFFFF7FA);
@@ -66,8 +69,8 @@ class _CertificatePreviewScreenState extends State<CertificatePreviewScreen> {
           icon: const Icon(Icons.close_rounded, color: kTextDark),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'Kujtim Premium',
+        title: Text(
+          _t('Kujtim Premium', 'Premium Memory'),
           style: TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 18),
         ),
         centerTitle: true,
@@ -98,6 +101,7 @@ class _CertificatePreviewScreenState extends State<CertificatePreviewScreen> {
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(32),
                         child: PremiumCertificateViewer(
+                            languageCode: Localizations.localeOf(context).languageCode,
                           babyName: widget.babyName,
                           cert: widget.cert,
                           birthDate: widget.birthDate,
@@ -114,10 +118,10 @@ class _CertificatePreviewScreenState extends State<CertificatePreviewScreen> {
                   ),
                 ),
                 const SizedBox(height: 40),
-                
+
                 // Emotional Text
-                const Text(
-                  'Një moment i çmuar për t\'u ruajtur përgjithmonë.',
+                Text(
+                  _t('Një moment i çmuar për t\'u ruajtur përgjithmonë.', 'A precious moment to cherish forever.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 16,
@@ -127,14 +131,14 @@ class _CertificatePreviewScreenState extends State<CertificatePreviewScreen> {
                   ),
                 ),
                 const SizedBox(height: 40),
-                
+
                 // Actions
                 Row(
                   children: [
                     Expanded(
                       child: CertificateActionButton(
                         icon: Icons.download_rounded,
-                        label: 'RUAJ',
+                        label: _t('RUAJ', 'SAVE'),
                         onTap: () => _handleExport(true),
                       ),
                     ),
@@ -142,7 +146,7 @@ class _CertificatePreviewScreenState extends State<CertificatePreviewScreen> {
                     Expanded(
                       child: CertificateActionButton(
                         icon: Icons.share_rounded,
-                        label: 'SHPËRNDAJ',
+                        label: _t('SHPËRNDAJ', 'SHARE'),
                         onTap: () => _handleExport(false),
                       ),
                     ),
@@ -151,16 +155,16 @@ class _CertificatePreviewScreenState extends State<CertificatePreviewScreen> {
                 const SizedBox(height: 16),
                 CertificateActionButton(
                   icon: Icons.auto_awesome_rounded,
-                  label: 'KRIJO STORY PREMIUM ✨',
+                  label: _t('KRIJO STORY PREMIUM ✨', 'CREATE PREMIUM STORY ✨'),
                   isPrimary: true,
                   onTap: () {
                     String extraInfo = '';
                     if (widget.cert['type'] == 'birth') {
-                      extraInfo = 'Lindur më ${widget.birthDate} në orën ${widget.birthTime}, pesha ${widget.weight}, gjatësia ${widget.height}. ${widget.gender}';
+                      extraInfo = _t('Lindur më ${widget.birthDate} në orën ${widget.birthTime}, pesha ${widget.weight}, gjatësia ${widget.height}. ${widget.gender}', 'Born on ${widget.birthDate} at ${widget.birthTime}, weight ${widget.weight}, height ${widget.height}. ${widget.gender}');
                     } else if (widget.cert['type'] == 'tooth') {
-                      extraInfo = 'Dhëmbi i parë doli më ${widget.toothDate}. Mosha: ${widget.toothAge}. Mesazhi: ${widget.toothMessage}';
+                      extraInfo = _t('Dhëmbi i parë doli më ${widget.toothDate}. Mosha: ${widget.toothAge}. Mesazhi: ${widget.toothMessage}', 'The first tooth appeared on ${widget.toothDate}. Age: ${widget.toothAge}. Message: ${widget.toothMessage}');
                     }
-                    
+
                     Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -194,7 +198,7 @@ class _CertificatePreviewScreenState extends State<CertificatePreviewScreen> {
   Future<void> _handleExport(bool isSaveOnly) async {
     _adService.showRewardedAd(onRewardEarned: () async {
       if (!mounted) return;
-      
+
       setState(() => _isExporting = true);
 
       try {
@@ -208,6 +212,7 @@ class _CertificatePreviewScreenState extends State<CertificatePreviewScreen> {
             child: Material(
               type: MaterialType.transparency,
               child: PremiumCertificateViewer(
+                            languageCode: Localizations.localeOf(context).languageCode,
                 babyName: widget.babyName,
                 cert: widget.cert,
                 birthDate: widget.birthDate,
@@ -236,7 +241,7 @@ class _CertificatePreviewScreenState extends State<CertificatePreviewScreen> {
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: const Text('Certifikata u ruajt me sukses në galeri! ✨'),
+                    content: Text(_t('Certifikata u ruajt me sukses në galeri! ✨', 'Certificate saved to gallery successfully! ✨')) ,
                     backgroundColor: const Color(0xFF4CAF50),
                     behavior: SnackBarBehavior.floating,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -246,16 +251,16 @@ class _CertificatePreviewScreenState extends State<CertificatePreviewScreen> {
             } catch (galError) {
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Nuk u ruajt: Ju lutem jepni leje për galerine.')),
+                  SnackBar(content: Text(_t('Nuk u ruajt: Ju lutem jepni leje për galerinë.', 'Could not save: Please allow gallery access.'))) ,
                 );
               }
             }
           } else {
             final box = context.findRenderObject() as RenderBox?;
             await Share.shareXFiles(
-              [XFile(path)], 
-              text: 'Certifikata ime e arritjeve! 🎓 #ShtatzaniaIme',
-              subject: 'Certifikata e Arritjeve - ${widget.cert['title']}',
+              [XFile(path)],
+              text: _t('Certifikata ime e arritjeve! 🎓 #ShtatzaniaIme', 'My achievement certificate! 🎓 #ShtatzaniaIme'),
+              subject: _t('Certifikata e Arritjeve - ${widget.cert['title']}', 'Achievement Certificate - ${widget.cert['title']}'),
               sharePositionOrigin: box != null ? box.localToGlobal(Offset.zero) & box.size : null,
             );
           }
@@ -263,7 +268,7 @@ class _CertificatePreviewScreenState extends State<CertificatePreviewScreen> {
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Gabim teknik gjatë eksportimit.')),
+            SnackBar(content: Text(_t('Gabim teknik gjatë eksportimit.', 'A technical error occurred during export.'))),
           );
         }
       } finally {

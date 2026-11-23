@@ -3,6 +3,7 @@ import '../../../../theme/baby_theme.dart';
 import '../../../../widgets/premium_widgets.dart';
 import '../../domain/entities/pregnancy_memory.dart';
 import 'package:intl/intl.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class JourneyTimelineWidget extends StatelessWidget {
   final List<PregnancyMemory> memories;
@@ -77,6 +78,9 @@ class JourneyTimelineWidget extends StatelessWidget {
   }
 
   Widget _buildMemoryCard(BuildContext context, PregnancyMemory memory) {
+    final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).languageCode;
+
     return PremiumCard(
       padding: EdgeInsets.zero,
       child: Column(
@@ -113,10 +117,10 @@ class JourneyTimelineWidget extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Flexible(child: _buildTypeBadge(memory.type)),
+                    Flexible(child: _buildTypeBadge(context, memory.type)),
                     const SizedBox(width: 8),
                     Text(
-                      DateFormat('dd MMM yyyy', 'sq').format(memory.createdAt),
+                      DateFormat('dd MMM yyyy', locale).format(memory.createdAt),
                       style: const TextStyle(fontSize: 11, color: BabyTheme.textSecondary),
                     ),
                   ],
@@ -138,7 +142,8 @@ class JourneyTimelineWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildTypeBadge(MemoryType type) {
+  Widget _buildTypeBadge(BuildContext context, MemoryType type) {
+    final l10n = AppLocalizations.of(context)!;
     IconData icon;
     Color color;
     String label;
@@ -147,22 +152,22 @@ class JourneyTimelineWidget extends StatelessWidget {
       case MemoryType.photo:
         icon = Icons.camera_alt_rounded;
         color = Colors.blue;
-        label = 'Foto';
+        label = l10n.camera;
         break;
       case MemoryType.note:
         icon = Icons.edit_note_rounded;
         color = Colors.orange;
-        label = 'Shënim';
+        label = l10n.diary;
         break;
       case MemoryType.moment:
         icon = Icons.favorite_rounded;
         color = Colors.pink;
-        label = 'Moment';
+        label = l10n.memorySubTitle; // Fallback or specific key
         break;
       default:
         icon = Icons.star_rounded;
         color = Colors.purple;
-        label = 'Kujtim';
+        label = l10n.memoryBookTitle;
     }
 
     return Row(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 import '../../../../theme/baby_theme.dart';
 import '../../../../widgets/premium_widgets.dart';
 import '../controllers/nutrition_controller.dart';
@@ -24,8 +25,8 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
   static const kCardRadius = 28.0;
 
   final _foodController = TextEditingController();
-  String _selectedMeal = 'Dreka';
-  final List<String> _meals = ['Mëngjesi', 'Dreka', 'Darka', 'Snack'];
+  String _selectedMeal = 'Lunch';
+  final List<String> _meals = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
 
   @override
   void initState() {
@@ -36,7 +37,29 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
     }
   }
 
+  String _getMealLabel(String meal, AppLocalizations l10n) {
+    switch (meal.toLowerCase()) {
+      case 'breakfast':
+      case 'mëngjesi':
+        return l10n.breakfast;
+      case 'lunch':
+      case 'dreka':
+        return l10n.lunch;
+      case 'dinner':
+      case 'darka':
+        return l10n.dinner;
+      case 'snack':
+        return l10n.snack;
+      case 'water':
+      case 'ujë':
+        return l10n.water;
+      default:
+        return meal;
+    }
+  }
+
   void _showAddEntrySheet() {
+    final l10n = AppLocalizations.of(context)!;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -67,12 +90,12 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
                   ),
                 ),
                 const SizedBox(height: 32),
-                const Text(
-                  'Regjistrim i ri',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+                Text(
+                  l10n.newEntry,
+                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
                 ),
                 const SizedBox(height: 28),
-                _buildSheetLabel('LLOJI I VAKTIT'),
+                _buildSheetLabel(l10n.mealTypeLabel),
                 const SizedBox(height: 12),
                 Row(
                   children: _meals.map((m) => Expanded(
@@ -91,7 +114,7 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
                         ),
                         child: Center(
                           child: Text(
-                            m,
+                            _getMealLabel(m, l10n),
                             style: TextStyle(
                               color: _selectedMeal == m ? kWhite : kTextDark.withOpacity(0.7),
                               fontWeight: FontWeight.w800,
@@ -104,14 +127,14 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
                   )).toList(),
                 ),
                 const SizedBox(height: 32),
-                _buildSheetLabel('PËRSHKRIMI I USHQIMIT'),
+                _buildSheetLabel(l10n.foodDescriptionLabel),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _foodController,
                   maxLines: 3,
                   style: const TextStyle(fontWeight: FontWeight.w600, color: kTextDark),
                   decoration: InputDecoration(
-                    hintText: 'psh. Sallatë me pulë, mollë, etj...',
+                    hintText: l10n.foodDescriptionHint,
                     hintStyle: TextStyle(color: Colors.grey.shade400, fontWeight: FontWeight.w500),
                     filled: true,
                     fillColor: kBackground,
@@ -148,7 +171,7 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
                       elevation: 8,
                       shadowColor: kPrimary.withOpacity(0.3),
                     ),
-                    child: const Text('RUAJ NË DITAR', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1)),
+                    child: Text(l10n.saveToDiary, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1)),
                   ),
                 ),
               ],
@@ -168,6 +191,7 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Theme(
       data: Theme.of(context).copyWith(
         useMaterial3: true,
@@ -183,22 +207,22 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
             icon: const Icon(Icons.arrow_back_ios_new_rounded, color: kTextDark, size: 20),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
-            'Ditari Ushqimor',
-            style: TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 24, letterSpacing: -1.0),
+          title: Text(
+            l10n.foodDiaryTitle,
+            style: const TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 24, letterSpacing: -1.0),
           ),
           centerTitle: false,
         ),
         body: Consumer<NutritionController>(
           builder: (context, controller, child) {
             if (controller.entries.isEmpty) {
-              return _buildEmptyState();
+              return _buildEmptyState(l10n);
             }
 
             // Group entries by date
             Map<String, List<NutritionEntry>> grouped = {};
             for (var entry in controller.entries) {
-              String dateKey = DateFormat('dd MMMM, yyyy', 'sq').format(entry.createdAt);
+              String dateKey = DateFormat('dd MMMM, yyyy', l10n.localeName).format(entry.createdAt);
               if (!grouped.containsKey(dateKey)) grouped[dateKey] = [];
               grouped[dateKey]!.add(entry);
             }
@@ -210,7 +234,7 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
               itemBuilder: (context, index) {
                 String dateKey = grouped.keys.elementAt(index);
                 List<NutritionEntry> entries = grouped[dateKey]!;
-                return _buildDateGroup(dateKey, entries);
+                return _buildDateGroup(dateKey, entries, l10n);
               },
             );
           },
@@ -219,7 +243,7 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
           onPressed: _showAddEntrySheet,
           backgroundColor: kPrimary,
           elevation: 10,
-          label: const Text('REGJISTRO', style: TextStyle(fontWeight: FontWeight.w900, color: kWhite, letterSpacing: 1)),
+          label: Text(l10n.registerBtn, style: const TextStyle(fontWeight: FontWeight.w900, color: kWhite, letterSpacing: 1)),
           icon: const Icon(Icons.add_rounded, color: kWhite, size: 28),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
         ),
@@ -227,7 +251,7 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
     );
   }
 
-  Widget _buildDateGroup(String date, List<NutritionEntry> entries) {
+  Widget _buildDateGroup(String date, List<NutritionEntry> entries, AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -238,34 +262,31 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
             style: TextStyle(color: kTextDark.withOpacity(0.5), fontWeight: FontWeight.w900, fontSize: 12, letterSpacing: 1.2),
           ),
         ),
-        ...entries.map((e) => _buildEntryCard(e)),
+        ...entries.map((e) => _buildEntryCard(e, l10n)),
       ],
     );
   }
 
-  Widget _buildEntryCard(NutritionEntry entry) {
+  Widget _buildEntryCard(NutritionEntry entry, AppLocalizations l10n) {
     IconData icon;
     Color color;
-    switch (entry.mealType.toLowerCase()) {
-      case 'mëngjesi':
-        icon = Icons.wb_sunny_rounded;
-        color = const Color(0xFFFBC02D);
-        break;
-      case 'dreka':
-        icon = Icons.lunch_dining_rounded;
-        color = const Color(0xFF42A5F5);
-        break;
-      case 'darka':
-        icon = Icons.dark_mode_rounded;
-        color = const Color(0xFF7E57C2);
-        break;
-      case 'ujë':
-        icon = Icons.water_drop_rounded;
-        color = const Color(0xFF26C6DA);
-        break;
-      default:
-        icon = Icons.apple_rounded;
-        color = kPrimary;
+    final mealType = entry.mealType.toLowerCase();
+
+    if (mealType.contains('mëngjesi') || mealType == 'breakfast') {
+      icon = Icons.wb_sunny_rounded;
+      color = const Color(0xFFFBC02D);
+    } else if (mealType.contains('dreka') || mealType == 'lunch') {
+      icon = Icons.lunch_dining_rounded;
+      color = const Color(0xFF42A5F5);
+    } else if (mealType.contains('darka') || mealType == 'dinner') {
+      icon = Icons.dark_mode_rounded;
+      color = const Color(0xFF7E57C2);
+    } else if (mealType.contains('ujë') || mealType == 'water') {
+      icon = Icons.water_drop_rounded;
+      color = const Color(0xFF26C6DA);
+    } else {
+      icon = Icons.apple_rounded;
+      color = kPrimary;
     }
 
     return Container(
@@ -294,7 +315,7 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      entry.mealType.toUpperCase(),
+                      _getMealLabel(entry.mealType, l10n).toUpperCase(),
                       style: TextStyle(fontWeight: FontWeight.w900, color: color, fontSize: 11, letterSpacing: 1),
                     ),
                     Text(
@@ -305,7 +326,7 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  entry.waterIntake != null ? '${entry.waterIntake}L Ujë' : entry.foodItems.join(', '),
+                  entry.waterIntake != null ? '${entry.waterIntake}L ${l10n.water}' : entry.foodItems.join(', '),
                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: kTextDark, letterSpacing: -0.3),
                 ),
               ],
@@ -316,7 +337,7 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(AppLocalizations l10n) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(40),
@@ -329,15 +350,15 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
               child: const Icon(Icons.menu_book_rounded, size: 64, color: Color(0xFFF8DCE8)),
             ),
             const SizedBox(height: 32),
-            const Text(
-              'Ditari juaj është bosh',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+            Text(
+              l10n.foodDiaryEmptyTitle,
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
             ),
             const SizedBox(height: 12),
             Text(
-              'Filloni të regjistroni ushqimet e ditës për të ndjekur ecurinë tuaj.',
+              l10n.foodDiaryEmptySubtitle,
               textAlign: TextAlign.center,
-              style: TextStyle(color: kTextGrey, fontSize: 15, height: 1.5, fontWeight: FontWeight.w500),
+              style: const TextStyle(color: kTextGrey, fontSize: 15, height: 1.5, fontWeight: FontWeight.w500),
             ),
           ],
         ),

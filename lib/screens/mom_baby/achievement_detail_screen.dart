@@ -2,7 +2,6 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:screenshot/screenshot.dart';
 import 'package:share_plus/share_plus.dart';
@@ -19,6 +18,7 @@ import 'package:shtatzania_ime_new/features/baby_memory_book/presentation/screen
 
 class AchievementDetailScreen extends StatefulWidget {
   final String title;
+  final String originalTitle;
   final String description;
   final IconData icon;
   final bool isUnlocked;
@@ -30,6 +30,7 @@ class AchievementDetailScreen extends StatefulWidget {
   const AchievementDetailScreen({
     super.key,
     required this.title,
+    required this.originalTitle,
     required this.description,
     required this.icon,
     required this.isUnlocked,
@@ -49,6 +50,9 @@ class _AchievementDetailScreenState extends State<AchievementDetailScreen> {
   final ScreenshotController _screenshotController = ScreenshotController();
   late ConfettiController _confettiController;
   bool _isExporting = false;
+
+  bool get _english => Localizations.localeOf(context).languageCode == 'en';
+  String _t(String sq, String en) => _english ? en : sq;
 
   // Design System Colors
   static const kPrimary = Color(0xFFFF5F9E);
@@ -103,7 +107,7 @@ class _AchievementDetailScreenState extends State<AchievementDetailScreen> {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: const Text('Trofeu u ruajt në galeri! ✨'),
+                content: Text(_t('Trofeu u ruajt në galeri! ✨', 'Achievement saved to gallery! ✨')),
                 backgroundColor: const Color(0xFF4CAF50),
                 behavior: SnackBarBehavior.floating,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -113,15 +117,15 @@ class _AchievementDetailScreenState extends State<AchievementDetailScreen> {
         } else {
           final box = context.findRenderObject() as RenderBox?;
           await Share.shareXFiles(
-            [XFile(path)], 
-            text: 'Shikoni arritjen e re të bebit tim! 🎉 #ShtatzaniaIme',
+            [XFile(path)],
+            text: _t('Shikoni arritjen e re të bebit tim! 🎉 #ShtatzaniaIme', 'Look at my baby’s new milestone! 🎉 #ShtatzaniaIme'),
             sharePositionOrigin: box != null ? box.localToGlobal(Offset.zero) & box.size : null,
           );
         }
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gabim: ${e.toString()}')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${_t('Gabim', 'Error')}: ${e.toString()}')));
       }
     } finally {
       if (mounted) setState(() => _isExporting = false);
@@ -132,32 +136,32 @@ class _AchievementDetailScreenState extends State<AchievementDetailScreen> {
     // Find if entry already exists to get its ID
     final milestones = await _service.getMilestones().first;
     final existing = milestones.firstWhere(
-      (m) => m.title == widget.title,
-      orElse: () => MilestoneEntry(id: '', title: widget.title, category: widget.categoryId),
+          (m) => m.title == widget.originalTitle,
+      orElse: () => MilestoneEntry(id: '', title: widget.originalTitle, category: widget.categoryId),
     );
 
     final updated = MilestoneEntry(
       id: existing.id,
-      title: widget.title,
+      title: widget.originalTitle,
       category: widget.categoryId,
       isCompleted: val,
       date: val ? DateTime.now() : null,
       aiStory: existing.aiStory,
     );
-    
+
     if (existing.id.isEmpty) {
       await _service.addMilestone(updated);
     } else {
       await _service.updateMilestone(updated);
     }
-    
+
     if (val) {
       _confettiController.play();
       _adService.showInterstitialAd();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Urime! Arritja u zhbllokua! 🏆'),
+            content: Text(_t('Urime! Arritja u zhbllokua! 🏆', 'Congratulations! Achievement unlocked! 🏆')),
             backgroundColor: const Color(0xFF4CAF50),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -281,7 +285,7 @@ class _AchievementDetailScreenState extends State<AchievementDetailScreen> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  widget.isUnlocked ? "TROFE I FITUAR" : "AKOMA I KYÇUR",
+                  widget.isUnlocked ? _t('TROFE I FITUAR', 'ACHIEVEMENT UNLOCKED') : _t('AKOMA I KYÇUR', 'STILL LOCKED'),
                   style: GoogleFonts.inter(
                     fontSize: 12,
                     fontWeight: FontWeight.w900,
@@ -345,14 +349,14 @@ class _AchievementDetailScreenState extends State<AchievementDetailScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  widget.isUnlocked ? "Statusi: Arritur ✨" : "Statusi: Në Proces...",
+                  widget.isUnlocked ? _t('Statusi: Arritur ✨', 'Status: Achieved ✨') : _t('Statusi: Në Proces...', 'Status: In Progress...'),
                   style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: kTextDark),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  widget.isUnlocked 
-                    ? "Ky moment është ruajtur në koleksion." 
-                    : "Vazhdoni të ndiqni rritjen e bebit.",
+                  widget.isUnlocked
+                      ? _t('Ky moment është ruajtur në koleksion.', 'This milestone has been saved to your collection.')
+                      : _t('Vazhdoni të ndiqni rritjen e bebit.', 'Keep tracking your baby’s growth.'),
                   style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280), fontWeight: FontWeight.w500),
                 ),
               ],
@@ -380,18 +384,18 @@ class _AchievementDetailScreenState extends State<AchievementDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildDetailRow(Icons.category_rounded, "Kategoria", widget.category),
+          _buildDetailRow(Icons.category_rounded, _t('Kategoria', 'Category'), widget.category),
           const Divider(height: 40, color: Color(0xFFFFF7FA)),
           _buildDetailRow(
             Icons.calendar_today_rounded,
-            "Data e Fitores",
-            widget.unlockDate ?? "Në pritje...",
+            _t('Data e Fitores', 'Date Achieved'),
+            widget.unlockDate ?? _t('Në pritje...', 'Pending...'),
           ),
           const Divider(height: 40, color: Color(0xFFFFF7FA)),
           _buildDetailRow(
             Icons.auto_fix_high_rounded,
-            "Lloji i Trofeut",
-            "Ekskluziv Premium",
+            _t('Lloji i Trofeut', 'Achievement Type'),
+            _t('Ekskluziv Premium', 'Premium Exclusive'),
           ),
         ],
       ),
@@ -448,7 +452,7 @@ class _AchievementDetailScreenState extends State<AchievementDetailScreen> {
               context,
               MaterialPageRoute(
                 builder: (context) => StoryGeneratorScreen(
-                  title: widget.title,
+                  title: widget.originalTitle,
                   category: widget.categoryId,
                   babyName: "Bebi",
                   date: DateTime.now(),
@@ -457,7 +461,7 @@ class _AchievementDetailScreenState extends State<AchievementDetailScreen> {
             );
           },
           icon: Icons.auto_awesome_rounded,
-          label: 'KRIJO STORY PREMIUM ✨',
+          label: _t('KRIJO STORY PREMIUM ✨', 'CREATE PREMIUM STORY ✨'),
           isPrimary: true,
         ),
         const SizedBox(height: 16),
@@ -467,7 +471,7 @@ class _AchievementDetailScreenState extends State<AchievementDetailScreen> {
               child: _buildLuxuryButton(
                 onTap: () => _handleImageAction("Bebi", false),
                 icon: Icons.share_rounded,
-                label: 'SHPËRNDAJE',
+                label: _t('SHPËRNDAJE', 'SHARE'),
               ),
             ),
             const SizedBox(width: 12),
@@ -475,7 +479,7 @@ class _AchievementDetailScreenState extends State<AchievementDetailScreen> {
               child: _buildLuxuryButton(
                 onTap: () => _handleImageAction("Bebi", true),
                 icon: Icons.save_alt_rounded,
-                label: 'RUAJ',
+                label: _t('RUAJ', 'SAVE'),
               ),
             ),
           ],
@@ -489,7 +493,7 @@ class _AchievementDetailScreenState extends State<AchievementDetailScreen> {
             );
           },
           icon: Icons.book_rounded,
-          label: 'SHTO NË LIBRIN E KUJTIMEVE',
+          label: _t('SHTO NË LIBRIN E KUJTIMEVE', 'ADD TO MEMORY BOOK'),
         ),
       ],
     );

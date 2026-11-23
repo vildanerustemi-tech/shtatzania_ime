@@ -27,10 +27,47 @@ class _MilestoneCertificatesScreenState extends State<MilestoneCertificatesScree
   String _weight = '';
   String _height = '';
   String _gender = '';
-  
+
   String _toothDate = DateFormat('dd/MM/yyyy').format(DateTime.now());
   String _toothAge = '';
-  String _toothMessage = 'Dhëmbi i parë sapo u shfaq!';
+  String _toothMessage = '';
+
+  bool get _isAlbanian =>
+      Localizations.localeOf(context).languageCode == 'sq';
+
+  String _tr(String sq, String en) => _isAlbanian ? sq : en;
+
+  String _certificateTitle(int index) {
+    final sq = ['Certifikata e Lindjes', 'Dhëmbi i Parë', '1 Muaj', '3 Muaj', '6 Muaj', '1 Vit'];
+    final en = ['Birth Certificate', 'First Tooth', '1 Month', '3 Months', '6 Months', '1 Year'];
+    return _isAlbanian ? sq[index] : en[index];
+  }
+
+  String _certificateDescription(int index) {
+    final sq = [
+      'Mirë se erdhe në botë, vogëlush!',
+      'Një buzëqeshje e re po ndriçon!',
+      'Zbulimet e para dhe netët pa gjumë.',
+      'Buzëqeshjet që na ndriçojnë ditën.',
+      'Gjysmë viti plot gëzim dhe hapa të vegjël.',
+      'Ditëlindja e parë! Një vit plot dashuri.',
+    ];
+    final en = [
+      'Welcome to the world, little one!',
+      'A new smile is shining bright!',
+      'First discoveries and sleepless nights.',
+      'Smiles that brighten our days.',
+      'Half a year of joy and little milestones.',
+      'First birthday! A year full of love.',
+    ];
+    return _isAlbanian ? sq[index] : en[index];
+  }
+
+  Map<String, String> _localizedCertificate(int index) => {
+    ..._certificates[index],
+    'title': _certificateTitle(index),
+    'desc': _certificateDescription(index),
+  };
 
   final List<Map<String, String>> _certificates = const [
     {'title': 'Certifikata e Lindjes', 'desc': 'Mirë se erdhe në botë, vogëlush!', 'category': 'certificate', 'type': 'birth'},
@@ -49,58 +86,59 @@ class _MilestoneCertificatesScreenState extends State<MilestoneCertificatesScree
         colorScheme: ColorScheme.fromSeed(seedColor: kPrimary, primary: kPrimary),
       ),
       child: StreamBuilder<DocumentSnapshot>(
-        stream: FirebaseFirestore.instance.collection('users').doc(FirebaseAuth.instance.currentUser?.uid).snapshots(),
-        builder: (context, userSnapshot) {
-          String babyName = 'Bebi';
-          if (userSnapshot.hasData && userSnapshot.data!.exists) {
-            final data = userSnapshot.data!.data() as Map<String, dynamic>;
-            babyName = data['babyName'] ?? 'Bebi';
-          }
+          stream: FirebaseFirestore.instance.collection('users').doc(FirebaseAuth.instance.currentUser?.uid).snapshots(),
+          builder: (context, userSnapshot) {
+            String babyName = _tr('Bebi', 'Baby');
+            if (userSnapshot.hasData && userSnapshot.data!.exists) {
+              final data = userSnapshot.data!.data() as Map<String, dynamic>;
+              babyName = data['babyName'] ?? _tr('Bebi', 'Baby');
+            }
 
-          return Scaffold(
-            backgroundColor: kBackground,
-            body: CustomScrollView(
-              physics: const BouncingScrollPhysics(),
-              slivers: [
-                _buildAppBar(),
-                SliverToBoxAdapter(child: _buildGalleryHeader()),
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 40),
-                  sliver: SliverGrid(
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 20,
-                      mainAxisSpacing: 20,
-                      childAspectRatio: 0.68,
-                    ),
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final cert = _certificates[index];
-                        final heroTag = 'cert_hero_$index';
-                        return PremiumCertificateCard(
-                          title: cert['title']!,
-                          desc: cert['desc']!,
-                          type: cert['type'],
-                          heroTag: heroTag,
-                          onTap: () => _navigateToPreview(cert, babyName, heroTag),
-                          onShare: () => _navigateToPreview(cert, babyName, heroTag), // Quick action
-                        );
-                      },
-                      childCount: _certificates.length,
-                    ),
-                  ),
-                ),
-                if (_certificates.isEmpty)
-                  const SliverFillRemaining(
-                    child: PremiumEmptyState(
-                      title: 'Asnjë certifikatë ende',
-                      subtitle: 'Momentet më të bukura sapo kanë filluar ❤️',
+            return Scaffold(
+              backgroundColor: kBackground,
+              body: CustomScrollView(
+                physics: const BouncingScrollPhysics(),
+                slivers: [
+                  _buildAppBar(),
+                  SliverToBoxAdapter(child: _buildGalleryHeader()),
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 40),
+                    sliver: SliverGrid(
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 20,
+                        mainAxisSpacing: 20,
+                        mainAxisExtent: 310,
+                      ),
+                      delegate: SliverChildBuilderDelegate(
+                            (context, index) {
+                          final cert = _localizedCertificate(index);
+                          final heroTag = 'cert_hero_$index';
+                          return PremiumCertificateCard(
+                            title: cert['title']!,
+                            desc: cert['desc']!,
+                            type: cert['type'],
+                            heroTag: heroTag,
+                            onTap: () => _navigateToPreview(cert, babyName, heroTag),
+                            onShare: () => _navigateToPreview(cert, babyName, heroTag), // Quick action
+                          );
+                        },
+                        childCount: _certificates.length,
+                      ),
                     ),
                   ),
-              ],
-            ),
-          );
-        }
+                  if (_certificates.isEmpty)
+                    SliverFillRemaining(
+                      child: PremiumEmptyState(
+                        title: _tr('Asnjë certifikatë ende', 'No certificates yet'),
+                        subtitle: _tr('Momentet më të bukura sapo kanë filluar ❤️',
+                            'The most beautiful moments are just beginning ❤️'),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          }
       ),
     );
   }
@@ -124,9 +162,9 @@ class _MilestoneCertificatesScreenState extends State<MilestoneCertificatesScree
         ),
       ),
       flexibleSpace: FlexibleSpaceBar(
-        title: const Text(
-          'Koleksioni i Arritjeve',
-          style: TextStyle(
+        title: Text(
+          _tr('Koleksioni i Arritjeve', 'Milestone Collection'),
+          style: const TextStyle(
             color: kTextDark,
             fontWeight: FontWeight.w900,
             fontSize: 20,
@@ -154,14 +192,15 @@ class _MilestoneCertificatesScreenState extends State<MilestoneCertificatesScree
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Kujtimet e Arta',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark),
+          Text(
+            _tr('Kujtimet e Arta', 'Golden Memories'),
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark),
           ),
           const SizedBox(height: 6),
           Text(
-            'Shndërroni hapat e parë në certifikata të paharrueshme.',
-            style: TextStyle(fontSize: 15, color: kTextGrey, fontWeight: FontWeight.w500),
+            _tr('Shndërroni hapat e parë në certifikata të paharrueshme.',
+                'Turn first milestones into unforgettable certificates.'),
+            style: const TextStyle(fontSize: 15, color: kTextGrey, fontWeight: FontWeight.w500),
           ),
         ],
       ),
@@ -191,73 +230,81 @@ class _MilestoneCertificatesScreenState extends State<MilestoneCertificatesScree
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => StatefulBuilder(
-        builder: (context, setModalState) {
-          return Container(
-            decoration: const BoxDecoration(
-              color: kWhite,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(40)),
-            ),
-            padding: EdgeInsets.fromLTRB(24, 12, 24, MediaQuery.of(context).viewInsets.bottom + 32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(width: 40, height: 4, decoration: BoxDecoration(color: kTextGrey.withOpacity(0.2), borderRadius: BorderRadius.circular(10))),
-                const SizedBox(height: 32),
-                const Text('Përshtat Certifikatën', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark)),
-                const SizedBox(height: 24),
-                if (cert['type'] == 'birth') ...[
-                  _buildInputField('Data e Lindjes', _birthDate, (v) => setState(() => _birthDate = v)),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(child: _buildInputField('Ora', _birthTime, (v) => setState(() => _birthTime = v))),
-                      const SizedBox(width: 16),
-                      Expanded(child: _buildInputField('Pesha (kg)', _weight, (v) => setState(() => _weight = v))),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(child: _buildInputField('Gjatësia (cm)', _height, (v) => setState(() => _height = v))),
-                      const SizedBox(width: 16),
-                      Expanded(child: _buildInputField('Gjinia', _gender, (v) => setState(() => _gender = v))),
-                    ],
-                  ),
-                ] else if (cert['type'] == 'tooth') ...[
-                  _buildInputField('Data e Dhëmbit', _toothDate, (v) => setState(() => _toothDate = v)),
-                  const SizedBox(height: 16),
-                  _buildInputField('Mesazhi', _toothMessage, (v) => setState(() => _toothMessage = v)),
-                ],
-                const SizedBox(height: 32),
-                CertificateActionButton(
-                  icon: Icons.visibility_rounded,
-                  label: 'SHIKO PREVIEW',
-                  isPrimary: true,
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => CertificatePreviewScreen(
-                          cert: cert,
-                          babyName: babyName,
-                          heroTag: heroTag,
-                          birthDate: _birthDate,
-                          birthTime: _birthTime,
-                          weight: _weight,
-                          height: _height,
-                          gender: _gender,
-                          toothDate: _toothDate,
-                          toothMessage: _toothMessage,
-                        ),
-                      ),
-                    );
-                  },
+          builder: (context, setModalState) {
+            return SafeArea(
+              top: false,
+              child: Container(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * 0.9,
                 ),
-              ],
-            ),
-          );
-        }
+                decoration: const BoxDecoration(
+                  color: kWhite,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(40)),
+                ),
+                padding: EdgeInsets.fromLTRB(24, 12, 24, MediaQuery.of(context).viewInsets.bottom + 32),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(width: 40, height: 4, decoration: BoxDecoration(color: kTextGrey.withOpacity(0.2), borderRadius: BorderRadius.circular(10))),
+                      const SizedBox(height: 32),
+                      Text(_tr('Përshtat Certifikatën', 'Customize Certificate'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark)),
+                      const SizedBox(height: 24),
+                      if (cert['type'] == 'birth') ...[
+                        _buildInputField(_tr('Data e Lindjes', 'Birth Date'), _birthDate, (v) => setState(() => _birthDate = v)),
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            Expanded(child: _buildInputField(_tr('Ora', 'Time'), _birthTime, (v) => setState(() => _birthTime = v))),
+                            const SizedBox(width: 16),
+                            Expanded(child: _buildInputField(_tr('Pesha (kg)', 'Weight (kg)'), _weight, (v) => setState(() => _weight = v))),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            Expanded(child: _buildInputField(_tr('Gjatësia (cm)', 'Height (cm)'), _height, (v) => setState(() => _height = v))),
+                            const SizedBox(width: 16),
+                            Expanded(child: _buildInputField(_tr('Gjinia', 'Gender'), _gender, (v) => setState(() => _gender = v))),
+                          ],
+                        ),
+                      ] else if (cert['type'] == 'tooth') ...[
+                        _buildInputField(_tr('Data e Dhëmbit', 'Tooth Date'), _toothDate, (v) => setState(() => _toothDate = v)),
+                        const SizedBox(height: 16),
+                        _buildInputField(_tr('Mesazhi', 'Message'), _toothMessage.isEmpty ? _tr('Dhëmbi i parë sapo u shfaq!', 'The first tooth just appeared!') : _toothMessage, (v) => setState(() => _toothMessage = v)),
+                      ],
+                      const SizedBox(height: 32),
+                      CertificateActionButton(
+                        icon: Icons.visibility_rounded,
+                        label: _tr('SHIKO PREVIEW', 'VIEW PREVIEW'),
+                        isPrimary: true,
+                        onTap: () {
+                          Navigator.pop(context);
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => CertificatePreviewScreen(
+                                cert: cert,
+                                babyName: babyName,
+                                heroTag: heroTag,
+                                birthDate: _birthDate,
+                                birthTime: _birthTime,
+                                weight: _weight,
+                                height: _height,
+                                gender: _gender,
+                                toothDate: _toothDate,
+                                toothMessage: _toothMessage.isEmpty ? _tr('Dhëmbi i parë sapo u shfaq!', 'The first tooth just appeared!') : _toothMessage,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }
       ),
     );
   }

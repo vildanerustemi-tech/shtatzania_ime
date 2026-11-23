@@ -6,6 +6,7 @@ import 'package:shtatzania_ime_new/theme/baby_theme.dart';
 import 'package:shtatzania_ime_new/widgets/premium_widgets.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
 import 'package:shtatzania_ime_new/services/ad_service.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class DailyAICoachScreen extends StatefulWidget {
   final int week;
@@ -23,6 +24,7 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
   bool _isLoading = true;
   bool _isLoadingHistory = false;
   String? _error;
+  String? _lastLanguageCode;
 
   // Premium Design System
   static const kPrimary = Color(0xFFFF5F9E);
@@ -30,7 +32,7 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
   static const kWhite = Colors.white;
   static const kTextDark = Color(0xFF2D3142);
   static const kTextGrey = Color(0xFF6B7280);
-  
+
   // Wellness Accent Colors
   static const kSoftLavender = Color(0xFFF3E5F5);
   static const kLavender = Color(0xFF9C27B0);
@@ -40,13 +42,17 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
   static const kMint = Color(0xFF4CAF50);
   static const kSoftPeach = Color(0xFFFFF3E0);
   static const kPeach = Color(0xFFFF9800);
-  
+
   static const kCardRadius = 32.0;
 
   @override
-  void initState() {
-    super.initState();
-    _loadAllData();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final locale = Localizations.localeOf(context);
+    if (_lastLanguageCode != locale.languageCode) {
+      _lastLanguageCode = locale.languageCode;
+      _loadAllData();
+    }
   }
 
   Future<void> _loadAllData() async {
@@ -55,6 +61,9 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
   }
 
   Future<void> _loadTodayAdvice() async {
+    final l10n = AppLocalizations.of(context)!;
+    final String currentLanguage = Localizations.localeOf(context).languageCode;
+
     if (!mounted) return;
     setState(() {
       _isLoading = true;
@@ -62,7 +71,10 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
     });
 
     try {
-      final result = await _service.getTodayAdvice(widget.week);
+      final result = await _service.getTodayAdvice(
+        widget.week,
+        languageCode: currentLanguage,
+      );
       if (mounted) {
         setState(() {
           _advice = result;
@@ -72,7 +84,7 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = "Ndodhi një gabim gjatë ngarkimit të këshillës ditore.";
+          _error = l10n.errorLoadingDailyAdvice;
           _isLoading = false;
         });
       }
@@ -97,8 +109,9 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
 
   Future<void> _toggleFavorite() async {
     if (_advice == null) return;
+    final l10n = AppLocalizations.of(context)!;
     final newFavoriteStatus = !_advice!.isFavorite;
-    
+
     setState(() {
       _advice = _advice!.copyWith(isFavorite: newFavoriteStatus);
     });
@@ -111,7 +124,7 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
           _advice = _advice!.copyWith(isFavorite: !newFavoriteStatus);
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Dështoi përditësimi i të preferuarave.")),
+          SnackBar(content: Text(l10n.failedToUpdateFavorites)),
         );
       }
     }
@@ -138,9 +151,9 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
             SliverToBoxAdapter(
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 600),
-                child: _isLoading 
+                child: _isLoading
                   ? _buildShimmerState()
-                  : _error != null 
+                  : _error != null
                     ? _buildErrorState()
                     : _buildContent(),
               ),
@@ -156,6 +169,7 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
   }
 
   Widget _buildAppBar() {
+    final l10n = AppLocalizations.of(context)!;
     return SliverAppBar(
       expandedHeight: 240,
       pinned: true,
@@ -173,9 +187,9 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
       ),
       flexibleSpace: FlexibleSpaceBar(
         stretchModes: const [StretchMode.zoomBackground, StretchMode.blurBackground],
-        title: const Text(
-          "AI Coach",
-          style: TextStyle(
+        title: Text(
+          l10n.dailyAiCoachTitle,
+          style: const TextStyle(
             fontWeight: FontWeight.w900,
             color: kTextDark,
             fontSize: 20,
@@ -234,7 +248,7 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
                     borderRadius: BorderRadius.circular(100),
                   ),
                   child: Text(
-                    "JAVA ${widget.week}",
+                    l10n.weekLabel(widget.week).toUpperCase(),
                     style: const TextStyle(color: kPrimary, fontWeight: FontWeight.w900, fontSize: 11, letterSpacing: 1),
                   ),
                 ),
@@ -290,6 +304,7 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
   }
 
   Widget _buildErrorState() {
+    final l10n = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 80, horizontal: 40),
       child: Column(
@@ -318,7 +333,7 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
                 elevation: 10,
                 shadowColor: kPrimary.withOpacity(0.4),
               ),
-              child: const Text("PROVO PËRSËRI", style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1)),
+              child: Text(l10n.retry.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1)),
             ),
           ),
         ],
@@ -327,6 +342,7 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
   }
 
   Widget _buildContent() {
+    final l10n = AppLocalizations.of(context)!;
     if (_advice == null) return _buildEmptyState();
 
     return Padding(
@@ -336,39 +352,39 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
         children: [
           _buildMotivationalHero(),
           const SizedBox(height: 40),
-          _buildSectionLabel('KËSHILLAT PËR SOT'),
+          _buildSectionLabel(l10n.todayAdvice),
           const SizedBox(height: 20),
           _buildCoachSection(
-            "Zhvillimi i bebit",
+            l10n.babyDevelopmentTitle,
             _advice!.babyDevelopment,
             kSoftLavender,
             kLavender,
             Icons.child_care_rounded,
-            "Rritja",
+            l10n.growth,
           ),
           _buildCoachSection(
-            "Për nënën",
+            l10n.forMother,
             _advice!.motherTip,
             kSoftBlue,
             kBlue,
             Icons.pregnant_woman_rounded,
-            "Kujdesi",
+            l10n.care,
           ),
           _buildCoachSection(
-            "Ushqimi",
+            l10n.foodTitle,
             _advice!.foodRecommendation,
             kSoftMint,
             kMint,
             Icons.restaurant_rounded,
-            "Shëndeti",
+            l10n.health,
           ),
           _buildCoachSection(
-            "Aktiviteti",
+            l10n.activityTitle,
             _advice!.activityAdvice,
             kSoftPeach,
             kPeach,
             Icons.fitness_center_rounded,
-            "Energjia",
+            l10n.energy,
           ),
           const SizedBox(height: 40),
           _buildHealthDisclaimer(),
@@ -423,9 +439,9 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          Text(
+          const Text(
             "- Coach AI",
-            style: TextStyle(color: kWhite.withOpacity(0.7), fontWeight: FontWeight.w900, fontSize: 10, letterSpacing: 1),
+            style: TextStyle(color: kWhite, fontWeight: FontWeight.w900, fontSize: 10, letterSpacing: 1),
           ),
         ],
       ),
@@ -501,11 +517,12 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
   }
 
   Widget _buildHistorySection() {
+    final l10n = AppLocalizations.of(context)!;
     return SliverPadding(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
       sliver: SliverList(
         delegate: SliverChildListDelegate([
-          _buildSectionLabel('HISTORIKU I KËSHILLAVE'),
+          _buildSectionLabel(l10n.adviceHistory),
           const SizedBox(height: 24),
           ..._history.where((h) => h.id != _advice?.id).map((h) => _buildTimelineHistoryItem(h)),
         ]),
@@ -514,6 +531,7 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
   }
 
   Widget _buildTimelineHistoryItem(DailyCoachAdvice advice) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       margin: const EdgeInsets.only(bottom: 24),
       child: IntrinsicHeight(
@@ -557,14 +575,14 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          DateFormat('dd MMMM', 'sq').format(advice.date),
+                          DateFormat('dd MMMM', Localizations.localeOf(context).languageCode).format(advice.date),
                           style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: kTextDark),
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(color: kBackground, borderRadius: BorderRadius.circular(8)),
                           child: Text(
-                            "JAVA ${advice.pregnancyWeek}",
+                            l10n.weekLabel(advice.pregnancyWeek).toUpperCase(),
                             style: const TextStyle(color: kPrimary, fontWeight: FontWeight.w900, fontSize: 9),
                           ),
                         ),
@@ -575,14 +593,14 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
                       advice.motivationalMessage,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 14, color: kTextGrey, fontWeight: FontWeight.w600, height: 1.4),
+                      style: const TextStyle(fontSize: 14, color: kTextGrey, fontWeight: FontWeight.w600, height: 1.4),
                     ),
                     const SizedBox(height: 16),
                     GestureDetector(
                       onTap: () => _showHistoryDetails(advice),
                       child: Row(
                         children: [
-                          const Text("Lexo të plotë", style: TextStyle(color: kPrimary, fontWeight: FontWeight.w900, fontSize: 13)),
+                          Text(l10n.readFull, style: const TextStyle(color: kPrimary, fontWeight: FontWeight.w900, fontSize: 13)),
                           const SizedBox(width: 4),
                           const Icon(Icons.arrow_forward_ios_rounded, size: 12, color: kPrimary),
                         ],
@@ -599,6 +617,7 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
   }
 
   void _showHistoryDetails(DailyCoachAdvice advice) {
+    final l10n = AppLocalizations.of(context)!;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -628,27 +647,27 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              DateFormat('dd MMMM, yyyy', 'sq').format(advice.date),
+                              DateFormat('dd MMMM, yyyy', Localizations.localeOf(context).languageCode).format(advice.date),
                               style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark),
                             ),
                             Text(
-                              "Këshilla e kaluar",
-                              style: TextStyle(color: kPrimary, fontWeight: FontWeight.w800, fontSize: 14, letterSpacing: 0.5),
+                              l10n.pastAdvice,
+                              style: const TextStyle(color: kPrimary, fontWeight: FontWeight.w800, fontSize: 14, letterSpacing: 0.5),
                             ),
                           ],
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                           decoration: BoxDecoration(color: kPrimary, borderRadius: BorderRadius.circular(100)),
-                          child: Text("JAVA ${advice.pregnancyWeek}", style: const TextStyle(color: kWhite, fontWeight: FontWeight.w900, fontSize: 11)),
+                          child: Text(l10n.weekLabel(advice.pregnancyWeek).toUpperCase(), style: const TextStyle(color: kWhite, fontWeight: FontWeight.w900, fontSize: 11)),
                         ),
                       ],
                     ),
                     const SizedBox(height: 40),
-                    _buildCoachSection("Zhvillimi i bebit", advice.babyDevelopment, kSoftLavender, kLavender, Icons.child_care_rounded, "Analizë"),
-                    _buildCoachSection("Për nënën", advice.motherTip, kSoftBlue, kBlue, Icons.pregnant_woman_rounded, "Kujdesi"),
-                    _buildCoachSection("Ushqimi", advice.foodRecommendation, kSoftMint, kMint, Icons.restaurant_rounded, "Nutricioni"),
-                    _buildCoachSection("Aktiviteti", advice.activityAdvice, kSoftPeach, kPeach, Icons.fitness_center_rounded, "Lëvizja"),
+                    _buildCoachSection(l10n.babyDevelopmentTitle, advice.babyDevelopment, kSoftLavender, kLavender, Icons.child_care_rounded, l10n.analysis),
+                    _buildCoachSection(l10n.forMother, advice.motherTip, kSoftBlue, kBlue, Icons.pregnant_woman_rounded, l10n.care),
+                    _buildCoachSection(l10n.foodTitle, advice.foodRecommendation, kSoftMint, kMint, Icons.restaurant_rounded, l10n.nutritionTitle),
+                    _buildCoachSection(l10n.activityTitle, advice.activityAdvice, kSoftPeach, kPeach, Icons.fitness_center_rounded, l10n.movement),
                     const SizedBox(height: 40),
                   ],
                 ),
@@ -661,6 +680,7 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
   }
 
   Widget _buildEmptyState() {
+    final l10n = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 80, horizontal: 40),
       child: Column(
@@ -676,16 +696,16 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
             child: const Icon(Icons.psychology_alt_rounded, size: 80, color: Color(0xFFF8DCE8)),
           ),
           const SizedBox(height: 40),
-          const Text(
-            'Këshilla mungon',
+          Text(
+            l10n.adviceMissing,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
           ),
           const SizedBox(height: 12),
           Text(
-            'Lejoni AI të përgatisë këshillat e personalizuara për rrugëtimin tuaj.',
+            l10n.allowAiAdvice,
             textAlign: TextAlign.center,
-            style: TextStyle(color: kTextGrey, fontSize: 16, height: 1.5, fontWeight: FontWeight.w500),
+            style: const TextStyle(color: kTextGrey, fontSize: 16, height: 1.5, fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: 48),
           SizedBox(
@@ -700,7 +720,7 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
                 elevation: 8,
                 shadowColor: kPrimary.withOpacity(0.4),
               ),
-              child: const Text('GJENERO KËSHILLËN', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1.5)),
+              child: Text(l10n.generateAdvice, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1.5)),
             ),
           ),
         ],
@@ -709,6 +729,7 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
   }
 
   Widget _buildHealthDisclaimer() {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -724,13 +745,13 @@ class _DailyAICoachScreenState extends State<DailyAICoachScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'UDHËZIM PROFESIONAL',
-                  style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF1976D2), fontSize: 11, letterSpacing: 1.2),
+                Text(
+                  l10n.professionalGuidance,
+                  style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF1976D2), fontSize: 11, letterSpacing: 1.2),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'AI Coach ofron informacion vetëm për qëllime edukative. Gjithmonë konsultohuni me mjekun tuaj për çdo vendim mjekësor.',
+                  l10n.aiCoachDisclaimer,
                   style: TextStyle(fontSize: 13, height: 1.5, color: Colors.blue.shade900, fontWeight: FontWeight.w500),
                 ),
               ],

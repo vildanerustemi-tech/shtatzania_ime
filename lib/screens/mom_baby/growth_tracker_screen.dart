@@ -7,6 +7,7 @@ import 'package:shtatzania_ime_new/widgets/premium_widgets.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
 import 'package:intl/intl.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class GrowthTrackerScreen extends StatefulWidget {
   const GrowthTrackerScreen({super.key});
@@ -22,12 +23,13 @@ class _GrowthTrackerScreenState extends State<GrowthTrackerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Theme(
       data: BabyTheme.theme,
       child: Scaffold(
         backgroundColor: BabyTheme.background,
         appBar: AppBar(
-          title: const Text('Rritja e Bebes'),
+          title: Text(l10n.growthTrackerTitle),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded),
             onPressed: () => Navigator.pop(context),
@@ -40,7 +42,7 @@ class _GrowthTrackerScreenState extends State<GrowthTrackerScreen> {
               return const Center(child: CircularProgressIndicator());
             }
             final logs = snapshot.data ?? [];
-            
+
             return CustomScrollView(
               physics: const BouncingScrollPhysics(),
               slivers: [
@@ -51,17 +53,17 @@ class _GrowthTrackerScreenState extends State<GrowthTrackerScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         if (logs.isNotEmpty) ...[
-                          _buildPremiumHeader(logs.first),
+                          _buildPremiumHeader(logs.first, l10n),
                           const SizedBox(height: 32),
-                          _buildChartSection(logs),
+                          _buildChartSection(logs, l10n),
                           const SizedBox(height: 32),
                         ],
-                        const SectionHeader(title: 'Historia e Matjeve'),
+                        SectionHeader(title: l10n.growthHistory),
                         const SizedBox(height: 16),
                         if (logs.isEmpty)
-                          _buildEmptyState()
+                          _buildEmptyState(l10n)
                         else
-                          ...logs.map((log) => _buildGrowthLogTile(log)),
+                          ...logs.map((log) => _buildGrowthLogTile(log, l10n)),
                         const SizedBox(height: 24),
                         const BannerAdWidget(),
                         const SizedBox(height: 100),
@@ -76,19 +78,19 @@ class _GrowthTrackerScreenState extends State<GrowthTrackerScreen> {
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () => _showAddGrowthDialog(),
           backgroundColor: BabyTheme.primary,
-          label: const Text('Shto Matje', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          label: Text(l10n.addMeasurement, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
           icon: const Icon(Icons.add_rounded, color: Colors.white),
         ),
       ),
     );
   }
 
-  Widget _buildPremiumHeader(GrowthEntry last) {
+  Widget _buildPremiumHeader(GrowthEntry last, AppLocalizations l10n) {
     return Row(
       children: [
         Expanded(
           child: StatCard(
-            title: 'Pesha',
+            title: l10n.weight,
             value: last.weight.toString(),
             unit: 'kg',
             icon: Icons.monitor_weight_outlined,
@@ -98,7 +100,7 @@ class _GrowthTrackerScreenState extends State<GrowthTrackerScreen> {
         const SizedBox(width: 16),
         Expanded(
           child: StatCard(
-            title: 'Gjatësia',
+            title: l10n.height,
             value: last.height.toString(),
             unit: 'cm',
             icon: Icons.straighten_rounded,
@@ -109,16 +111,16 @@ class _GrowthTrackerScreenState extends State<GrowthTrackerScreen> {
     );
   }
 
-  Widget _buildChartSection(List<GrowthEntry> logs) {
+  Widget _buildChartSection(List<GrowthEntry> logs, AppLocalizations l10n) {
     return Column(
       children: [
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              _buildTab('Pesha', _selectedUnit == 'weight', () => setState(() => _selectedUnit = 'weight')),
+              _buildTab(l10n.weight, _selectedUnit == 'weight', () => setState(() => _selectedUnit = 'weight')),
               const SizedBox(width: 12),
-              _buildTab('Gjatësia', _selectedUnit == 'height', () => setState(() => _selectedUnit = 'height')),
+              _buildTab(l10n.height, _selectedUnit == 'height', () => setState(() => _selectedUnit = 'height')),
             ],
           ),
         ),
@@ -189,7 +191,7 @@ class _GrowthTrackerScreenState extends State<GrowthTrackerScreen> {
     );
   }
 
-  Widget _buildGrowthLogTile(GrowthEntry log) {
+  Widget _buildGrowthLogTile(GrowthEntry log, AppLocalizations l10n) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0),
       child: PremiumCard(
@@ -201,15 +203,15 @@ class _GrowthTrackerScreenState extends State<GrowthTrackerScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    DateFormat('dd MMMM yyyy').format(log.date),
+                    DateFormat('dd MMMM yyyy', Localizations.localeOf(context).toString()).format(log.date),
                     style: const TextStyle(fontWeight: FontWeight.w900, color: BabyTheme.textPrimary, fontSize: 15),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Matja e muajit',
-                    style: TextStyle(color: BabyTheme.textSecondary, fontSize: 12, fontWeight: FontWeight.w700),
+                    l10n.monthlyMeasurement,
+                    style: const TextStyle(color: BabyTheme.textSecondary, fontSize: 12, fontWeight: FontWeight.w700),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -220,11 +222,11 @@ class _GrowthTrackerScreenState extends State<GrowthTrackerScreen> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text('${log.weight} kg', 
+                Text('${log.weight} kg',
                   style: const TextStyle(fontWeight: FontWeight.w900, color: BabyTheme.primary, fontSize: 16),
                   maxLines: 1,
                 ),
-                Text('${log.height} cm', 
+                Text('${log.height} cm',
                   style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: BabyTheme.textSecondary),
                   maxLines: 1,
                 ),
@@ -236,20 +238,21 @@ class _GrowthTrackerScreenState extends State<GrowthTrackerScreen> {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(AppLocalizations l10n) {
     return Center(
       child: Column(
         children: [
           const SizedBox(height: 40),
           Icon(Icons.straighten_rounded, size: 80, color: Colors.grey.withOpacity(0.1)),
           const SizedBox(height: 16),
-          const Text('Nuk ka matje ende', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey)),
+          Text(l10n.noGrowthData, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.grey)),
         ],
       ),
     );
   }
 
   void _showAddGrowthDialog() {
+    final l10n = AppLocalizations.of(context)!;
     double weight = 3.5;
     double height = 50;
 
@@ -267,12 +270,12 @@ class _GrowthTrackerScreenState extends State<GrowthTrackerScreen> {
               children: [
                 Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2))),
                 const SizedBox(height: 24),
-                const Text('Shto Matje të Re', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                Text(l10n.addNewMeasurement, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 32),
-                
-                _buildValueSelector('Pesha (kg)', weight, (v) => setModalState(() => weight = v), 1, 20),
+
+                _buildValueSelector(l10n.weightKg, weight, (v) => setModalState(() => weight = v), 1, 20),
                 const SizedBox(height: 24),
-                _buildValueSelector('Gjatësia (cm)', height, (v) => setModalState(() => height = v), 30, 100),
+                _buildValueSelector(l10n.heightCm, height, (v) => setModalState(() => height = v), 30, 100),
 
                 const SizedBox(height: 48),
                 ElevatedButton(
@@ -286,7 +289,7 @@ class _GrowthTrackerScreenState extends State<GrowthTrackerScreen> {
                     minimumSize: const Size(double.infinity, 64),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                   ),
-                  child: const Text('Ruaj Matjen', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Colors.white)),
+                  child: Text(l10n.saveMeasurement, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Colors.white)),
                 ),
               ],
             ),

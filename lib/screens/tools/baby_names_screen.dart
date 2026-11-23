@@ -2,16 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
 import 'package:shtatzania_ime_new/services/ad_service.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class BabyNamesScreen extends StatelessWidget {
   const BabyNamesScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        title: const Text('Emra për bebe'),
+        title: Text(l10n.babyNames),
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
@@ -22,10 +25,10 @@ class BabyNamesScreen extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.all(24.0),
               children: [
-                _buildCategoryTitle('Emra për Vajza'),
+                _buildCategoryTitle(l10n.namesForGirls),
                 _buildNameList(['Amelia', 'Aria', 'Dua', 'Era', 'Hana', 'Lea', 'Luna', 'Rozafa']),
                 const SizedBox(height: 24),
-                _buildCategoryTitle('Emra për Djem'),
+                _buildCategoryTitle(l10n.namesForBoys),
                 _buildNameList(['Adan', 'Amar', 'Arian', 'Drin', 'Lekë', 'Noar', 'Roan', 'Zamir']),
                 const SizedBox(height: 20),
               ],

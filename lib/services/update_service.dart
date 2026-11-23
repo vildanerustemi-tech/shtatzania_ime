@@ -4,6 +4,7 @@ import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class UpdateService {
   static final UpdateService _instance = UpdateService._internal();
@@ -91,6 +92,7 @@ class UpdateService {
   }
 
   void _showUpdateDialog(BuildContext context, String url, {required bool isForce}) {
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       barrierDismissible: !isForce,
@@ -123,7 +125,7 @@ class UpdateService {
                 const SizedBox(height: 24),
                 // Title
                 Text(
-                  isForce ? 'Përditësim i Detyrueshëm' : 'Na ndihmoni të përmirësohemi ❤️',
+                  isForce ? l10n.mandatoryUpdate : l10n.helpUsImprove,
                   style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w900,
@@ -135,8 +137,8 @@ class UpdateService {
                 // Description
                 Text(
                   isForce
-                      ? 'Ju lutem përditësoni aplikacionin për të vazhduar përdorimin e tij me performancë maksimale.'
-                      : 'Kemi shtuar funksionalitete të reja dhe kemi përmirësuar përvojën tuaj. Dëshironi ta përditësoni tani?',
+                      ? l10n.mandatoryUpdateDesc
+                      : l10n.optionalUpdateDesc,
                   style: TextStyle(
                     fontSize: 14,
                     color: Colors.grey.shade600,
@@ -154,9 +156,9 @@ class UpdateService {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                     elevation: 0,
                   ),
-                  child: const Text(
-                    'PËRDITËSO TANI',
-                    style: TextStyle(
+                  child: Text(
+                    l10n.updateNow,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 1.2,
@@ -168,7 +170,7 @@ class UpdateService {
                   TextButton(
                     onPressed: () => Navigator.pop(context),
                     child: Text(
-                      'MË VONË',
+                      l10n.later,
                       style: TextStyle(
                         color: Colors.grey.shade400,
                         fontWeight: FontWeight.bold,

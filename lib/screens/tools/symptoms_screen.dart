@@ -2,16 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
 import 'package:shtatzania_ime_new/services/ad_service.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class SymptomsScreen extends StatelessWidget {
   const SymptomsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        title: const Text('Simptomat'),
+        title: Text(l10n.symptoms),
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
@@ -24,9 +26,21 @@ class SymptomsScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildSymptomCard('Të përziera', 'Shfaqen zakonisht në mëngjes gjatë tremujorit të parë.', Icons.sick_outlined),
-                  _buildSymptomCard('Lodhje', 'Trupi juaj punon shumë për të rritur beben.', Icons.battery_alert_rounded),
-                  _buildSymptomCard('Dhimbje shpine', 'Ndodh për shkak të ndryshimit të peshës dhe posturës.', Icons.accessibility_new_rounded),
+                  _buildSymptomCard(
+                    l10n.symptomsNauseaTitle,
+                    l10n.symptomsNauseaDesc,
+                    Icons.sick_outlined,
+                  ),
+                  _buildSymptomCard(
+                    l10n.symptomsFatigueTitle,
+                    l10n.symptomsFatigueDesc,
+                    Icons.battery_alert_rounded,
+                  ),
+                  _buildSymptomCard(
+                    l10n.symptomsBackPainTitle,
+                    l10n.symptomsBackPainDesc,
+                    Icons.accessibility_new_rounded,
+                  ),
                   const SizedBox(height: 20),
                 ],
               ),

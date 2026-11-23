@@ -22,7 +22,8 @@ class AchievementBadge extends StatefulWidget {
   State<AchievementBadge> createState() => _AchievementBadgeState();
 }
 
-class _AchievementBadgeState extends State<AchievementBadge> with SingleTickerProviderStateMixin {
+class _AchievementBadgeState extends State<AchievementBadge>
+    with SingleTickerProviderStateMixin {
   late AnimationController _pulseController;
 
   @override
@@ -62,12 +63,16 @@ class _AchievementBadgeState extends State<AchievementBadge> with SingleTickerPr
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFFD4AF37).withOpacity(0.2 * (1 - _pulseController.value)),
+                        color: const Color(
+                          0xFFD4AF37,
+                        ).withOpacity(0.2 * (1 - _pulseController.value)),
                         blurRadius: 40,
                         spreadRadius: 15,
                       ),
                       BoxShadow(
-                        color: widget.color.withOpacity(0.15 * _pulseController.value),
+                        color: widget.color.withOpacity(
+                          0.15 * _pulseController.value,
+                        ),
                         blurRadius: 30,
                         spreadRadius: 5,
                       ),
@@ -135,7 +140,9 @@ class _AchievementBadgeState extends State<AchievementBadge> with SingleTickerPr
                 height: widget.size,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: widget.isUnlocked ? Colors.white : Colors.grey.shade100,
+                  color: widget.isUnlocked
+                      ? Colors.white
+                      : Colors.grey.shade100,
                   gradient: widget.isUnlocked
                       ? LinearGradient(
                           colors: [widget.color, widget.color.withOpacity(0.8)],
@@ -167,12 +174,14 @@ class _AchievementBadgeState extends State<AchievementBadge> with SingleTickerPr
                             ),
                           ),
                         ),
-                      
+
                       // Badge Icon
                       Icon(
                         widget.icon,
                         size: widget.size * 0.5,
-                        color: widget.isUnlocked ? Colors.white : Colors.grey.shade400,
+                        color: widget.isUnlocked
+                            ? Colors.white
+                            : Colors.grey.shade400,
                       ),
                     ],
                   ),
@@ -184,7 +193,10 @@ class _AchievementBadgeState extends State<AchievementBadge> with SingleTickerPr
                 Positioned(
                   bottom: -widget.size * 0.08,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         colors: [Color(0xFFD4AF37), Color(0xFFC5A028)],
@@ -193,17 +205,29 @@ class _AchievementBadgeState extends State<AchievementBadge> with SingleTickerPr
                       ),
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
-                        BoxShadow(color: Colors.black.withOpacity(0.3), blurRadius: 8, offset: const Offset(0, 4)),
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.3),
+                          blurRadius: 8,
+                          offset: const Offset(0, 4),
+                        ),
                       ],
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: const [
-                        Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 14),
+                        Icon(
+                          Icons.auto_awesome_rounded,
+                          color: Colors.white,
+                          size: 14,
+                        ),
                         SizedBox(width: 4),
                         Icon(Icons.star_rounded, color: Colors.white, size: 16),
                         SizedBox(width: 4),
-                        Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 14),
+                        Icon(
+                          Icons.auto_awesome_rounded,
+                          color: Colors.white,
+                          size: 14,
+                        ),
                       ],
                     ),
                   ),
@@ -245,7 +269,7 @@ class PremiumAchievementCard extends StatefulWidget {
   final IconData icon;
   final bool isUnlocked;
   final String? unlockDate;
-  final double progress; 
+  final double progress;
   final VoidCallback onTap;
   final String heroTag;
 
@@ -265,7 +289,8 @@ class PremiumAchievementCard extends StatefulWidget {
   State<PremiumAchievementCard> createState() => _PremiumAchievementCardState();
 }
 
-class _PremiumAchievementCardState extends State<PremiumAchievementCard> with SingleTickerProviderStateMixin {
+class _PremiumAchievementCardState extends State<PremiumAchievementCard>
+    with SingleTickerProviderStateMixin {
   late AnimationController _cardController;
 
   @override
@@ -302,16 +327,16 @@ class _PremiumAchievementCardState extends State<PremiumAchievementCard> with Si
             borderRadius: BorderRadius.circular(32),
             boxShadow: [
               BoxShadow(
-                color: widget.isUnlocked 
-                    ? const Color(0xFFFF5F9E).withOpacity(0.12) 
+                color: widget.isUnlocked
+                    ? const Color(0xFFFF5F9E).withOpacity(0.12)
                     : Colors.black.withOpacity(0.04),
                 blurRadius: 30,
                 offset: const Offset(0, 15),
               ),
             ],
             border: Border.all(
-              color: widget.isUnlocked 
-                  ? const Color(0xFFD4AF37).withOpacity(0.1) 
+              color: widget.isUnlocked
+                  ? const Color(0xFFD4AF37).withOpacity(0.1)
                   : Colors.transparent,
               width: 1.5,
             ),
@@ -336,13 +361,17 @@ class _PremiumAchievementCardState extends State<PremiumAchievementCard> with Si
                         style: GoogleFonts.inter(
                           fontSize: 18,
                           fontWeight: FontWeight.w900,
-                          color: widget.isUnlocked ? const Color(0xFF2D3142) : const Color(0xFF2D3142).withOpacity(0.4),
+                          color: widget.isUnlocked
+                              ? const Color(0xFF2D3142)
+                              : const Color(0xFF2D3142).withOpacity(0.4),
                           letterSpacing: -0.4,
                         ),
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        widget.isUnlocked ? widget.description : "Vazhdoni t\u0027i qëndroni afër bebit për këtë moment ❤️",
+                        widget.isUnlocked
+                            ? widget.description
+                            : "Vazhdoni t\u0027i qëndroni afër bebit për këtë moment ❤️",
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.inter(
@@ -355,16 +384,25 @@ class _PremiumAchievementCardState extends State<PremiumAchievementCard> with Si
                       const SizedBox(height: 14),
                       if (widget.isUnlocked && widget.unlockDate != null)
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
                           decoration: BoxDecoration(
                             color: const Color(0xFFD4AF37).withOpacity(0.1),
                             borderRadius: BorderRadius.circular(100),
-                            border: Border.all(color: const Color(0xFFD4AF37).withOpacity(0.3)),
+                            border: Border.all(
+                              color: const Color(0xFFD4AF37).withOpacity(0.3),
+                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.verified_rounded, size: 14, color: Color(0xFFD4AF37)),
+                              const Icon(
+                                Icons.verified_rounded,
+                                size: 14,
+                                color: Color(0xFFD4AF37),
+                              ),
                               const SizedBox(width: 6),
                               Text(
                                 "MË ${widget.unlockDate}",
@@ -394,7 +432,10 @@ class _PremiumAchievementCardState extends State<PremiumAchievementCard> with Si
                                   child: Container(
                                     decoration: BoxDecoration(
                                       gradient: LinearGradient(
-                                        colors: [Colors.grey.shade300, Colors.grey.shade400],
+                                        colors: [
+                                          Colors.grey.shade300,
+                                          Colors.grey.shade400,
+                                        ],
                                       ),
                                       borderRadius: BorderRadius.circular(10),
                                     ),
@@ -479,7 +520,9 @@ class AchievementProgressCard extends StatelessWidget {
                     child: CircularProgressIndicator(
                       value: 1.0,
                       strokeWidth: 12,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white.withOpacity(0.2)),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        Colors.white.withOpacity(0.2),
+                      ),
                     ),
                   ),
                   SizedBox(
@@ -494,7 +537,9 @@ class AchievementProgressCard extends StatelessWidget {
                           value: value,
                           strokeWidth: 12,
                           strokeCap: StrokeCap.round,
-                          valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            Colors.white,
+                          ),
                         );
                       },
                     ),
@@ -514,8 +559,10 @@ class AchievementProgressCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      "Rrugëtimi i Bebit",
+                    Text(
+                      (Localizations.localeOf(context).languageCode == "en"
+                          ? "Baby's Journey"
+                          : "Rrugëtimi i Bebit"),
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w900,
@@ -525,7 +572,9 @@ class AchievementProgressCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      "$completed nga $total momente t\u0027arritura",
+                      (Localizations.localeOf(context).languageCode == "en"
+                          ? "$completed of $total milestones achieved"
+                          : "$completed nga $total momente t\u0027arritura"),
                       style: TextStyle(
                         fontSize: 15,
                         color: Colors.white.withOpacity(0.9),
@@ -534,18 +583,28 @@ class AchievementProgressCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 20),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withOpacity(0.2),
                         borderRadius: BorderRadius.circular(100),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
-                        children: const [
-                          Icon(Icons.stars_rounded, color: Colors.white, size: 18),
+                        children: [
+                          const Icon(
+                            Icons.stars_rounded,
+                            color: Colors.white,
+                            size: 18,
+                          ),
                           SizedBox(width: 8),
                           Text(
-                            "EKSPLORUES PREMIUM",
+                            (Localizations.localeOf(context).languageCode ==
+                                    "en"
+                                ? "PREMIUM EXPLORER"
+                                : "EKSPLORUES PREMIUM"),
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 10,
@@ -607,7 +666,9 @@ class AchievementCategoryChip extends StatelessWidget {
                   ),
                 ],
           border: Border.all(
-            color: isSelected ? const Color(0xFFFF5F9E) : Colors.black.withOpacity(0.08),
+            color: isSelected
+                ? const Color(0xFFFF5F9E)
+                : Colors.black.withOpacity(0.08),
             width: 1.5,
           ),
         ),
@@ -666,7 +727,11 @@ class PremiumEmptyState extends StatelessWidget {
                   ),
                 ],
               ),
-              child: const Icon(Icons.emoji_events_outlined, size: 100, color: Color(0xFFFFB7D2)),
+              child: const Icon(
+                Icons.emoji_events_outlined,
+                size: 100,
+                color: Color(0xFFFFB7D2),
+              ),
             ),
             const SizedBox(height: 56),
             Text(
@@ -727,9 +792,23 @@ class AchievementShimmer extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Container(width: 160, height: 18, decoration: BoxDecoration(color: const Color(0xFFFFF7FA), borderRadius: BorderRadius.circular(8))),
+                  Container(
+                    width: 160,
+                    height: 18,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF7FA),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
                   const SizedBox(height: 14),
-                  Container(width: 220, height: 12, decoration: BoxDecoration(color: const Color(0xFFFFF7FA), borderRadius: BorderRadius.circular(6))),
+                  Container(
+                    width: 220,
+                    height: 12,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF7FA),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                  ),
                 ],
               ),
             ),

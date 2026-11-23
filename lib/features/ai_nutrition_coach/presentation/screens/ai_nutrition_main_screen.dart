@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 import '../../../../theme/baby_theme.dart';
 import '../../../../widgets/premium_widgets.dart';
 import '../controllers/nutrition_controller.dart';
@@ -40,6 +41,7 @@ class _AINutritionMainScreenState extends State<AINutritionMainScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Theme(
       data: Theme.of(context).copyWith(
         useMaterial3: true,
@@ -59,30 +61,30 @@ class _AINutritionMainScreenState extends State<AINutritionMainScreen> {
             }
 
             if (controller.profile == null) {
-              return _buildSetupPrompt();
+              return _buildSetupPrompt(l10n);
             }
 
             return CustomScrollView(
               physics: const BouncingScrollPhysics(),
               slivers: [
-                _buildSliverAppBar(),
+                _buildSliverAppBar(l10n),
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(20, 10, 20, 40),
                   sliver: SliverList(
                     delegate: SliverChildListDelegate([
-                      _buildWelcomeHeader(),
+                      _buildWelcomeHeader(l10n),
                       const SizedBox(height: 32),
-                      _buildMainHeroCard(),
+                      _buildMainHeroCard(l10n),
                       const SizedBox(height: 40),
-                      _buildSectionHeader('Veglat Nutricionale'),
+                      _buildSectionHeader(l10n.nutritionTools),
                       const SizedBox(height: 20),
-                      _buildToolsGrid(),
+                      _buildToolsGrid(l10n),
                       const SizedBox(height: 40),
-                      _buildSectionHeader('Edukim & Këshilla'),
+                      _buildSectionHeader(l10n.educationAndTips),
                       const SizedBox(height: 20),
-                      _buildGuideCard(),
+                      _buildGuideCard(l10n),
                       const SizedBox(height: 40),
-                      _buildHealthDisclaimer(),
+                      _buildHealthDisclaimer(l10n),
                       const SizedBox(height: 60),
                     ]),
                   ),
@@ -96,7 +98,7 @@ class _AINutritionMainScreenState extends State<AINutritionMainScreen> {
     );
   }
 
-  Widget _buildSliverAppBar() {
+  Widget _buildSliverAppBar(AppLocalizations l10n) {
     return SliverAppBar(
       expandedHeight: 0,
       floating: true,
@@ -104,9 +106,9 @@ class _AINutritionMainScreenState extends State<AINutritionMainScreen> {
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      title: const Text(
-        'AI Kitchen',
-        style: TextStyle(
+      title: Text(
+        l10n.aiKitchen,
+        style: const TextStyle(
           color: kTextDark,
           fontWeight: FontWeight.w900,
           fontSize: 28,
@@ -149,12 +151,12 @@ class _AINutritionMainScreenState extends State<AINutritionMainScreen> {
     );
   }
 
-  Widget _buildWelcomeHeader() {
+  Widget _buildWelcomeHeader(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Mirë se erdhe',
+          l10n.welcome,
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w700,
@@ -163,9 +165,9 @@ class _AINutritionMainScreenState extends State<AINutritionMainScreen> {
           ),
         ),
         const SizedBox(height: 4),
-        const Text(
-          'Kujdesi për veten fillon këtu',
-          style: TextStyle(
+        Text(
+          l10n.selfCareStartsHere,
+          style: const TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.w900,
             color: kTextDark,
@@ -176,7 +178,7 @@ class _AINutritionMainScreenState extends State<AINutritionMainScreen> {
     );
   }
 
-  Widget _buildMainHeroCard() {
+  Widget _buildMainHeroCard(AppLocalizations l10n) {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(kCardRadius),
@@ -212,19 +214,19 @@ class _AINutritionMainScreenState extends State<AINutritionMainScreen> {
                           color: kWhite.withOpacity(0.2),
                           borderRadius: BorderRadius.circular(100),
                         ),
-                        child: const Text(
-                          'E RE',
-                          style: TextStyle(color: kWhite, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1),
+                        child: Text(
+                          l10n.newLabel.toUpperCase(),
+                          style: const TextStyle(color: kWhite, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1),
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
-                        'Plani im i sotëm',
-                        style: TextStyle(color: kWhite, fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: -0.5),
+                      Text(
+                        l10n.myTodayPlan,
+                        style: const TextStyle(color: kWhite, fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: -0.5),
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'AI gjeneron menunë perfekte për fazën tuaj të shtatzënisë.',
+                        l10n.aiMenuGenerationDesc,
                         style: TextStyle(color: kWhite.withOpacity(0.9), fontSize: 14, fontWeight: FontWeight.w500, height: 1.4),
                       ),
                     ],
@@ -259,7 +261,7 @@ class _AINutritionMainScreenState extends State<AINutritionMainScreen> {
     );
   }
 
-  Widget _buildToolsGrid() {
+  Widget _buildToolsGrid(AppLocalizations l10n) {
     return GridView.count(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -269,29 +271,29 @@ class _AINutritionMainScreenState extends State<AINutritionMainScreen> {
       childAspectRatio: 0.95,
       children: [
         _buildPremiumToolCard(
-          'Skano Ushqimin',
-          'Analizë AI',
+          l10n.scanFood,
+          l10n.aiAnalysis,
           Icons.qr_code_scanner_rounded,
           const Color(0xFF5C6BC0),
           () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FoodScannerScreen())),
         ),
         _buildPremiumToolCard(
-          'Receta AI',
-          'Gatuaj shëndetshëm',
+          l10n.aiRecipes,
+          l10n.cookHealthy,
           Icons.restaurant_menu_rounded,
           const Color(0xFFFFA726),
           () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AIRecpeGeneratorScreen())),
         ),
         _buildPremiumToolCard(
-          'Ditari',
-          'Historia ime',
+          l10n.diary,
+          l10n.myHistory,
           Icons.auto_stories_rounded,
           const Color(0xFF66BB6A),
           () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FoodDiaryScreen())),
         ),
         _buildPremiumToolCard(
-          'Hidratimi',
-          'Gjurmo ujin',
+          l10n.hydration,
+          l10n.trackWater,
           Icons.water_drop_rounded,
           const Color(0xFF26C6DA),
           () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WaterTrackerScreen())),
@@ -349,7 +351,7 @@ class _AINutritionMainScreenState extends State<AINutritionMainScreen> {
     );
   }
 
-  Widget _buildGuideCard() {
+  Widget _buildGuideCard(AppLocalizations l10n) {
     return Container(
       decoration: BoxDecoration(
         color: kWhite,
@@ -381,18 +383,18 @@ class _AINutritionMainScreenState extends State<AINutritionMainScreen> {
                   child: const Icon(Icons.menu_book_rounded, color: kPrimary, size: 30),
                 ),
                 const SizedBox(width: 20),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Udhëzuesi Nutricional',
-                        style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: kTextDark),
+                        l10n.nutritionGuide,
+                        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: kTextDark),
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 4),
                       Text(
-                        'Këshilla profesionale për çdo javë',
-                        style: TextStyle(fontWeight: FontWeight.w500, fontSize: 13, color: kTextGrey),
+                        l10n.professionalWeeklyTips,
+                        style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13, color: kTextGrey),
                       ),
                     ],
                   ),
@@ -406,7 +408,7 @@ class _AINutritionMainScreenState extends State<AINutritionMainScreen> {
     );
   }
 
-  Widget _buildHealthDisclaimer() {
+  Widget _buildHealthDisclaimer(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -422,13 +424,13 @@ class _AINutritionMainScreenState extends State<AINutritionMainScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'UDHËZIM EDUKATIV',
-                  style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF1976D2), fontSize: 12, letterSpacing: 1),
+                Text(
+                  l10n.educationalGuidance,
+                  style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF1976D2), fontSize: 12, letterSpacing: 1),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Këshillat e AI janë vetëm për qëllime edukative. Konsultohuni me mjekun tuaj për çdo ndryshim në dietë.',
+                  l10n.aiNutritionDisclaimer,
                   style: TextStyle(fontSize: 13, height: 1.5, color: Colors.blue.shade900, fontWeight: FontWeight.w500),
                 ),
               ],
@@ -439,7 +441,7 @@ class _AINutritionMainScreenState extends State<AINutritionMainScreen> {
     );
   }
 
-  Widget _buildSetupPrompt() {
+  Widget _buildSetupPrompt(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       decoration: const BoxDecoration(color: kBackground),
@@ -462,16 +464,16 @@ class _AINutritionMainScreenState extends State<AINutritionMainScreen> {
                 child: const Icon(Icons.restaurant_rounded, size: 60, color: kPrimary),
               ),
               const SizedBox(height: 40),
-              const Text(
-                'Personalizoni ushqimin',
-                style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+              Text(
+                l10n.personalizeNutrition,
+                style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
               Text(
-                'Plotësoni profilin tuaj nutricional për të marrë këshilla të personalizuara nga AI ynë inteligjent.',
+                l10n.completeNutritionProfileDesc,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: kTextGrey, fontSize: 16, height: 1.5, fontWeight: FontWeight.w500),
+                style: const TextStyle(color: kTextGrey, fontSize: 16, height: 1.5, fontWeight: FontWeight.w500),
               ),
               const SizedBox(height: 48),
               SizedBox(
@@ -489,9 +491,9 @@ class _AINutritionMainScreenState extends State<AINutritionMainScreen> {
                     shadowColor: kPrimary.withOpacity(0.4),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
                   ),
-                  child: const Text(
-                    'FILLONI TANI',
-                    style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1),
+                  child: Text(
+                    l10n.startNowCaps,
+                    style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1),
                   ),
                 ),
               ),

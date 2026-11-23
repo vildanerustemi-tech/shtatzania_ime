@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/generated/app_localizations.dart';
 
 class FavoritesScreen extends StatelessWidget {
   const FavoritesScreen({super.key});
@@ -7,7 +8,7 @@ class FavoritesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Të Preferuarat'),
+        title: Text(AppLocalizations.of(context)!.profileFavorites),
       ),
       body: Center(
         child: Column(
@@ -20,7 +21,9 @@ class FavoritesScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'Nuk keni asnjë artikull të ruajtur',
+              (AppLocalizations.of(context)!.localeName == 'en'
+                  ? 'No saved items yet'
+                  : 'Nuk keni asnjë artikull të ruajtur'),
               style: TextStyle(
                 fontSize: 18,
                 color: Colors.grey[600],
@@ -28,10 +31,12 @@ class FavoritesScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(horizontal: 40),
               child: Text(
-                'Artikujt dhe këshillat që pëlqeni do të shfaqen këtu.',
+                (AppLocalizations.of(context)!.localeName == 'en'
+                    ? 'Your saved articles and tips will appear here.'
+                    : 'Artikujt dhe këshillat që pëlqeni do të shfaqen këtu.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.grey),
               ),
@@ -40,9 +45,16 @@ class FavoritesScreen extends StatelessWidget {
             ElevatedButton(
               onPressed: () => Navigator.pop(context),
               style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 32,
+                  vertical: 12,
+                ),
               ),
-              child: const Text('Eksploro'),
+              child: Text(
+                AppLocalizations.of(context)!.localeName == 'en'
+                    ? 'Explore'
+                    : 'Eksploro',
+              ),
             ),
           ],
         ),

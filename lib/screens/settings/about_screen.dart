@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Rreth aplikacionit'),
+        title: Text(l10n.aboutTitle),
         centerTitle: true,
       ),
       body: SingleChildScrollView(
@@ -32,9 +34,9 @@ class AboutScreen extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               // App Name
-              const Text(
-                'Shtatzania Ime',
-                style: TextStyle(
+              Text(
+                l10n.appName,
+                style: const TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
                 ),
@@ -42,7 +44,7 @@ class AboutScreen extends StatelessWidget {
               const SizedBox(height: 8),
               // Version
               Text(
-                'Versioni 1.0.0',
+                l10n.settingsAppVersion('1.0.0'),
                 style: TextStyle(
                   fontSize: 16,
                   color: Colors.grey[600],
@@ -51,16 +53,16 @@ class AboutScreen extends StatelessWidget {
               const SizedBox(height: 40),
               // Description
               _buildDescriptionText(
-                'Ky aplikacion është krijuar për të ndihmuar nënat gjatë shtatzanisë me informacione javore, kujtesa, galeri, peshë dhe mjete të tjera të dobishme.',
+                l10n.aboutDesc1,
               ),
               const SizedBox(height: 20),
               _buildDescriptionText(
-                'Qëllimi ynë është ta bëjmë përvojën e shtatzanisë më të lehtë, më të organizuar dhe më të bukur për çdo nënë.',
+                l10n.aboutDesc2,
               ),
               const SizedBox(height: 60),
               // Footer
               Text(
-                '© 2026 Shtatzania Ime',
+                l10n.aboutCopyright,
                 style: TextStyle(
                   fontSize: 14,
                   color: Colors.grey[400],

@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 import 'package:shtatzania_ime_new/services/ad_service.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
 import '../../../../theme/baby_theme.dart';
@@ -52,7 +53,8 @@ class _FoodScannerScreenState extends State<FoodScannerScreen> with TickerProvid
       _analysisResult = null;
     });
 
-    final result = await context.read<NutritionController>().analyzeFood(_image!, 'sq');
+    final locale = Localizations.localeOf(context).languageCode;
+    final result = await context.read<NutritionController>().analyzeFood(_image!, locale);
     setState(() {
       _analysisResult = result;
     });
@@ -64,6 +66,7 @@ class _FoodScannerScreenState extends State<FoodScannerScreen> with TickerProvid
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Theme(
       data: Theme.of(context).copyWith(
         useMaterial3: true,
@@ -83,9 +86,9 @@ class _FoodScannerScreenState extends State<FoodScannerScreen> with TickerProvid
             icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.black87, size: 20),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
-            'Skano Ushqimin',
-            style: TextStyle(
+          title: Text(
+            l10n.foodScannerTitle,
+            style: const TextStyle(
               color: Colors.black,
               fontWeight: FontWeight.w900,
               fontSize: 26,
@@ -102,11 +105,11 @@ class _FoodScannerScreenState extends State<FoodScannerScreen> with TickerProvid
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildImageCard(controller.isLoading),
+                  _buildImageCard(controller.isLoading, l10n),
                   const SizedBox(height: 24),
-                  if (_analysisResult == null && !controller.isLoading) _buildActionButtons(),
-                  if (controller.isLoading) _buildLoadingState(),
-                  if (_analysisResult != null && !controller.isLoading) _buildResults(),
+                  if (_analysisResult == null && !controller.isLoading) _buildActionButtons(l10n),
+                  if (controller.isLoading) _buildLoadingState(l10n),
+                  if (_analysisResult != null && !controller.isLoading) _buildResults(l10n),
                 ],
               ),
             );
@@ -117,25 +120,25 @@ class _FoodScannerScreenState extends State<FoodScannerScreen> with TickerProvid
     );
   }
 
-  Widget _buildResults() {
+  Widget _buildResults(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildFoodInfoCard(),
+        _buildFoodInfoCard(l10n),
         const SizedBox(height: 20),
-        _buildNutritionSummary(),
+        _buildNutritionSummary(l10n),
         const SizedBox(height: 20),
-        _buildHealthyStatusCard(),
+        _buildHealthyStatusCard(l10n),
         const SizedBox(height: 24),
-        _buildAiAnalysisSection(),
+        _buildAiAnalysisSection(l10n),
         const SizedBox(height: 32),
-        _buildResetButton(),
+        _buildResetButton(l10n),
         const SizedBox(height: 40),
       ],
     );
   }
 
-  Widget _buildImageCard(bool isLoading) {
+  Widget _buildImageCard(bool isLoading, AppLocalizations l10n) {
     return Container(
       height: 320,
       width: double.infinity,
@@ -170,7 +173,7 @@ class _FoodScannerScreenState extends State<FoodScannerScreen> with TickerProvid
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'Foto ushqimin tuaj',
+                        l10n.photoYourFood,
                         style: TextStyle(color: Colors.grey.shade600, fontWeight: FontWeight.w600, fontSize: 16),
                       ),
                     ],
@@ -191,7 +194,7 @@ class _FoodScannerScreenState extends State<FoodScannerScreen> with TickerProvid
         const Positioned(top: 25, right: 25, child: _ScannerCorner(quarter: 1)),
         const Positioned(bottom: 25, right: 25, child: _ScannerCorner(quarter: 2)),
         const Positioned(bottom: 25, left: 25, child: _ScannerCorner(quarter: 3)),
-        
+
         AnimatedBuilder(
           animation: _scannerController,
           builder: (context, child) {
@@ -217,8 +220,8 @@ class _FoodScannerScreenState extends State<FoodScannerScreen> with TickerProvid
     );
   }
 
-  Widget _buildFoodInfoCard() {
-    String foodName = _extractData(_analysisResult!, ['Emri:', 'Ushqimi:', 'Produkti:'], 'Ushqim i Analizuar');
+  Widget _buildFoodInfoCard(AppLocalizations l10n) {
+    String foodName = _extractData(_analysisResult!, ['Emri:', 'Ushqimi:', 'Produkti:', 'Name:', 'Food:', 'Product:'], 'Ushqim i Analizuar');
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
@@ -249,7 +252,7 @@ class _FoodScannerScreenState extends State<FoodScannerScreen> with TickerProvid
                 const Icon(Icons.check_circle_rounded, color: kSuccessGreen, size: 18),
                 const SizedBox(width: 8),
                 Text(
-                  'Analiza u përfundua',
+                  l10n.analysisCompleted,
                   style: TextStyle(color: kSuccessGreen.withOpacity(0.9), fontWeight: FontWeight.w800, fontSize: 13),
                 ),
               ],
@@ -260,21 +263,21 @@ class _FoodScannerScreenState extends State<FoodScannerScreen> with TickerProvid
     );
   }
 
-  Widget _buildNutritionSummary() {
-    String cal = _extractData(_analysisResult!, ['Kalori:', 'Energjia:'], '--');
+  Widget _buildNutritionSummary(AppLocalizations l10n) {
+    String cal = _extractData(_analysisResult!, ['Kalori:', 'Energjia:', 'Calories:'], '--');
     String pro = _extractData(_analysisResult!, ['Proteina:', 'Protein:'], '--');
-    String fat = _extractData(_analysisResult!, ['Yndyrna:', 'Yndyra:'], '--');
-    String fib = _extractData(_analysisResult!, ['Fibra:', 'Fibrat:'], '--');
+    String fat = _extractData(_analysisResult!, ['Yndyrna:', 'Yndyra:', 'Fat:', 'Fats:'], '--');
+    String fib = _extractData(_analysisResult!, ['Fibra:', 'Fibrat:', 'Fiber:', 'Fibers:'], '--');
 
     return Row(
       children: [
-        _buildStatCard('🔥', 'Kalori', cal),
+        _buildStatCard('🔥', l10n.caloriesStat, cal),
         const SizedBox(width: 12),
-        _buildStatCard('🥩', 'Proteina', pro),
+        _buildStatCard('🥩', l10n.proteinsStat, pro),
         const SizedBox(width: 12),
-        _buildStatCard('🥑', 'Yndyrna', fat),
+        _buildStatCard('🥑', l10n.fatsStat, fat),
         const SizedBox(width: 12),
-        _buildStatCard('🌾', 'Fibra', fib),
+        _buildStatCard('🌾', l10n.fibersStat, fib),
       ],
     );
   }
@@ -311,7 +314,7 @@ class _FoodScannerScreenState extends State<FoodScannerScreen> with TickerProvid
     );
   }
 
-  Widget _buildHealthyStatusCard() {
+  Widget _buildHealthyStatusCard(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
@@ -320,22 +323,22 @@ class _FoodScannerScreenState extends State<FoodScannerScreen> with TickerProvid
         borderRadius: BorderRadius.circular(28),
         border: Border.all(color: kSuccessGreen.withOpacity(0.1), width: 1),
       ),
-      child: const Row(
+      child: Row(
         children: [
-          Icon(Icons.verified_rounded, color: kSuccessGreen, size: 36),
-          SizedBox(width: 20),
+          const Icon(Icons.verified_rounded, color: kSuccessGreen, size: 36),
+          const SizedBox(width: 20),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Zgjedhje e shëndetshme',
-                  style: TextStyle(color: Color(0xFF1B5E20), fontWeight: FontWeight.w900, fontSize: 17),
+                  l10n.healthyChoice,
+                  style: const TextStyle(color: Color(0xFF1B5E20), fontWeight: FontWeight.w900, fontSize: 17),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(
-                  'Ky ushqim rekomandohet për një dietë të balancuar gjatë shtatzënisë.',
-                  style: TextStyle(color: Color(0xFF2E7D32), fontSize: 13, fontWeight: FontWeight.w500, height: 1.4),
+                  l10n.healthyChoiceDesc,
+                  style: const TextStyle(color: Color(0xFF2E7D32), fontSize: 13, fontWeight: FontWeight.w500, height: 1.4),
                 ),
               ],
             ),
@@ -345,15 +348,15 @@ class _FoodScannerScreenState extends State<FoodScannerScreen> with TickerProvid
     );
   }
 
-  Widget _buildAiAnalysisSection() {
+  Widget _buildAiAnalysisSection(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
-          padding: EdgeInsets.only(left: 4, bottom: 16),
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 16),
           child: Text(
-            'Analiza AI',
-            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 20, letterSpacing: -0.5),
+            l10n.aiAnalysisHeader,
+            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 20, letterSpacing: -0.5),
           ),
         ),
         Container(
@@ -368,24 +371,24 @@ class _FoodScannerScreenState extends State<FoodScannerScreen> with TickerProvid
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: _parseAiResponse(_analysisResult!),
+            children: _parseAiResponse(_analysisResult!, l10n),
           ),
         ),
       ],
     );
   }
 
-  List<Widget> _parseAiResponse(String text) {
+  List<Widget> _parseAiResponse(String text, AppLocalizations l10n) {
     String cleanText = text.replaceAll('**', '').replaceAll('*', '').trim();
     List<Widget> widgets = [];
-    
+
     final List<Map<String, dynamic>> sectionsConfig = [
-      {'title': 'Informacion Nutritional', 'icon': Icons.favorite_rounded, 'color': Colors.pink.shade300},
-      {'title': 'Vitaminat', 'icon': Icons.eco_rounded, 'color': Colors.green.shade400},
-      {'title': 'Mineralet', 'icon': Icons.diamond_rounded, 'color': Colors.amber.shade600},
-      {'title': 'Përfitimet', 'icon': Icons.health_and_safety_rounded, 'color': Colors.orange.shade400},
-      {'title': 'Kujdes gjatë shtatzënisë', 'icon': Icons.pregnant_woman_rounded, 'color': Colors.blue.shade400},
-      {'title': 'Këshilla', 'icon': Icons.lightbulb_rounded, 'color': Colors.yellow.shade800},
+      {'title': 'Informacion Nutritional', 'titleEn': 'Nutritional Information', 'icon': Icons.favorite_rounded, 'color': Colors.pink.shade300},
+      {'title': 'Vitaminat', 'titleEn': 'Vitamins', 'icon': Icons.eco_rounded, 'color': Colors.green.shade400},
+      {'title': 'Mineralet', 'titleEn': 'Minerals', 'icon': Icons.diamond_rounded, 'color': Colors.amber.shade600},
+      {'title': 'Përfitimet', 'titleEn': 'Benefits', 'icon': Icons.health_and_safety_rounded, 'color': Colors.orange.shade400},
+      {'title': 'Kujdes gjatë shtatzënisë', 'titleEn': 'Caution during pregnancy', 'icon': Icons.pregnant_woman_rounded, 'color': Colors.blue.shade400},
+      {'title': 'Këshilla', 'titleEn': 'Tips', 'icon': Icons.lightbulb_rounded, 'color': Colors.yellow.shade800},
     ];
 
     List<String> lines = cleanText.split('\n');
@@ -394,7 +397,11 @@ class _FoodScannerScreenState extends State<FoodScannerScreen> with TickerProvid
 
     void addCurrentSection() {
       if (currentTitle != null) {
-        var config = sectionsConfig.firstWhere((s) => currentTitle!.contains(s['title'] as String), orElse: () => sectionsConfig[0]);
+        var config = sectionsConfig.firstWhere((s) =>
+          currentTitle!.toLowerCase().contains(s['title'].toString().toLowerCase()) ||
+          currentTitle!.toLowerCase().contains(s['titleEn'].toString().toLowerCase()),
+          orElse: () => sectionsConfig[0]
+        );
         widgets.add(_buildSectionBlock(currentTitle!, currentItems, config['icon'] as IconData, config['color'] as Color));
         widgets.add(const SizedBox(height: 24));
       }
@@ -406,9 +413,10 @@ class _FoodScannerScreenState extends State<FoodScannerScreen> with TickerProvid
 
       bool isNewSection = false;
       for (var config in sectionsConfig) {
-        if (trimmed.toLowerCase().contains(config['title'].toString().toLowerCase())) {
+        if (trimmed.toLowerCase().contains(config['title'].toString().toLowerCase()) ||
+            trimmed.toLowerCase().contains(config['titleEn'].toString().toLowerCase())) {
           addCurrentSection();
-          currentTitle = config['title'] as String;
+          currentTitle = trimmed;
           currentItems = [];
           isNewSection = true;
           break;
@@ -473,20 +481,20 @@ class _FoodScannerScreenState extends State<FoodScannerScreen> with TickerProvid
     );
   }
 
-  Widget _buildActionButtons() {
+  Widget _buildActionButtons(AppLocalizations l10n) {
     return Column(
       children: [
         _buildActionButton(
           onPressed: () => _onScan(ImageSource.camera),
           icon: Icons.camera_alt_rounded,
-          label: 'FOTO USHQIMIN',
+          label: l10n.photoFoodAction,
           isPrimary: true,
         ),
         const SizedBox(height: 16),
         _buildActionButton(
           onPressed: () => _onScan(ImageSource.gallery),
           icon: Icons.photo_library_rounded,
-          label: 'NGARKO NGA GALERIA',
+          label: l10n.uploadFromGalleryAction,
           isPrimary: false,
         ),
       ],
@@ -527,7 +535,7 @@ class _FoodScannerScreenState extends State<FoodScannerScreen> with TickerProvid
     );
   }
 
-  Widget _buildLoadingState() {
+  Widget _buildLoadingState(AppLocalizations l10n) {
     return Center(
       child: Column(
         children: [
@@ -535,7 +543,7 @@ class _FoodScannerScreenState extends State<FoodScannerScreen> with TickerProvid
           const CircularProgressIndicator(color: kAccentPink, strokeWidth: 3),
           const SizedBox(height: 24),
           Text(
-            'AI po analizon vlerat ushqimore...',
+            l10n.aiAnalyzingNutrition,
             style: TextStyle(fontWeight: FontWeight.w800, color: Colors.grey.shade700, fontSize: 16),
           ),
           const SizedBox(height: 40),
@@ -544,14 +552,14 @@ class _FoodScannerScreenState extends State<FoodScannerScreen> with TickerProvid
     );
   }
 
-  Widget _buildResetButton() {
+  Widget _buildResetButton(AppLocalizations l10n) {
     return Center(
       child: TextButton.icon(
         onPressed: () => setState(() { _image = null; _analysisResult = null; }),
         icon: const Icon(Icons.refresh_rounded, color: kAccentPink),
-        label: const Text(
-          'SKANO NJË TJETËR',
-          style: TextStyle(color: kAccentPink, fontWeight: FontWeight.w900, fontSize: 14, letterSpacing: 1),
+        label: Text(
+          l10n.scanAnotherAction,
+          style: const TextStyle(color: kAccentPink, fontWeight: FontWeight.w900, fontSize: 14, letterSpacing: 1),
         ),
       ),
     );

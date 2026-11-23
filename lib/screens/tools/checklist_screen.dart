@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
 import 'package:shtatzania_ime_new/services/ad_service.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class ChecklistScreen extends StatefulWidget {
   const ChecklistScreen({super.key});
@@ -12,21 +13,43 @@ class ChecklistScreen extends StatefulWidget {
 
 class _ChecklistScreenState extends State<ChecklistScreen> {
   final List<ChecklistItem> _items = [
-    ChecklistItem(title: 'Vizita e parë te mjeku'),
-    ChecklistItem(title: 'Marrja e vitaminave ditore'),
-    ChecklistItem(title: 'Konsumimi i mjaftueshëm i ujit'),
-    ChecklistItem(title: 'Blerja e rrobave për bebe'),
-    ChecklistItem(title: 'Përgatitja e çantës së lindjes'),
-    ChecklistItem(title: 'Regjistrimi në kursin e lindjes'),
-    ChecklistItem(title: 'Zgjedhja e emrit'),
+    ChecklistItem(key: 'first_visit'),
+    ChecklistItem(key: 'daily_vitamins'),
+    ChecklistItem(key: 'water_intake'),
+    ChecklistItem(key: 'baby_clothes'),
+    ChecklistItem(key: 'hospital_bag'),
+    ChecklistItem(key: 'birth_course'),
+    ChecklistItem(key: 'choose_name'),
   ];
+
+  String _getTranslatedTitle(String key, AppLocalizations l10n) {
+    switch (key) {
+      case 'first_visit':
+        return l10n.checklistFirstVisit;
+      case 'daily_vitamins':
+        return l10n.checklistDailyVitamins;
+      case 'water_intake':
+        return l10n.checklistWaterIntake;
+      case 'baby_clothes':
+        return l10n.checklistBabyClothes;
+      case 'hospital_bag':
+        return l10n.checklistHospitalBag;
+      case 'birth_course':
+        return l10n.checklistBirthCourse;
+      case 'choose_name':
+        return l10n.checklistChooseName;
+      default:
+        return key;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        title: const Text('Checklist'),
+        title: Text(l10n.checklist),
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
@@ -63,7 +86,7 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
                       }
                     },
                     title: Text(
-                      item.title,
+                      _getTranslatedTitle(item.key, l10n),
                       style: TextStyle(
                         decoration: item.isDone ? TextDecoration.lineThrough : null,
                         color: item.isDone ? Colors.grey : AppTheme.textPrimary,
@@ -86,8 +109,8 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
 }
 
 class ChecklistItem {
-  final String title;
+  final String key;
   bool isDone;
 
-  ChecklistItem({required this.title, this.isDone = false});
+  ChecklistItem({required this.key, this.isDone = false});
 }

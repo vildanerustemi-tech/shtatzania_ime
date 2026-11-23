@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class CommunityGuidelinesPopup extends StatefulWidget {
   final VoidCallback onAccept;
@@ -26,6 +27,8 @@ class _CommunityGuidelinesPopupState extends State<CommunityGuidelinesPopup> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24),
@@ -88,9 +91,9 @@ class _CommunityGuidelinesPopupState extends State<CommunityGuidelinesPopup> {
                 padding: const EdgeInsets.fromLTRB(28, 28, 28, 36),
                 child: Column(
                   children: [
-                    const Text(
-                      "Rregullat e Sigurisë",
-                      style: TextStyle(
+                    Text(
+                      l10n.forumSafetyRulesTitle,
+                      style: const TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.w900,
                         color: kTextDark,
@@ -99,9 +102,9 @@ class _CommunityGuidelinesPopupState extends State<CommunityGuidelinesPopup> {
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 18),
-                    const Text(
-                      "Për ta mbajtur komunitetin tonë të sigurt dhe të ngrohtë, ju lutemi ndiqni rregullat. Ngacmimi, sjellja abuzive dhe keqinformimi nuk lejohen.",
-                      style: TextStyle(
+                    Text(
+                      l10n.forumSafetyRulesText,
+                      style: const TextStyle(
                         fontSize: 15,
                         height: 1.6,
                         color: kTextGrey,
@@ -110,19 +113,19 @@ class _CommunityGuidelinesPopupState extends State<CommunityGuidelinesPopup> {
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 32),
-                    
+
                     // Rules Grid Preview
-                    const Row(
+                    Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        _SmallSafetyIcon(icon: Icons.favorite_rounded, label: "Respekt"),
-                        _SmallSafetyIcon(icon: Icons.security_rounded, label: "Siguri"),
-                        _SmallSafetyIcon(icon: Icons.auto_awesome_rounded, label: "Mirësi"),
+                        _SmallSafetyIcon(icon: Icons.favorite_rounded, label: l10n.forumRespekt),
+                        _SmallSafetyIcon(icon: Icons.security_rounded, label: l10n.forumSiguri),
+                        _SmallSafetyIcon(icon: Icons.auto_awesome_rounded, label: l10n.forumMiresi),
                       ],
                     ),
-                    
+
                     const SizedBox(height: 36),
-                    
+
                     // Checkbox Row - Redesigned
                     InkWell(
                       onTap: () => setState(() => _isChecked = !_isChecked),
@@ -147,15 +150,15 @@ class _CommunityGuidelinesPopupState extends State<CommunityGuidelinesPopup> {
                                   width: 2,
                                 ),
                               ),
-                              child: _isChecked 
+                              child: _isChecked
                                 ? const Icon(Icons.check, size: 16, color: Colors.white)
                                 : null,
                             ),
                             const SizedBox(width: 14),
-                            const Expanded(
+                            Expanded(
                               child: Text(
-                                "Pajtohem me rregullat e komunitetit tonë.",
-                                style: TextStyle(
+                                l10n.forumSafetyAgree,
+                                style: const TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
                                   color: kTextDark,
@@ -166,9 +169,9 @@ class _CommunityGuidelinesPopupState extends State<CommunityGuidelinesPopup> {
                         ),
                       ),
                     ),
-                    
+
                     const SizedBox(height: 36),
-                    
+
                     // Buttons
                     SizedBox(
                       width: double.infinity,
@@ -183,9 +186,9 @@ class _CommunityGuidelinesPopupState extends State<CommunityGuidelinesPopup> {
                             borderRadius: BorderRadius.circular(22),
                           ),
                         ),
-                        child: const Text(
-                          "VAZHDO",
-                          style: TextStyle(
+                        child: Text(
+                          l10n.continueBtn.toUpperCase(),
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w900,
                             color: Colors.white,
@@ -197,9 +200,9 @@ class _CommunityGuidelinesPopupState extends State<CommunityGuidelinesPopup> {
                     const SizedBox(height: 12),
                     TextButton(
                       onPressed: widget.onDecline,
-                      child: const Text(
-                        "Anulo",
-                        style: TextStyle(
+                      child: Text(
+                        l10n.anulo,
+                        style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
                           color: kTextGrey,

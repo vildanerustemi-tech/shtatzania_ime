@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class ContactSupportScreen extends StatelessWidget {
   const ContactSupportScreen({super.key});
@@ -11,6 +12,7 @@ class ContactSupportScreen extends StatelessWidget {
   static const String _emailSubject = 'Support Request - Shtatzania Ime';
 
   Future<void> _launchEmail(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
     final Uri emailLaunchUri = Uri(
       scheme: 'mailto',
       path: _supportEmail,
@@ -25,7 +27,7 @@ class ContactSupportScreen extends StatelessWidget {
       } else {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Nuk mund të hapej aplikacioni i email-it.')),
+            SnackBar(content: Text(l10n.errorEmailApp)),
           );
         }
       }
@@ -35,15 +37,16 @@ class ContactSupportScreen extends StatelessWidget {
   }
 
   Future<void> _launchWhatsApp(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
     final Uri whatsappUri = Uri.parse('https://wa.me/$_whatsAppNumber');
-    
+
     try {
       if (await canLaunchUrl(whatsappUri)) {
         await launchUrl(whatsappUri, mode: LaunchMode.externalApplication);
       } else {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Nuk mund të hapej WhatsApp.')),
+            SnackBar(content: Text(l10n.errorWhatsApp)),
           );
         }
       }
@@ -54,10 +57,12 @@ class ContactSupportScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        title: const Text('Kontakt & Mbështetje'),
+        title: Text(l10n.settingsContactSupport),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
           onPressed: () => Navigator.pop(context),
@@ -82,19 +87,19 @@ class ContactSupportScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 32),
-            const Text(
-              'Na Kontaktoni',
-              style: TextStyle(
+            Text(
+              l10n.contactUsTitle,
+              style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w900,
                 color: AppTheme.textPrimary,
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
-              'Na kontaktoni për ndihmë ose mbështetje teknike. Ekipi ynë do t\'ju përgjigjet sa më shpejt të jetë e mundur.',
+            Text(
+              l10n.contactUsSubtitle,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 15,
                 color: AppTheme.textSecondary,
                 height: 1.5,
@@ -103,8 +108,8 @@ class ContactSupportScreen extends StatelessWidget {
             const SizedBox(height: 48),
             _buildContactButton(
               context: context,
-              title: 'Na kontakto me Email',
-              subtitle: 'Dërgo një kërkesë zyrtare',
+              title: l10n.contactEmail,
+              subtitle: l10n.contactEmailSubtitle,
               icon: Icons.email_outlined,
               color: AppTheme.primaryColor,
               onTap: () => _launchEmail(context),
@@ -112,15 +117,15 @@ class ContactSupportScreen extends StatelessWidget {
             const SizedBox(height: 20),
             _buildContactButton(
               context: context,
-              title: 'Na kontakto në WhatsApp',
-              subtitle: 'Bisedo direkt me ne',
+              title: l10n.contactWhatsApp,
+              subtitle: l10n.contactWhatsAppSubtitle,
               icon: Icons.chat_rounded,
               color: const Color(0xFF25D366), // WhatsApp Green
               onTap: () => _launchWhatsApp(context),
             ),
             const SizedBox(height: 40),
             Text(
-              'Versioni 1.0.1',
+              l10n.settingsAppVersion('1.0.1'),
               style: TextStyle(
                 fontSize: 12,
                 color: AppTheme.textTertiary.withOpacity(0.7),

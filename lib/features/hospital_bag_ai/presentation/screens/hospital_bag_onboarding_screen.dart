@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
-import '../../../../theme/baby_theme.dart';
-import '../../../../widgets/premium_widgets.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 import '../controllers/hospital_bag_controller.dart';
 import 'hospital_bag_main_screen.dart';
 
@@ -22,29 +21,31 @@ class _HospitalBagOnboardingScreenState extends State<HospitalBagOnboardingScree
   static const kTextGrey = Color(0xFF6B7280);
   static const kCardRadius = 28.0;
 
-  String _deliveryType = 'Lindje Natyrale';
-  String _babyGender = 'E panjohur';
-  String _season = 'Pranverë';
-  String _hospitalStay = 'Qëndrim i shkurtër';
-
-  final List<String> _deliveryTypes = ['Lindje Natyrale', 'C-Section', 'Nuk është vendosur'];
-  final List<String> _genders = ['Djalë', 'Vajzë', 'E panjohur'];
-  final List<String> _seasons = ['Pranverë', 'Verë', 'Vjeshtë', 'Dimër'];
-  final List<String> _stays = ['Qëndrim i shkurtër', 'Qëndrim i gjatë'];
+  String? _deliveryType;
+  String? _babyGender;
+  String? _season;
+  String? _hospitalStay;
 
   void _generateChecklist() async {
+    final l10n = AppLocalizations.of(context)!;
     final controller = context.read<HospitalBagController>();
     final userId = FirebaseAuth.instance.currentUser?.uid;
 
     if (userId == null) return;
 
+    // Default to the first option if none selected, though UI logic should handle this
+    final dType = _deliveryType ?? l10n.deliveryNatural;
+    final bGender = _babyGender ?? l10n.genderUnknown;
+    final bSeason = _season ?? l10n.seasonSpring;
+    final hStay = _hospitalStay ?? l10n.stayShort;
+
     await controller.generateChecklist(
-      pregnancyWeek: 0, 
-      deliveryType: _deliveryType,
-      season: _season,
-      babyGender: _babyGender,
-      hospitalStay: _hospitalStay,
-      language: 'sq',
+      pregnancyWeek: 0,
+      deliveryType: dType,
+      season: bSeason,
+      babyGender: bGender,
+      hospitalStay: hStay,
+      language: l10n.localeName,
       userId: userId,
     );
 
@@ -52,7 +53,7 @@ class _HospitalBagOnboardingScreenState extends State<HospitalBagOnboardingScree
       if (controller.error != null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Gabim: ${controller.error}'),
+            content: Text('${l10n.errorGeneric(controller.error ?? "")}'),
             backgroundColor: Colors.redAccent,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -69,6 +70,19 @@ class _HospitalBagOnboardingScreenState extends State<HospitalBagOnboardingScree
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    // Initialize defaults on first build if not set
+    _deliveryType ??= l10n.deliveryNatural;
+    _babyGender ??= l10n.genderUnknown;
+    _season ??= l10n.seasonSpring;
+    _hospitalStay ??= l10n.stayShort;
+
+    final List<String> deliveryTypes = [l10n.deliveryNatural, l10n.deliveryCSection, l10n.deliveryNotDecided];
+    final List<String> genders = [l10n.genderBoy, l10n.genderGirl, l10n.genderUnknown];
+    final List<String> seasons = [l10n.seasonSpring, l10n.seasonSummer, l10n.seasonAutumn, l10n.seasonWinter];
+    final List<String> stays = [l10n.stayShort, l10n.stayLong];
+
     return Theme(
       data: Theme.of(context).copyWith(
         useMaterial3: true,
@@ -84,16 +98,16 @@ class _HospitalBagOnboardingScreenState extends State<HospitalBagOnboardingScree
             icon: const Icon(Icons.arrow_back_ios_new_rounded, color: kTextDark, size: 20),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
-            'Personalizimi AI',
-            style: TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 22, letterSpacing: -0.5),
+          title: Text(
+            l10n.hospitalBagAiPersonalization,
+            style: const TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 22, letterSpacing: -0.5),
           ),
           centerTitle: true,
         ),
         body: Consumer<HospitalBagController>(
           builder: (context, controller, child) {
             if (controller.isLoading) {
-              return _buildLoadingState();
+              return _buildLoadingState(l10n);
             }
 
             return SingleChildScrollView(
@@ -102,17 +116,17 @@ class _HospitalBagOnboardingScreenState extends State<HospitalBagOnboardingScree
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildHeader(),
+                  _buildHeader(l10n),
                   const SizedBox(height: 32),
-                  _buildOptionSection('LLOJI I LINDJES', _deliveryTypes, _deliveryType, (val) => setState(() => _deliveryType = val), Icons.auto_awesome_rounded),
+                  _buildOptionSection(l10n.hospitalBagDeliveryType, deliveryTypes, _deliveryType!, (val) => setState(() => _deliveryType = val), Icons.auto_awesome_rounded),
                   const SizedBox(height: 24),
-                  _buildOptionSection('GJINIA E BEBIT', _genders, _babyGender, (val) => setState(() => _babyGender = val), Icons.child_care_rounded),
+                  _buildOptionSection(l10n.hospitalBagBabyGender, genders, _babyGender!, (val) => setState(() => _babyGender = val), Icons.child_care_rounded),
                   const SizedBox(height: 24),
-                  _buildOptionSection('STINA E LINDJES', _seasons, _season, (val) => setState(() => _season = val), Icons.wb_sunny_rounded),
+                  _buildOptionSection(l10n.hospitalBagSeason, seasons, _season!, (val) => setState(() => _season = val), Icons.wb_sunny_rounded),
                   const SizedBox(height: 24),
-                  _buildOptionSection('QËNDRIMI NË SPITAL', _stays, _hospitalStay, (val) => setState(() => _hospitalStay = val), Icons.hotel_rounded),
+                  _buildOptionSection(l10n.hospitalBagStay, stays, _hospitalStay!, (val) => setState(() => _hospitalStay = val), Icons.hotel_rounded),
                   const SizedBox(height: 48),
-                  _buildGenerateButton(),
+                  _buildGenerateButton(l10n),
                   const SizedBox(height: 60),
                 ],
               ),
@@ -123,18 +137,18 @@ class _HospitalBagOnboardingScreenState extends State<HospitalBagOnboardingScree
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Përgatitu për ditën e madhe',
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+        Text(
+          l10n.hospitalBagOnboardingTitle,
+          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
         ),
         const SizedBox(height: 8),
         Text(
-          'Na tregoni detajet që AI të krijojë listën perfekte për ju dhe bebin.',
-          style: TextStyle(fontSize: 15, color: kTextGrey, fontWeight: FontWeight.w500, height: 1.4),
+          l10n.hospitalBagOnboardingDesc,
+          style: const TextStyle(fontSize: 15, color: kTextGrey, fontWeight: FontWeight.w500, height: 1.4),
         ),
       ],
     );
@@ -192,7 +206,7 @@ class _HospitalBagOnboardingScreenState extends State<HospitalBagOnboardingScree
     );
   }
 
-  Widget _buildGenerateButton() {
+  Widget _buildGenerateButton(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       height: 64,
@@ -210,14 +224,14 @@ class _HospitalBagOnboardingScreenState extends State<HospitalBagOnboardingScree
           elevation: 0,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         ),
-        child: const Row(
+        child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.auto_awesome_rounded, size: 24),
-            SizedBox(width: 12),
+            const Icon(Icons.auto_awesome_rounded, size: 24),
+            const SizedBox(width: 12),
             Text(
-              'GJENERO LISTËN ME AI',
-              style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1.5),
+              l10n.hospitalBagCreateBtn,
+              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1.5),
             ),
           ],
         ),
@@ -225,7 +239,7 @@ class _HospitalBagOnboardingScreenState extends State<HospitalBagOnboardingScree
     );
   }
 
-  Widget _buildLoadingState() {
+  Widget _buildLoadingState(AppLocalizations l10n) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -242,15 +256,15 @@ class _HospitalBagOnboardingScreenState extends State<HospitalBagOnboardingScree
             child: const CircularProgressIndicator(color: kPrimary, strokeWidth: 3),
           ),
           const SizedBox(height: 40),
-          const Text(
-            'AI po përgatit listën...',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+          Text(
+            l10n.hospitalBagPreparing,
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
           ),
           const SizedBox(height: 12),
           Text(
-            'Po analizojmë detajet tuaja për të krijuar\nnjë listë të sigurt dhe të plotë.',
+            l10n.hospitalBagLoadingDesc,
             textAlign: TextAlign.center,
-            style: TextStyle(color: kTextGrey, fontSize: 15, height: 1.5, fontWeight: FontWeight.w500),
+            style: const TextStyle(color: kTextGrey, fontSize: 15, height: 1.5, fontWeight: FontWeight.w500),
           ),
         ],
       ),

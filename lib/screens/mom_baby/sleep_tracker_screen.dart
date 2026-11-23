@@ -4,6 +4,7 @@ import 'package:shtatzania_ime_new/models/baby_tracker_models.dart';
 import 'package:shtatzania_ime_new/services/baby_tracker_service.dart';
 import 'package:shtatzania_ime_new/theme/baby_theme.dart';
 import 'package:shtatzania_ime_new/widgets/premium_widgets.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class SleepTrackerScreen extends StatefulWidget {
   const SleepTrackerScreen({super.key});
@@ -17,16 +18,18 @@ class _SleepTrackerScreenState extends State<SleepTrackerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Theme(
       data: BabyTheme.theme,
       child: Scaffold(
         backgroundColor: BabyTheme.background,
-        appBar: AppBar(title: const Text('Gjumi i Bebes')),
+        appBar: AppBar(title: Text(l10n.sleepTracker)),
         body: StreamBuilder<List<SleepEntry>>(
           stream: _service.getSleepLogs(),
           builder: (context, snapshot) {
             final logs = snapshot.data ?? [];
-            
+
             return CustomScrollView(
               physics: const BouncingScrollPhysics(),
               slivers: [
@@ -36,12 +39,12 @@ class _SleepTrackerScreenState extends State<SleepTrackerScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (logs.isNotEmpty) _buildDailySummary(logs),
+                        if (logs.isNotEmpty) _buildDailySummary(logs, l10n),
                         const SizedBox(height: 32),
-                        const SectionHeader(title: 'Historia e Gjumit'),
+                        SectionHeader(title: l10n.sleepHistory),
                         const SizedBox(height: 16),
                         if (logs.isEmpty)
-                          _buildEmptyState()
+                          _buildEmptyState(l10n)
                         else
                           ListView.builder(
                             shrinkWrap: true,
@@ -53,7 +56,7 @@ class _SleepTrackerScreenState extends State<SleepTrackerScreen> {
                                 padding: const EdgeInsets.only(bottom: 16),
                                 child: PremiumTimelineTile(
                                   time: DateFormat('HH:mm').format(log.startTime),
-                                  title: log.isNightSleep ? 'Gjumë Nate' : 'Dremitje Dite',
+                                  title: log.isNightSleep ? l10n.nightSleep : l10n.dayNap,
                                   subtitle: '${DateFormat('dd MMM').format(log.startTime)} • ${log.duration.inHours}h ${log.duration.inMinutes % 60}m',
                                   icon: log.isNightSleep ? Icons.nightlight_round : Icons.wb_sunny_rounded,
                                   iconColor: log.isNightSleep ? Colors.indigoAccent : Colors.orangeAccent,
@@ -80,10 +83,10 @@ class _SleepTrackerScreenState extends State<SleepTrackerScreen> {
     );
   }
 
-  Widget _buildDailySummary(List<SleepEntry> logs) {
+  Widget _buildDailySummary(List<SleepEntry> logs, AppLocalizations l10n) {
     final today = DateTime.now();
     final todayLogs = logs.where((e) => e.startTime.day == today.day && e.startTime.month == today.month).toList();
-    
+
     Duration totalDuration = Duration.zero;
     for (var log in todayLogs) {
       totalDuration += log.duration;
@@ -93,7 +96,7 @@ class _SleepTrackerScreenState extends State<SleepTrackerScreen> {
 
     return PremiumCard(
       color: BabyTheme.accent.withOpacity(0.05),
-      shadow: [],
+      shadow: const [],
       padding: const EdgeInsets.all(24),
       child: Row(
         children: [
@@ -109,12 +112,12 @@ class _SleepTrackerScreenState extends State<SleepTrackerScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Sot në total', style: TextStyle(fontWeight: FontWeight.w700, color: BabyTheme.textSecondary)),
+                Text(l10n.todayTotal, style: const TextStyle(fontWeight: FontWeight.w700, color: BabyTheme.textSecondary)),
                 Text(
                   '${totalDuration.inHours}h ${totalDuration.inMinutes % 60}m',
                   style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: BabyTheme.textPrimary),
                 ),
-                Text('Synimi: 14 orë', style: TextStyle(color: BabyTheme.textSecondary, fontWeight: FontWeight.w600, fontSize: 13)),
+                Text(l10n.sleepGoal, style: const TextStyle(color: BabyTheme.textSecondary, fontWeight: FontWeight.w600, fontSize: 13)),
               ],
             ),
           ),
@@ -123,20 +126,21 @@ class _SleepTrackerScreenState extends State<SleepTrackerScreen> {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(AppLocalizations l10n) {
     return Center(
       child: Column(
         children: [
           const SizedBox(height: 60),
           Icon(Icons.bedtime_outlined, size: 100, color: Colors.grey.withOpacity(0.1)),
           const SizedBox(height: 24),
-          const Text('Nuk ka të dhëna për gjumin', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey)),
+          Text(l10n.noSleepData, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.grey)),
         ],
       ),
     );
   }
 
   void _showAddSleepSheet() {
+    final l10n = AppLocalizations.of(context)!;
     DateTime startTime = DateTime.now().subtract(const Duration(hours: 1));
     DateTime endTime = DateTime.now();
     bool isNight = false;
@@ -155,11 +159,11 @@ class _SleepTrackerScreenState extends State<SleepTrackerScreen> {
             children: [
               Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2))),
               const SizedBox(height: 24),
-              const Text('Shto Gjumë', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+              Text(l10n.addSleep, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
               const SizedBox(height: 32),
-              
+
               SwitchListTile(
-                title: const Text('Gjumë Nate', style: TextStyle(fontWeight: FontWeight.bold)),
+                title: Text(l10n.nightSleep, style: const TextStyle(fontWeight: FontWeight.bold)),
                 secondary: const Icon(Icons.nightlight_round, color: Colors.indigoAccent),
                 value: isNight,
                 onChanged: (val) => setModalState(() => isNight = val),
@@ -167,15 +171,15 @@ class _SleepTrackerScreenState extends State<SleepTrackerScreen> {
               ),
               const SizedBox(height: 16),
 
-              _buildDateTimePickerTile('Fillimi', startTime, (val) => setModalState(() => startTime = val)),
+              _buildDateTimePickerTile(l10n.startTime, startTime, (val) => setModalState(() => startTime = val)),
               const SizedBox(height: 12),
-              _buildDateTimePickerTile('Mbarimi', endTime, (val) => setModalState(() => endTime = val)),
-              
+              _buildDateTimePickerTile(l10n.endTime, endTime, (val) => setModalState(() => endTime = val)),
+
               if (isNight) ...[
                 const SizedBox(height: 24),
                 Row(
                   children: [
-                    const Text('Numri i zgjimeve', style: TextStyle(fontWeight: FontWeight.bold)),
+                    Text(l10n.wakeUps, style: const TextStyle(fontWeight: FontWeight.bold)),
                     const Spacer(),
                     IconButton(onPressed: () => setModalState(() => wakeUps = (wakeUps - 1).clamp(0, 20)), icon: const Icon(Icons.remove_circle_outline)),
                     Text('$wakeUps', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
@@ -201,7 +205,7 @@ class _SleepTrackerScreenState extends State<SleepTrackerScreen> {
                   minimumSize: const Size(double.infinity, 60),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                 ),
-                child: const Text('Ruaj', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Colors.white)),
+                child: Text(l10n.save, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Colors.white)),
               ),
             ],
           ),

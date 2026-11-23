@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 import '../../domain/entities/mood_entry.dart';
 
 class MoodChartWidget extends StatelessWidget {
@@ -14,6 +15,7 @@ class MoodChartWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (entries.isEmpty) return const SizedBox.shrink();
 
     // Take last 7 entries and reverse to get chronological order
@@ -45,9 +47,13 @@ class MoodChartWidget extends StatelessWidget {
                 child: const Icon(Icons.show_chart_rounded, color: kPrimary, size: 16),
               ),
               const SizedBox(width: 10),
-              const Text(
-                'STATISTIKAT E JAVËS',
-                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 11, color: kPrimary, letterSpacing: 1.2),
+              Expanded(
+                child: Text(
+                  l10n.moodYourProgress.toUpperCase(),
+                  style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 11, color: kPrimary, letterSpacing: 1.2),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ],
           ),
@@ -79,7 +85,7 @@ class MoodChartWidget extends StatelessWidget {
                           return Padding(
                             padding: const EdgeInsets.only(top: 8.0),
                             child: Text(
-                              DateFormat('E', 'sq').format(lastEntries[index].createdAt),
+                              DateFormat('E', Localizations.localeOf(context).languageCode).format(lastEntries[index].createdAt),
                               style: TextStyle(
                                 color: Colors.grey.shade400,
                                 fontWeight: FontWeight.w800,
@@ -100,9 +106,15 @@ class MoodChartWidget extends StatelessWidget {
                       getTitlesWidget: (value, meta) {
                         String emoji = '';
                         switch (value.toInt()) {
-                          case 5: emoji = '😊'; break;
-                          case 3: emoji = '😐'; break;
-                          case 1: emoji = '😫'; break;
+                          case 5:
+                            emoji = '😊';
+                            break;
+                          case 3:
+                            emoji = '😐';
+                            break;
+                          case 1:
+                            emoji = '😫';
+                            break;
                         }
                         return Text(emoji, style: const TextStyle(fontSize: 14));
                       },
@@ -154,12 +166,18 @@ class MoodChartWidget extends StatelessWidget {
 
   double _getMoodValue(MoodType mood) {
     switch (mood) {
-      case MoodType.happy: return 5;
-      case MoodType.good: return 4;
-      case MoodType.neutral: return 3;
-      case MoodType.sad: return 2;
-      case MoodType.anxious: return 1;
-      case MoodType.overwhelmed: return 0.5;
+      case MoodType.happy:
+        return 5;
+      case MoodType.good:
+        return 4;
+      case MoodType.neutral:
+        return 3;
+      case MoodType.sad:
+        return 2;
+      case MoodType.anxious:
+        return 1;
+      case MoodType.overwhelmed:
+        return 0.5;
     }
   }
 }

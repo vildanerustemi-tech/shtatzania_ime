@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:io';
 import 'package:shtatzania_ime_new/services/ad_service.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 import '../../../../theme/baby_theme.dart';
 import '../../../../widgets/premium_widgets.dart';
 import '../controllers/shopping_controller.dart';
@@ -35,18 +36,19 @@ class _AIBabyShoppingMainScreenState extends State<AIBabyShoppingMainScreen> {
     if (image == null) return;
 
     if (!mounted) return;
-    
+
     final userId = FirebaseAuth.instance.currentUser?.uid;
     if (userId == null) return;
 
     final controller = context.read<ShoppingController>();
-    
+    final l10n = AppLocalizations.of(context)!;
+
     _showLoadingDialog();
 
     final result = await controller.analyzeProduct(
       file: File(image.path),
       userId: userId,
-      language: 'sq',
+      language: l10n.localeName,
     );
 
     if (mounted) Navigator.pop(context);
@@ -62,7 +64,7 @@ class _AIBabyShoppingMainScreenState extends State<AIBabyShoppingMainScreen> {
     } else if (controller.error != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Gabim: ${controller.error}'),
+          content: Text(l10n.errorGeneric(controller.error ?? '')),
           backgroundColor: Colors.redAccent,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -72,6 +74,7 @@ class _AIBabyShoppingMainScreenState extends State<AIBabyShoppingMainScreen> {
   }
 
   void _showLoadingDialog() {
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -87,14 +90,14 @@ class _AIBabyShoppingMainScreenState extends State<AIBabyShoppingMainScreen> {
             children: [
               const CircularProgressIndicator(color: kPrimary, strokeWidth: 3),
               const SizedBox(height: 24),
-              const Text(
-                'AI po analizon produktin...',
-                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: kTextDark, decoration: TextDecoration.none),
+              Text(
+                l10n.shoppingAnalyzingProduct,
+                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: kTextDark, decoration: TextDecoration.none),
               ),
               const SizedBox(height: 8),
               Text(
-                'Kjo mund të zgjasë pak sekonda',
-                style: TextStyle(color: kTextGrey, fontSize: 12, fontWeight: FontWeight.w500, decoration: TextDecoration.none),
+                l10n.shoppingProcessingTimeDesc,
+                style: const TextStyle(color: kTextGrey, fontSize: 12, fontWeight: FontWeight.w500, decoration: TextDecoration.none),
               ),
             ],
           ),
@@ -105,6 +108,7 @@ class _AIBabyShoppingMainScreenState extends State<AIBabyShoppingMainScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Theme(
       data: Theme.of(context).copyWith(
         useMaterial3: true,
@@ -121,9 +125,9 @@ class _AIBabyShoppingMainScreenState extends State<AIBabyShoppingMainScreen> {
           backgroundColor: Colors.transparent,
           elevation: 0,
           scrolledUnderElevation: 0,
-          title: const Text(
-            'Shopping AI',
-            style: TextStyle(
+          title: Text(
+            l10n.shoppingAssistant,
+            style: const TextStyle(
               color: kTextDark,
               fontWeight: FontWeight.w900,
               fontSize: 28,
@@ -136,7 +140,7 @@ class _AIBabyShoppingMainScreenState extends State<AIBabyShoppingMainScreen> {
               padding: const EdgeInsets.only(right: 12),
               child: IconButton(
                 onPressed: () => Navigator.push(
-                  context, 
+                  context,
                   MaterialPageRoute(builder: (_) => const ScanHistoryScreen())
                 ),
                 icon: Container(
@@ -157,15 +161,15 @@ class _AIBabyShoppingMainScreenState extends State<AIBabyShoppingMainScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildWelcomeHeader(),
+              _buildWelcomeHeader(l10n),
               const SizedBox(height: 32),
-              _buildActionCards(),
+              _buildActionCards(l10n),
               const SizedBox(height: 40),
-              _buildSectionTitle('Menaxho Blerjet'),
+              _buildSectionTitle(l10n.shoppingManagePurchases),
               const SizedBox(height: 20),
-              _buildQuickLinks(),
+              _buildQuickLinks(l10n),
               const SizedBox(height: 40),
-              _buildDisclaimer(),
+              _buildDisclaimer(l10n),
               const SizedBox(height: 60),
             ],
           ),
@@ -175,30 +179,30 @@ class _AIBabyShoppingMainScreenState extends State<AIBabyShoppingMainScreen> {
     );
   }
 
-  Widget _buildWelcomeHeader() {
+  Widget _buildWelcomeHeader(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Bli më sigurt',
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+        Text(
+          l10n.shopMoreSafely,
+          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
         ),
         const SizedBox(height: 6),
         Text(
-          'Bëj zgjedhje më të sigurta për nënën dhe bebin.',
-          style: TextStyle(fontSize: 15, color: kTextGrey, fontWeight: FontWeight.w500),
+          l10n.shoppingSafetySubtitle,
+          style: const TextStyle(fontSize: 15, color: Color(0xFF757575), fontWeight: FontWeight.w500),
         ),
       ],
     );
   }
 
-  Widget _buildActionCards() {
+  Widget _buildActionCards(AppLocalizations l10n) {
     return Row(
       children: [
         Expanded(
           child: _buildMainActionCard(
-            'Skano',
-            'Produktin',
+            l10n.scanAction,
+            l10n.shoppingProductLabel,
             Icons.camera_alt_rounded,
             kPrimary,
             () => _onScan(ImageSource.camera),
@@ -207,8 +211,8 @@ class _AIBabyShoppingMainScreenState extends State<AIBabyShoppingMainScreen> {
         const SizedBox(width: 16),
         Expanded(
           child: _buildMainActionCard(
-            'Ngarko',
-            'nga Galeria',
+            l10n.shoppingUploadAction,
+            l10n.shoppingFromGallery,
             Icons.photo_library_rounded,
             const Color(0xFF5C6BC0),
             () => _onScan(ImageSource.gallery),
@@ -253,7 +257,7 @@ class _AIBabyShoppingMainScreenState extends State<AIBabyShoppingMainScreen> {
                 const Spacer(),
                 Text(
                   title,
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: kTextGrey),
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: kTextGrey),
                 ),
                 Text(
                   subtitle,
@@ -274,20 +278,20 @@ class _AIBabyShoppingMainScreenState extends State<AIBabyShoppingMainScreen> {
     );
   }
 
-  Widget _buildQuickLinks() {
+  Widget _buildQuickLinks(AppLocalizations l10n) {
     return Column(
       children: [
         _buildListLink(
-          'Lista ime e blerjeve',
-          'Organizoni nevojat e bebit',
+          l10n.shoppingMyList,
+          l10n.shoppingOrganizeNeedsDesc,
           Icons.shopping_bag_rounded,
           const Color(0xFFFFA726),
           () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ShoppingListScreen())),
         ),
         const SizedBox(height: 16),
         _buildListLink(
-          'Produktet e preferuara',
-          'Skanimet tuaja të ruajtura',
+          l10n.shoppingFavoriteProducts,
+          l10n.shoppingSavedScansDesc,
           Icons.star_rounded,
           const Color(0xFFFFD54F),
           () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ScanHistoryScreen(onlyFavorites: true))),
@@ -338,7 +342,7 @@ class _AIBabyShoppingMainScreenState extends State<AIBabyShoppingMainScreen> {
                       const SizedBox(height: 2),
                       Text(
                         subtitle,
-                        style: TextStyle(fontSize: 13, color: kTextGrey, fontWeight: FontWeight.w500),
+                        style: const TextStyle(fontSize: 13, color: kTextGrey, fontWeight: FontWeight.w500),
                       ),
                     ],
                   ),
@@ -352,7 +356,7 @@ class _AIBabyShoppingMainScreenState extends State<AIBabyShoppingMainScreen> {
     );
   }
 
-  Widget _buildDisclaimer() {
+  Widget _buildDisclaimer(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -368,13 +372,13 @@ class _AIBabyShoppingMainScreenState extends State<AIBabyShoppingMainScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'UDHËZIM EDUKATIV',
-                  style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF1976D2), fontSize: 12, letterSpacing: 1.2),
+                Text(
+                  l10n.educationalGuidance,
+                  style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF1976D2), fontSize: 12, letterSpacing: 1.2),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Kjo analizë ofrohet nga AI për qëllime edukative. Gjithmonë konsultohuni me profesionistët për produktet e bebit.',
+                  l10n.shoppingAiDisclaimerDesc,
                   style: TextStyle(fontSize: 13, height: 1.5, color: Colors.blue.shade900, fontWeight: FontWeight.w500),
                 ),
               ],

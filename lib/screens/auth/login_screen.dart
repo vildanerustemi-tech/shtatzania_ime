@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shtatzania_ime_new/widgets/custom_button.dart';
 import 'package:shtatzania_ime_new/widgets/custom_text_field.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
+import '../../l10n/generated/app_localizations.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -16,26 +17,28 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
   bool _isLoading = false;
 
-  String _getAlbanianErrorMessage(String code) {
+  String _getLocalizedErrorMessage(BuildContext context, String code) {
+    final l10n = AppLocalizations.of(context)!;
     switch (code) {
-      case 'user-not-found': return 'Nuk u gjet asnjë llogari me këtë email.';
-      case 'wrong-password': return 'Fjalëkalimi është i pasaktë.';
-      case 'invalid-email': return 'Email-i nuk është i vlefshëm.';
-      case 'user-disabled': return 'Kjo llogari është çaktivizuar.';
-      case 'invalid-credential': return 'Email ose fjalëkalim i gabuar.';
-      case 'network-request-failed': return 'Kontrollo internetin.';
-      case 'too-many-requests': return 'Shumë tentativa. Provo më vonë.';
-      default: return 'Gabim: $code';
+      case 'user-not-found': return l10n.errorUserNotFound;
+      case 'wrong-password': return l10n.errorWrongPassword;
+      case 'invalid-email': return l10n.errorInvalidEmail;
+      case 'user-disabled': return l10n.errorUserDisabled;
+      case 'invalid-credential': return l10n.errorInvalidCredential;
+      case 'network-request-failed': return l10n.errorNetwork;
+      case 'too-many-requests': return l10n.errorTooManyRequests;
+      default: return l10n.errorUnknown(code);
     }
   }
 
   Future<void> _handleLogin() async {
     final email = _emailController.text.trim();
     final password = _passwordController.text.trim();
+    final l10n = AppLocalizations.of(context)!;
 
     if (email.isEmpty || password.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Ju lutem plotësoni të gjitha fushat')),
+        SnackBar(content: Text(l10n.fillAllFields)),
       );
       return;
     }
@@ -51,7 +54,7 @@ class _LoginScreenState extends State<LoginScreen> {
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_getAlbanianErrorMessage(e.code))),
+        SnackBar(content: Text(_getLocalizedErrorMessage(context, e.code))),
       );
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -67,6 +70,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       body: SafeArea(
@@ -87,25 +91,25 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 48),
               Text(
-                'Mirësevini përsëri!',
+                l10n.welcomeBack,
                 style: Theme.of(context).textTheme.displayLarge?.copyWith(fontSize: 28),
               ),
               const SizedBox(height: 12),
               Text(
-                'Vazhdoni udhëtimin tuaj duke hyrë në llogari.',
+                l10n.loginSubtitle,
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppTheme.textSecondary),
               ),
               const SizedBox(height: 48),
               CustomTextField(
                 controller: _emailController,
-                label: 'Email',
+                label: l10n.email,
                 prefixIcon: Icons.email_outlined,
                 keyboardType: TextInputType.emailAddress,
               ),
               const SizedBox(height: 20),
               CustomTextField(
                 controller: _passwordController,
-                label: 'Fjalëkalimi',
+                label: l10n.password,
                 prefixIcon: Icons.lock_outline,
                 obscureText: true,
               ),
@@ -113,15 +117,15 @@ class _LoginScreenState extends State<LoginScreen> {
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: () => Navigator.pushNamed(context, '/forgot-password'),
-                  child: const Text(
-                    'Keni harruar fjalëkalimin?',
-                    style: TextStyle(color: AppTheme.primaryColor, fontWeight: FontWeight.w600, fontSize: 13),
+                  child: Text(
+                    l10n.forgotPassword,
+                    style: const TextStyle(color: AppTheme.primaryColor, fontWeight: FontWeight.w600, fontSize: 13),
                   ),
                 ),
               ),
               const SizedBox(height: 32),
               CustomButton(
-                text: 'Hyr',
+                text: l10n.login,
                 isLoading: _isLoading,
                 onPressed: _handleLogin,
               ),
@@ -129,12 +133,12 @@ class _LoginScreenState extends State<LoginScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text('Nuk keni llogari?', style: TextStyle(color: AppTheme.textSecondary)),
+                  Text(l10n.dontHaveAccount, style: const TextStyle(color: AppTheme.textSecondary)),
                   TextButton(
                     onPressed: () => Navigator.pushNamed(context, '/signup'),
-                    child: const Text(
-                      'Regjistrohu',
-                      style: TextStyle(color: AppTheme.primaryColor, fontWeight: FontWeight.w800),
+                    child: Text(
+                      l10n.signup,
+                      style: const TextStyle(color: AppTheme.primaryColor, fontWeight: FontWeight.w800),
                     ),
                   ),
                 ],

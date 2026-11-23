@@ -55,11 +55,28 @@ class NutritionRepositoryImpl implements NutritionRepository {
     required File image,
     required String language,
     required int? pregnancyWeek,
-  }) {
+    NutritionProfile? profile,
+  }) async {
+    NutritionProfileModel? profileModel;
+    if (profile != null) {
+      profileModel = NutritionProfileModel(
+        userId: profile.userId,
+        pregnancyWeek: profile.pregnancyWeek,
+        babyAgeMonths: profile.babyAgeMonths,
+        height: profile.height,
+        weight: profile.weight,
+        activityLevel: profile.activityLevel,
+        preferences: profile.preferences,
+        allergies: profile.allergies,
+        restrictions: profile.restrictions,
+      );
+    }
+
     return _aiService.analyzeFood(
       image: image,
       language: language,
       week: pregnancyWeek,
+      profile: profileModel,
     );
   }
 

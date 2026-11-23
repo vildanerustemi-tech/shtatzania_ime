@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shtatzania_ime_new/models/baby_tracker_models.dart';
 import 'package:shtatzania_ime_new/services/baby_tracker_service.dart';
 import 'package:shtatzania_ime_new/theme/baby_theme.dart';
 import 'package:shtatzania_ime_new/widgets/premium_widgets.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:intl/intl.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
+import 'package:shtatzania_ime_new/utils/baby_utils.dart';
 
 class MomBabyScreen extends StatelessWidget {
   const MomBabyScreen({super.key});
@@ -13,21 +14,39 @@ class MomBabyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final babyService = BabyTrackerService();
+    final l10n = AppLocalizations.of(context)!;
 
     return Theme(
       data: BabyTheme.theme,
-      child: StreamBuilder<AppMode>(
-        stream: babyService.watchAppMode(),
+      child: StreamBuilder<DocumentSnapshot?>(
+        stream: babyService.watchUserDoc(),
         builder: (context, snapshot) {
-          final mode = snapshot.data ?? AppMode.pregnancy;
+          final userData = snapshot.data?.data() as Map<String, dynamic>?;
+          final modeIndex = userData?['appMode'] as int? ?? 0;
+          final mode = modeIndex == 1 ? AppMode.baby : AppMode.pregnancy;
           final isBabyMode = mode == AppMode.baby;
+
+          final String babyName =
+              userData?['babyName'] ??
+              userData?['fullName'] ??
+              l10n.settingsBabyDefault;
+          final Timestamp? birthTimestamp =
+              userData?['birthDate'] as Timestamp?;
+          final DateTime? birthDate = birthTimestamp?.toDate();
 
           return Scaffold(
             backgroundColor: BabyTheme.background,
+            bottomNavigationBar: const BannerAdWidget(),
             body: CustomScrollView(
               physics: const BouncingScrollPhysics(),
               slivers: [
-                _buildSliverAppBar(context, isBabyMode, babyService),
+                _buildSliverAppBar(
+                  context,
+                  isBabyMode,
+                  babyService,
+                  l10n,
+                  birthDate,
+                ),
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 24.0),
@@ -36,30 +55,41 @@ class MomBabyScreen extends StatelessWidget {
                       children: [
                         const SizedBox(height: 16),
                         if (isBabyMode) ...[
-                          Hero(tag: 'baby_summary', child: _buildBabySummary(context)),
+                          Hero(
+                            tag: 'baby_summary',
+                            child: _buildBabySummary(
+                              context,
+                              l10n,
+                              babyName,
+                              birthDate,
+                            ),
+                          ),
                           const SizedBox(height: 24),
-                          _buildSocialHub(context),
+                          _buildSocialHub(context, l10n),
                           const SizedBox(height: 32),
-                          const SectionHeader(title: 'Gjurmuesit e Bebes'),
+                          SectionHeader(title: l10n.babyTrackers),
                           const SizedBox(height: 16),
-                          _buildTrackerGrid(context),
+                          _buildTrackerGrid(context, l10n),
                           const SizedBox(height: 32),
-                          const SectionHeader(title: 'Zhvillimi & Kujtimet'),
+                          SectionHeader(title: l10n.developmentAndMemories),
                           const SizedBox(height: 16),
-                          _buildDevelopmentRow(context),
+                          _buildDevelopmentRow(context, l10n),
                           const SizedBox(height: 32),
-                          const SectionHeader(title: 'Shëndeti'),
+                          SectionHeader(title: l10n.health),
                           const SizedBox(height: 16),
-                          _buildHealthGrid(context),
+                          _buildHealthGrid(context, l10n),
                         ] else ...[
-                          _buildPregnancyTransitionCard(context, babyService),
+                          _buildPregnancyTransitionCard(
+                            context,
+                            babyService,
+                            l10n,
+                            birthDate,
+                          ),
                         ],
                         const SizedBox(height: 32),
-                        const SectionHeader(title: 'Për Nënat'),
+                        SectionHeader(title: l10n.forMothers),
                         const SizedBox(height: 16),
-                        _buildMomTools(context),
-                        const SizedBox(height: 40),
-                        const BannerAdWidget(),
+                        _buildMomTools(context, l10n),
                         const SizedBox(height: 100),
                       ],
                     ),
@@ -73,7 +103,13 @@ class MomBabyScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSliverAppBar(BuildContext context, bool isBabyMode, BabyTrackerService service) {
+  Widget _buildSliverAppBar(
+    BuildContext context,
+    bool isBabyMode,
+    BabyTrackerService service,
+    AppLocalizations l10n,
+    DateTime? birthDate,
+  ) {
     return SliverAppBar(
       expandedHeight: 120.0,
       floating: false,
@@ -82,10 +118,13 @@ class MomBabyScreen extends StatelessWidget {
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.white,
       flexibleSpace: FlexibleSpaceBar(
-        titlePadding: const EdgeInsets.only(left: 24, bottom: 16, right: 100), 
+        titlePadding: const EdgeInsets.only(left: 24, bottom: 16, right: 100),
         title: Text(
-          isBabyMode ? 'Baby Mode' : 'Mom & Baby',
-          style: BabyTheme.theme.textTheme.titleLarge?.copyWith(fontSize: 22, fontWeight: FontWeight.w900),
+          isBabyMode ? l10n.babyMode : 'Mom & Baby',
+          style: BabyTheme.theme.textTheme.titleLarge?.copyWith(
+            fontSize: 22,
+            fontWeight: FontWeight.w900,
+          ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -93,39 +132,48 @@ class MomBabyScreen extends StatelessWidget {
       ),
       actions: [
         GestureDetector(
-          onTap: () => _showModeSwitchDialog(context, service, isBabyMode),
+          onTap: () =>
+              _handleModeToggle(context, service, isBabyMode, l10n, birthDate),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 300),
             margin: const EdgeInsets.symmetric(vertical: 8),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: isBabyMode ? BabyTheme.primary.withOpacity(0.15) : Colors.grey.withOpacity(0.05),
+              color: isBabyMode
+                  ? BabyTheme.primary.withOpacity(0.15)
+                  : Colors.grey.withOpacity(0.05),
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                color: isBabyMode ? BabyTheme.primary : Colors.grey.withOpacity(0.2),
+                color: isBabyMode
+                    ? BabyTheme.primary
+                    : Colors.grey.withOpacity(0.2),
                 width: 2,
               ),
-              boxShadow: isBabyMode ? [
-                BoxShadow(
-                  color: BabyTheme.primary.withOpacity(0.3),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                )
-              ] : null,
+              boxShadow: isBabyMode
+                  ? [
+                      BoxShadow(
+                        color: BabyTheme.primary.withOpacity(0.3),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ]
+                  : null,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
                   Icons.child_care_rounded,
-                  color: isBabyMode ? BabyTheme.primary : BabyTheme.textSecondary,
+                  color: isBabyMode
+                      ? BabyTheme.primary
+                      : BabyTheme.textSecondary,
                   size: 20,
                 ),
                 const SizedBox(width: 4),
-                const Flexible(
+                Flexible(
                   child: Text(
-                    'Mode',
-                    style: TextStyle(
+                    l10n.mode,
+                    style: const TextStyle(
                       color: BabyTheme.primary,
                       fontWeight: FontWeight.w900,
                       fontSize: 11,
@@ -149,7 +197,34 @@ class MomBabyScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSocialHub(BuildContext context) {
+  Future<void> _handleModeToggle(
+    BuildContext context,
+    BabyTrackerService service,
+    bool isBabyMode,
+    AppLocalizations l10n,
+    DateTime? birthDate,
+  ) async {
+    if (isBabyMode) {
+      _showModeSwitchDialog(context, service, true, l10n, null);
+    } else {
+      if (birthDate == null) {
+        final DateTime? picked = await showDatePicker(
+          context: context,
+          initialDate: DateTime.now(),
+          firstDate: DateTime.now().subtract(const Duration(days: 365 * 2)),
+          lastDate: DateTime.now(),
+          helpText: l10n.selectBirthDate,
+        );
+        if (picked != null) {
+          await service.activateBabyMode(picked);
+        }
+      } else {
+        _showModeSwitchDialog(context, service, false, l10n, birthDate);
+      }
+    }
+  }
+
+  Widget _buildSocialHub(BuildContext context, AppLocalizations l10n) {
     return Column(
       children: [
         Row(
@@ -161,17 +236,27 @@ class MomBabyScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(20),
                 child: Column(
                   children: [
-                    const Icon(Icons.auto_awesome_motion_rounded, color: BabyTheme.primary, size: 32),
+                    const Icon(
+                      Icons.auto_awesome_motion_rounded,
+                      color: BabyTheme.primary,
+                      size: 32,
+                    ),
                     const SizedBox(height: 12),
-                    const Text(
-                      'Moments',
-                      style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
+                    Text(
+                      l10n.moments,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 16,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
-                      'Social Feed',
-                      style: TextStyle(color: BabyTheme.textSecondary, fontSize: 12),
+                      l10n.socialFeed,
+                      style: const TextStyle(
+                        color: BabyTheme.textSecondary,
+                        fontSize: 12,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -185,19 +270,30 @@ class MomBabyScreen extends StatelessWidget {
                 onTap: () => Navigator.pushNamed(context, '/tiktok-feed'),
                 color: Colors.black,
                 padding: const EdgeInsets.all(20),
-                child: const Column(
+                child: Column(
                   children: [
-                    Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: 32),
-                    SizedBox(height: 12),
+                    const Icon(
+                      Icons.play_circle_fill_rounded,
+                      color: Colors.white,
+                      size: 32,
+                    ),
+                    const SizedBox(height: 12),
                     Text(
-                      'Reels',
-                      style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Colors.white),
+                      l10n.reels,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 16,
+                        color: Colors.white,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
-                      'Video Feed',
-                      style: TextStyle(color: Colors.white70, fontSize: 12),
+                      l10n.videoFeed,
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 12,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -208,12 +304,12 @@ class MomBabyScreen extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        _buildTrendingBanner(context),
+        _buildTrendingBanner(context, l10n),
       ],
     );
   }
 
-  Widget _buildTrendingBanner(BuildContext context) {
+  Widget _buildTrendingBanner(BuildContext context, AppLocalizations l10n) {
     return PremiumCard(
       onTap: () => Navigator.pushNamed(context, '/social-feed'),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -221,14 +317,21 @@ class MomBabyScreen extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.all(8),
-            decoration: const BoxDecoration(color: Colors.orangeAccent, shape: BoxShape.circle),
-            child: const Icon(Icons.trending_up_rounded, color: Colors.white, size: 16),
+            decoration: const BoxDecoration(
+              color: Colors.orangeAccent,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.trending_up_rounded,
+              color: Colors.white,
+              size: 16,
+            ),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Text(
-              'Shiko çfarë po ndodh në komunitet...',
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+              l10n.seeWhatsHappening,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -239,7 +342,16 @@ class MomBabyScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildBabySummary(BuildContext context) {
+  Widget _buildBabySummary(
+    BuildContext context,
+    AppLocalizations l10n,
+    String babyName,
+    DateTime? birthDate,
+  ) {
+    final String ageLabel = birthDate != null
+        ? BabyUtils.calculateAge(birthDate, l10n)
+        : "";
+
     return PremiumCard(
       padding: const EdgeInsets.all(24),
       child: Row(
@@ -249,31 +361,57 @@ class MomBabyScreen extends StatelessWidget {
             color: BabyTheme.primary,
             size: 80,
             strokeWidth: 8,
-            centerWidget: Icon(Icons.child_care_rounded, color: BabyTheme.primary, size: 32),
+            centerWidget: Icon(
+              Icons.child_care_rounded,
+              color: BabyTheme.primary,
+              size: 32,
+            ),
           ),
           const SizedBox(width: 24),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Sot në rutinë',
-                  style: TextStyle(fontWeight: FontWeight.w700, color: BabyTheme.textSecondary),
+                Text(
+                  "$babyName ${ageLabel.isNotEmpty ? '• $ageLabel' : ''}",
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 16,
+                    color: BabyTheme.textPrimary,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const Text(
-                  '4/5 aktivitete',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.todayInRoutine,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: BabyTheme.textSecondary,
+                    fontSize: 13,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  l10n.activitiesCount(4, 5),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 4),
                 GestureDetector(
                   onTap: () => Navigator.pushNamed(context, '/routine-planner'),
-                  child: const Text(
-                    'Shiko agjendën →',
-                    style: TextStyle(color: BabyTheme.primary, fontWeight: FontWeight.bold, fontSize: 13),
+                  child: Text(
+                    l10n.viewAgenda,
+                    style: const TextStyle(
+                      color: BabyTheme.primary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -286,7 +424,7 @@ class MomBabyScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTrackerGrid(BuildContext context) {
+  Widget _buildTrackerGrid(BuildContext context, AppLocalizations l10n) {
     return GridView.count(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -295,62 +433,151 @@ class MomBabyScreen extends StatelessWidget {
       crossAxisSpacing: 16,
       childAspectRatio: 1.1,
       children: [
-        _TrackerCard(title: 'Ushqyerja', subtitle: 'Gjiri & Formulë', icon: Icons.restaurant_rounded, color: Colors.orangeAccent, route: '/feeding-tracker'),
-        _TrackerCard(title: 'Gjumi', subtitle: 'Logu i ditës', icon: Icons.bedtime_rounded, color: Colors.indigoAccent, route: '/sleep-tracker'),
-        _TrackerCard(title: 'Pelenat', subtitle: 'Statistikat', icon: Icons.child_care_rounded, color: Colors.tealAccent.shade700, route: '/diaper-tracker'),
-        _TrackerCard(title: 'Gjidhënia', subtitle: 'Inventari i qumështit', icon: Icons.opacity_rounded, color: Colors.blueAccent, route: '/breastfeeding-assistant'),
+        _TrackerCard(
+          title: l10n.feeding,
+          subtitle: l10n.breastAndFormula,
+          icon: Icons.restaurant_rounded,
+          color: Colors.orangeAccent,
+          route: '/feeding-tracker',
+        ),
+        _TrackerCard(
+          title: l10n.sleep,
+          subtitle: l10n.dailyLog,
+          icon: Icons.bedtime_rounded,
+          color: Colors.indigoAccent,
+          route: '/sleep-tracker',
+        ),
+        _TrackerCard(
+          title: l10n.diapers,
+          subtitle: l10n.statistics,
+          icon: Icons.child_care_rounded,
+          color: Colors.tealAccent.shade700,
+          route: '/diaper-tracker',
+        ),
+        _TrackerCard(
+          title: l10n.breastfeeding,
+          subtitle: l10n.milkInventory,
+          icon: Icons.opacity_rounded,
+          color: Colors.blueAccent,
+          route: '/breastfeeding-assistant',
+        ),
       ],
     );
   }
 
-  Widget _buildDevelopmentRow(BuildContext context) {
+  Widget _buildDevelopmentRow(BuildContext context, AppLocalizations l10n) {
     return Column(
       children: [
         Row(
           children: [
-            Expanded(child: _HealthToolCard(title: 'Arritjet', icon: Icons.emoji_events_rounded, color: Colors.amber, route: '/achievements')),
+            Expanded(
+              child: _HealthToolCard(
+                title: l10n.achievements,
+                icon: Icons.emoji_events_rounded,
+                color: Colors.amber,
+                route: '/achievements',
+              ),
+            ),
             const SizedBox(width: 16),
-            Expanded(child: _HealthToolCard(title: 'Kujtimet', icon: Icons.auto_stories_rounded, color: Colors.pinkAccent, route: '/memory-book')),
+            Expanded(
+              child: _HealthToolCard(
+                title: l10n.memories,
+                icon: Icons.auto_stories_rounded,
+                color: Colors.pinkAccent,
+                route: '/memory-book',
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 16),
-        _HealthToolCard(title: 'Certifikatat', subtitle: 'Gjenero kujtime', icon: Icons.workspace_premium_rounded, color: Colors.deepPurpleAccent, route: '/milestone-certificates', isFullWidth: true),
+        _HealthToolCard(
+          title: l10n.certificates,
+          subtitle: l10n.generateMemories,
+          icon: Icons.workspace_premium_rounded,
+          color: Colors.deepPurpleAccent,
+          route: '/milestone-certificates',
+          isFullWidth: true,
+        ),
       ],
     );
   }
 
-  Widget _buildHealthGrid(BuildContext context) {
+  Widget _buildHealthGrid(BuildContext context, AppLocalizations l10n) {
     return Column(
       children: [
         Row(
           children: [
-            Expanded(child: _HealthToolCard(title: 'Rritja', icon: Icons.straighten_rounded, color: Colors.blueAccent, route: '/growth-tracker')),
+            Expanded(
+              child: _HealthToolCard(
+                title: l10n.growth,
+                icon: Icons.straighten_rounded,
+                color: Colors.blueAccent,
+                route: '/growth-tracker',
+              ),
+            ),
             const SizedBox(width: 16),
-            Expanded(child: _HealthToolCard(title: 'Vaksinat', icon: Icons.vaccines_rounded, color: Colors.purpleAccent, route: '/vaccine-manager')),
+            Expanded(
+              child: _HealthToolCard(
+                title: l10n.vaccines,
+                icon: Icons.vaccines_rounded,
+                color: Colors.purpleAccent,
+                route: '/vaccine-manager',
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 16),
-        _HealthToolCard(title: 'Simptomat', subtitle: 'Kontrolluesi i shëndetit', icon: Icons.medical_services_rounded, color: Colors.redAccent, route: '/symptom-checker', isFullWidth: true),
+        _HealthToolCard(
+          title: l10n.symptoms,
+          subtitle: l10n.healthChecker,
+          icon: Icons.medical_services_rounded,
+          color: Colors.redAccent,
+          route: '/symptom-checker',
+          isFullWidth: true,
+        ),
       ],
     );
   }
 
-  Widget _buildMomTools(BuildContext context) {
+  Widget _buildMomTools(BuildContext context, AppLocalizations l10n) {
     return PremiumCard(
       padding: EdgeInsets.zero,
       child: Column(
         children: [
-          _MomToolTile(title: 'Cikli Menstrual', subtitle: 'Kalendari', icon: Icons.calendar_month_rounded, color: Colors.pink.shade300, route: '/menstrual-calendar'),
+          _MomToolTile(
+            title: l10n.menstrualCycle,
+            subtitle: l10n.calendar,
+            icon: Icons.calendar_month_rounded,
+            color: Colors.pink.shade300,
+            route: '/menstrual-calendar',
+          ),
           Divider(height: 1, color: Colors.grey.withOpacity(0.05)),
-          _MomToolTile(title: 'Shëndeti Mental', subtitle: 'Testi EPDS', icon: Icons.psychology_rounded, color: Colors.indigoAccent, route: '/postpartum-mental-health'),
+          _MomToolTile(
+            title: l10n.mentalHealth,
+            subtitle: l10n.epdsTest,
+            icon: Icons.psychology_rounded,
+            color: Colors.indigoAccent,
+            route: '/postpartum-mental-health',
+          ),
           Divider(height: 1, color: Colors.grey.withOpacity(0.05)),
-          _MomToolTile(title: 'Shërimi pas Lindjes', subtitle: 'Ndjekja e rimëkëmbjes', icon: Icons.healing_rounded, color: Colors.green, route: '/recovery-tracker'),
+          _MomToolTile(
+            title: l10n.postpartumHealing,
+            subtitle: l10n.recoveryTracking,
+            icon: Icons.healing_rounded,
+            color: Colors.green,
+            route: '/recovery-tracker',
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildPregnancyTransitionCard(BuildContext context, BabyTrackerService service) {
+  Widget _buildPregnancyTransitionCard(
+    BuildContext context,
+    BabyTrackerService service,
+    AppLocalizations l10n,
+    DateTime? birthDate,
+  ) {
     return PremiumCard(
       color: BabyTheme.primary,
       padding: const EdgeInsets.all(32),
@@ -358,18 +585,50 @@ class MomBabyScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.celebration_rounded, color: Colors.white, size: 56),
+            const Icon(
+              Icons.celebration_rounded,
+              color: Colors.white,
+              size: 56,
+            ),
             const SizedBox(height: 24),
-            const Text(
-              'Bebja ka lindur?',
-              style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900),
+            Text(
+              l10n.babyHasBeenBorn,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 24,
+                fontWeight: FontWeight.w900,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 32),
             ElevatedButton(
-              onPressed: () => service.updateAppMode(AppMode.baby),
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.white, foregroundColor: BabyTheme.primary, minimumSize: const Size(double.infinity, 60)),
-              child: const Text('Fillo Mode Bebi', style: TextStyle(fontWeight: FontWeight.w900)),
+              onPressed: () async {
+                if (birthDate == null) {
+                  final DateTime? picked = await showDatePicker(
+                    context: context,
+                    initialDate: DateTime.now(),
+                    firstDate: DateTime.now().subtract(
+                      const Duration(days: 365 * 2),
+                    ),
+                    lastDate: DateTime.now(),
+                    helpText: l10n.selectBirthDate,
+                  );
+                  if (picked != null) {
+                    await service.activateBabyMode(picked);
+                  }
+                } else {
+                  await service.updateAppMode(AppMode.baby);
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: BabyTheme.primary,
+                minimumSize: const Size(double.infinity, 60),
+              ),
+              child: Text(
+                l10n.startBabyMode,
+                style: const TextStyle(fontWeight: FontWeight.w900),
+              ),
             ),
           ],
         ),
@@ -377,17 +636,48 @@ class MomBabyScreen extends StatelessWidget {
     );
   }
 
-  void _showModeSwitchDialog(BuildContext context, BabyTrackerService service, bool currentlyInBabyMode) {
+  void _showModeSwitchDialog(
+    BuildContext context,
+    BabyTrackerService service,
+    bool currentlyInBabyMode,
+    AppLocalizations l10n,
+    DateTime? birthDate,
+  ) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(currentlyInBabyMode ? 'Kthehu në Shtatzëni?' : 'Fillo Mode Bebi?'),
+        title: Text(
+          currentlyInBabyMode ? l10n.backToPregnancy : l10n.startBabyModePrompt,
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Anulo')),
-          TextButton(onPressed: () {
-            service.updateAppMode(currentlyInBabyMode ? AppMode.pregnancy : AppMode.baby);
-            Navigator.pop(context);
-          }, child: const Text('Konfirmo')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(context);
+              if (!currentlyInBabyMode && birthDate == null) {
+                final DateTime? picked = await showDatePicker(
+                  context: context,
+                  initialDate: DateTime.now(),
+                  firstDate: DateTime.now().subtract(
+                    const Duration(days: 365 * 2),
+                  ),
+                  lastDate: DateTime.now(),
+                  helpText: l10n.selectBirthDate,
+                );
+                if (picked != null) {
+                  await service.activateBabyMode(picked);
+                }
+              } else {
+                service.updateAppMode(
+                  currentlyInBabyMode ? AppMode.pregnancy : AppMode.baby,
+                );
+              }
+            },
+            child: Text(l10n.confirm),
+          ),
         ],
       ),
     );
@@ -398,7 +688,13 @@ class _TrackerCard extends StatelessWidget {
   final String title, subtitle, route;
   final IconData icon;
   final Color color;
-  const _TrackerCard({required this.title, required this.subtitle, required this.icon, required this.color, required this.route});
+  const _TrackerCard({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.color,
+    required this.route,
+  });
   @override
   Widget build(BuildContext context) => PremiumCard(
     onTap: () => Navigator.pushNamed(context, route),
@@ -408,8 +704,11 @@ class _TrackerCard extends StatelessWidget {
       children: [
         Container(
           padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(12)),
-          child: Icon(icon, color: color, size: 24)
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.12),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(icon, color: color, size: 24),
         ),
         const Spacer(),
         Text(
@@ -420,12 +719,16 @@ class _TrackerCard extends StatelessWidget {
         ),
         Text(
           subtitle,
-          style: const TextStyle(fontSize: 11, color: BabyTheme.textSecondary, fontWeight: FontWeight.w600),
+          style: const TextStyle(
+            fontSize: 11,
+            color: BabyTheme.textSecondary,
+            fontWeight: FontWeight.w600,
+          ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-        )
-      ]
-    )
+        ),
+      ],
+    ),
   );
 }
 
@@ -435,7 +738,14 @@ class _HealthToolCard extends StatelessWidget {
   final IconData icon;
   final Color color;
   final bool isFullWidth;
-  const _HealthToolCard({required this.title, required this.icon, required this.color, required this.route, this.subtitle, this.isFullWidth = false});
+  const _HealthToolCard({
+    required this.title,
+    required this.icon,
+    required this.color,
+    required this.route,
+    this.subtitle,
+    this.isFullWidth = false,
+  });
   @override
   Widget build(BuildContext context) => PremiumCard(
     onTap: () => Navigator.pushNamed(context, route),
@@ -444,8 +754,11 @@ class _HealthToolCard extends StatelessWidget {
       children: [
         Container(
           padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(12)),
-          child: Icon(icon, color: color, size: 24)
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.12),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(icon, color: color, size: 24),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -455,23 +768,30 @@ class _HealthToolCard extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 14,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
               if (subtitle != null)
                 Text(
                   subtitle!,
-                  style: const TextStyle(fontSize: 11, color: BabyTheme.textSecondary, fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: BabyTheme.textSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                )
-            ]
-          )
+                ),
+            ],
+          ),
         ),
-        const Icon(Icons.chevron_right_rounded, size: 18, color: Colors.grey)
-      ]
-    )
+        const Icon(Icons.chevron_right_rounded, size: 18, color: Colors.grey),
+      ],
+    ),
   );
 }
 
@@ -479,15 +799,24 @@ class _MomToolTile extends StatelessWidget {
   final String title, subtitle, route;
   final IconData icon;
   final Color color;
-  const _MomToolTile({required this.title, required this.subtitle, required this.icon, required this.color, required this.route});
+  const _MomToolTile({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.color,
+    required this.route,
+  });
   @override
   Widget build(BuildContext context) => ListTile(
     onTap: () => Navigator.pushNamed(context, route),
     contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
     leading: Container(
       padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
-      child: Icon(icon, color: color)
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(icon, color: color),
     ),
     title: Text(
       title,
@@ -501,6 +830,6 @@ class _MomToolTile extends StatelessWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     ),
-    trailing: const Icon(Icons.chevron_right_rounded, size: 16)
+    trailing: const Icon(Icons.chevron_right_rounded, size: 16),
   );
 }

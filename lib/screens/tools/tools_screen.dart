@@ -6,12 +6,16 @@ import 'package:shtatzania_ime_new/screens/forum/forum_screen.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
 import 'package:shtatzania_ime_new/features/ai_mood_tracker/presentation/screens/mood_tracker_screen.dart';
 import 'package:shtatzania_ime_new/screens/daily_ai_coach_screen.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
+import 'package:shtatzania_ime_new/services/premium_feature_catalog.dart';
+import 'package:shtatzania_ime_new/services/premium_service.dart';
 
 class ToolsScreen extends StatelessWidget {
   const ToolsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       body: CustomScrollView(
@@ -25,12 +29,16 @@ class ToolsScreen extends StatelessWidget {
             surfaceTintColor: AppTheme.backgroundColor,
             elevation: 0,
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppTheme.textPrimary, size: 20),
+              icon: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: AppTheme.textPrimary,
+                size: 20,
+              ),
               onPressed: () => Navigator.pop(context),
             ),
             flexibleSpace: FlexibleSpaceBar(
               title: Text(
-                'Mjetet dhe Ndjekja',
+                l10n.toolsAndTracking,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w800,
                   color: AppTheme.textPrimary,
@@ -42,10 +50,7 @@ class ToolsScreen extends StatelessWidget {
           ),
           SliverToBoxAdapter(
             child: Column(
-              children: [
-                const BannerAdWidget(),
-                const SizedBox(height: 8),
-              ],
+              children: [const BannerAdWidget(), const SizedBox(height: 8)],
             ),
           ),
           SliverPadding(
@@ -57,137 +62,186 @@ class ToolsScreen extends StatelessWidget {
               childAspectRatio: 0.85,
               children: [
                 _ToolCard(
-                  title: 'Këshilltari AI i Ditës',
+                  title: l10n.dailyAiCoach,
                   iconPath: 'assets/icon/3d/daily_ai_coach.png',
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DailyAICoachScreen(week: 0))),
+                  onTap: () => _openPremiumFeature(
+                    context,
+                    PremiumFeature.dailyCoach,
+                    () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const DailyAICoachScreen(week: 0),
+                      ),
+                    ),
+                  ),
                 ),
                 _ToolCard(
-                  title: 'Kuzhina AI',
+                  title: l10n.aiKitchen,
                   iconPath: 'assets/icon/3d/ai_nutrition_coach.png',
-                  onTap: () => Navigator.pushNamed(context, '/ai-nutrition'),
+                  onTap: () => _openPremiumFeature(
+                    context,
+                    PremiumFeature.nutritionCoach,
+                    () => Navigator.pushNamed(context, '/ai-nutrition'),
+                  ),
                 ),
                 _ToolCard(
-                  title: 'Asistenti i Blerjeve',
+                  title: l10n.shoppingAssistant,
                   iconPath: 'assets/icon/3d/ai_baby_shopping.png',
-                  onTap: () => Navigator.pushNamed(context, '/ai-shopping'),
+                  onTap: () => _openPremiumFeature(
+                    context,
+                    PremiumFeature.babyShopping,
+                    () => Navigator.pushNamed(context, '/ai-shopping'),
+                  ),
                 ),
                 _ToolCard(
-                  title: 'Emra Bebe AI',
+                  title: l10n.aiBabyNames,
                   iconPath: 'assets/icon/3d/ai_name_generator.png',
-                  onTap: () => Navigator.pushNamed(context, '/ai-baby-names'),
+                  onTap: () => _openPremiumFeature(
+                    context,
+                    PremiumFeature.babyNames,
+                    () => Navigator.pushNamed(context, '/ai-baby-names'),
+                  ),
                 ),
                 _ToolCard(
-                  title: 'Analiza e Rezultateve AI',
+                  title: l10n.aiPregnancyScan,
                   iconPath: 'assets/icon/3d/ai_pregnancy_scan.png',
-                  onTap: () => Navigator.pushNamed(context, '/ai-scan'),
+                  onTap: () => _openPremiumFeature(
+                    context,
+                    PremiumFeature.pregnancyScan,
+                    () => Navigator.pushNamed(context, '/ai-scan'),
+                  ),
                 ),
                 _ToolCard(
-                  title: 'Mirëqenia AI',
+                  title: l10n.wellnessAI,
                   iconPath: 'assets/icon/3d/ai_mood_tracker.png',
-                  onTap: () => Navigator.pushNamed(context, '/ai-mood-tracker'),
+                  onTap: () => _openPremiumFeature(
+                    context,
+                    PremiumFeature.moodTracker,
+                    () => Navigator.pushNamed(context, '/ai-mood-tracker'),
+                  ),
                 ),
                 _ToolCard(
-                  title: 'Çanta e Spitalit',
+                  title: l10n.hospitalBag,
                   iconPath: 'assets/icon/3d/ai_hospital_bag.png',
-                  onTap: () => Navigator.pushNamed(context, '/hospital-bag'),
+                  onTap: () => _openPremiumFeature(
+                    context,
+                    PremiumFeature.hospitalBag,
+                    () => Navigator.pushNamed(context, '/hospital-bag'),
+                  ),
                 ),
                 _ToolCard(
-                  title: 'Rrugëtimi AI',
+                  title: l10n.aiJourney,
                   iconPath: 'assets/icon/3d/pregnancy_journey_replay.png',
-                  onTap: () => Navigator.pushNamed(context, '/journey-replay'),
+                  onTap: () => _openPremiumFeature(
+                    context,
+                    PremiumFeature.pregnancyJourney,
+                    () => Navigator.pushNamed(context, '/journey-replay'),
+                  ),
                 ),
                 _ToolCard(
-                  title: 'Libri i Kujtimeve',
+                  title: l10n.memoryBook,
                   iconPath: 'assets/icon/3d/ai_baby_memory.png',
-                  onTap: () => Navigator.pushNamed(context, '/baby-memory-book'),
+                  onTap: () => _openPremiumFeature(
+                    context,
+                    PremiumFeature.memoryBook,
+                    () => Navigator.pushNamed(context, '/baby-memory-book'),
+                  ),
                 ),
                 _ToolCard(
-                  title: 'Bebi',
+                  title: l10n.baby,
                   iconPath: 'assets/icon/3d/baby.png',
                   onTap: () => Navigator.pushNamed(context, '/baby'),
                 ),
                 _ToolCard(
-                  title: 'Muzikë',
+                  title: l10n.music,
                   iconPath: 'assets/icon/3d/music.png',
                   onTap: () => Navigator.pushNamed(context, '/music'),
                 ),
                 _ToolCard(
-                  title: 'Vitaminat',
+                  title: l10n.vitamins,
                   iconPath: 'assets/icon/3d/vitamins.png',
                   onTap: () => Navigator.pushNamed(context, '/vitamins'),
                 ),
                 _ToolCard(
-                  title: 'Ushtrime',
+                  title: l10n.exercises,
                   iconPath: 'assets/icon/3d/exercise.png',
                   onTap: () => Navigator.pushNamed(context, '/exercises'),
                 ),
                 _ToolCard(
-                  title: 'Checklist',
+                  title: l10n.checklist,
                   iconPath: 'assets/icon/3d/checklist.png',
                   onTap: () => Navigator.pushNamed(context, '/checklist'),
                 ),
                 _ToolCard(
-                  title: 'Ushqimi',
+                  title: l10n.food,
                   iconPath: 'assets/icon/3d/food.png',
                   onTap: () => Navigator.pushNamed(context, '/nutrition'),
                 ),
                 _ToolCard(
-                  title: 'Simptomat',
+                  title: l10n.symptoms,
                   iconPath: 'assets/icon/3d/symptoms.png',
                   onTap: () => Navigator.pushNamed(context, '/symptoms'),
                 ),
                 _ToolCard(
-                  title: 'Kontrollat',
+                  title: l10n.checkups,
                   iconPath: 'assets/icon/3d/checkups.png',
                   onTap: () => Navigator.pushNamed(context, '/checkups'),
                 ),
                 _ToolCard(
-                  title: 'Kujtesat',
+                  title: l10n.reminders,
                   iconPath: 'assets/icon/3d/reminder.png',
                   onTap: () => Navigator.pushNamed(context, '/reminders'),
                 ),
                 _ToolCard(
-                  title: 'Shkelmimet',
+                  title: l10n.kicks,
                   iconPath: 'assets/icon/3d/kick_counter.png',
                   onTap: () => Navigator.pushNamed(context, '/kick-counter'),
                 ),
                 _ToolCard(
-                  title: 'Glukoza',
+                  title: l10n.glucose,
                   iconPath: 'assets/icon/3d/glucose.png',
                   onTap: () => Navigator.pushNamed(context, '/glucose'),
                 ),
                 _ToolCard(
-                  title: 'Pesha',
+                  title: l10n.weight,
                   iconPath: 'assets/icon/3d/weight.png',
                   onTap: () => Navigator.pushNamed(context, '/weight'),
                 ),
                 _ToolCard(
-                  title: 'Ovulimi',
+                  title: l10n.ovulation,
                   iconPath: 'assets/icon/3d/ovulation.png',
                   onTap: () => Navigator.pushNamed(context, '/ovulation'),
                 ),
                 _ToolCard(
-                  title: 'Kalkulatori',
+                  title: l10n.calculator,
                   iconPath: 'assets/icon/3d/calculator_pregnancy.png',
                   onTap: () => Navigator.pushNamed(context, '/calculator'),
                 ),
                 _ToolCard(
-                  title: 'Pyet AI',
+                  title: l10n.askAi,
                   iconPath: 'assets/icon/3d/ai_assistant.png',
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AIAssistantScreen())),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const AIAssistantScreen(),
+                    ),
+                  ),
                 ),
                 _ToolCard(
-                  title: 'Forumi',
+                  title: l10n.forum,
                   iconPath: 'assets/icon/3d/forum.png',
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ForumScreen())),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ForumScreen()),
+                  ),
                 ),
                 _ToolCard(
-                  title: 'Tensioni',
+                  title: l10n.bloodPressure,
                   iconPath: 'assets/icon/3d/blood_pressure.png',
                   onTap: () => Navigator.pushNamed(context, '/bp'),
                 ),
                 _ToolCard(
-                  title: 'Fotot',
+                  title: l10n.photos,
                   iconPath: 'assets/icon/3d/camera.png',
                   onTap: () => Navigator.pushNamed(context, '/photos'),
                 ),
@@ -197,6 +251,37 @@ class ToolsScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _openPremiumFeature(
+    BuildContext context,
+    PremiumFeature feature,
+    VoidCallback openFeature,
+  ) async {
+    final languageCode = Localizations.localeOf(context).languageCode;
+
+    if (!PremiumFeatureCatalog.requiresPremiumInLanguage(
+      feature,
+      languageCode,
+    )) {
+      openFeature();
+      return;
+    }
+
+    try {
+      final isPremium = await PremiumService().watchPremiumStatus().first;
+
+      if (!context.mounted) return;
+
+      if (isPremium) {
+        openFeature();
+      } else {
+        Navigator.pushNamed(context, '/premium');
+      }
+    } catch (_) {
+      if (!context.mounted) return;
+      Navigator.pushNamed(context, '/premium');
+    }
   }
 }
 
@@ -251,11 +336,12 @@ class _ToolCard extends StatelessWidget {
                           iconPath,
                           fit: BoxFit.contain,
                           filterQuality: FilterQuality.high,
-                          errorBuilder: (context, error, stackTrace) => const Icon(
-                            Icons.grid_view_rounded,
-                            size: 40,
-                            color: AppTheme.primaryColor,
-                          ),
+                          errorBuilder: (context, error, stackTrace) =>
+                              const Icon(
+                                Icons.grid_view_rounded,
+                                size: 40,
+                                color: AppTheme.primaryColor,
+                              ),
                         ),
                       ),
                     ),

@@ -11,6 +11,7 @@ import 'package:shtatzania_ime_new/main.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
 import 'package:shtatzania_ime_new/theme/baby_theme.dart';
 import 'package:shtatzania_ime_new/services/review_service.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -47,7 +48,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     super.initState();
     _handleStartupNavigation();
     analyticsService.logScreenView(_screenNames[_selectedIndex]);
-    
+
     // Professional App Review Check
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Future.delayed(const Duration(seconds: 5), () {
@@ -59,9 +60,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 
   Future<void> _handleStartupNavigation() async {
-    // Requirements: Always start in Pregnancy Mode and at Index 0.
-    // Index is already 0 by default. We reset the mode in Firestore.
-    await _babyService.switchToPregnancyMode();
+    // We no longer force Pregnancy Mode on startup to allow persistence.
     if (mounted) {
       setState(() {
         _isInitialLoad = false;
@@ -71,11 +70,13 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return StreamBuilder<AppMode>(
       stream: _babyService.watchAppMode(),
       builder: (context, snapshot) {
-        // Force Pregnancy Mode during initial load to prevent flicker from previous session state
-        final mode = _isInitialLoad ? AppMode.pregnancy : (snapshot.data ?? AppMode.pregnancy);
+        // Use the saved mode from Firestore, defaulting to Pregnancy if not yet loaded or missing
+        final mode = snapshot.data ?? AppMode.pregnancy;
         final screens = _getScreens(mode);
         final isBaby = mode == AppMode.baby;
 
@@ -130,30 +131,30 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                     backgroundColor: Colors.transparent,
                     surfaceTintColor: Colors.transparent,
                     destinations: [
-                      const NavigationDestination(
-                        icon: Icon(Icons.home_outlined),
-                        selectedIcon: Icon(Icons.home_rounded),
-                        label: 'Kreu',
+                      NavigationDestination(
+                        icon: const Icon(Icons.home_outlined),
+                        selectedIcon: const Icon(Icons.home_rounded),
+                        label: l10n.home,
                       ),
                       NavigationDestination(
                         icon: Icon(isBaby ? Icons.child_care_outlined : Icons.calendar_today_outlined),
                         selectedIcon: Icon(isBaby ? Icons.child_care_rounded : Icons.calendar_today_rounded),
-                        label: isBaby ? 'Bebi' : 'Javët',
+                        label: isBaby ? l10n.baby : l10n.weeks,
                       ),
-                      const NavigationDestination(
-                        icon: Icon(Icons.auto_awesome_outlined),
-                        selectedIcon: Icon(Icons.auto_awesome_rounded),
-                        label: 'AI',
+                      NavigationDestination(
+                        icon: const Icon(Icons.auto_awesome_outlined),
+                        selectedIcon: const Icon(Icons.auto_awesome_rounded),
+                        label: l10n.ai,
                       ),
-                      const NavigationDestination(
-                        icon: Icon(Icons.forum_outlined),
-                        selectedIcon: Icon(Icons.forum_rounded),
-                        label: 'Forum',
+                      NavigationDestination(
+                        icon: const Icon(Icons.forum_outlined),
+                        selectedIcon: const Icon(Icons.forum_rounded),
+                        label: l10n.forum,
                       ),
-                      const NavigationDestination(
-                        icon: Icon(Icons.person_outline_rounded),
-                        selectedIcon: Icon(Icons.person_rounded),
-                        label: 'Profili',
+                      NavigationDestination(
+                        icon: const Icon(Icons.person_outline_rounded),
+                        selectedIcon: const Icon(Icons.person_rounded),
+                        label: l10n.profile,
                       ),
                     ],
                   ),

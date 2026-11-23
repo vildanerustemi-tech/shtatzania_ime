@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 import '../../../../theme/baby_theme.dart';
 import '../../../../widgets/premium_widgets.dart';
 import '../controllers/baby_names_controller.dart';
@@ -33,6 +34,8 @@ class _FavoriteNamesScreenState extends State<FavoriteNamesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Theme(
       data: Theme.of(context).copyWith(
         useMaterial3: true,
@@ -48,9 +51,9 @@ class _FavoriteNamesScreenState extends State<FavoriteNamesScreen> {
             icon: const Icon(Icons.arrow_back_ios_new_rounded, color: kTextDark, size: 20),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
-            'Të preferuarat',
-            style: TextStyle(
+          title: Text(
+            l10n.favoritesTitle,
+            style: const TextStyle(
               color: kTextDark,
               fontWeight: FontWeight.w900,
               fontSize: 24,
@@ -62,7 +65,7 @@ class _FavoriteNamesScreenState extends State<FavoriteNamesScreen> {
         body: Consumer<BabyNamesController>(
           builder: (context, controller, child) {
             if (controller.favorites.isEmpty) {
-              return _buildEmptyState();
+              return _buildEmptyState(l10n);
             }
 
             return ListView.builder(
@@ -71,7 +74,7 @@ class _FavoriteNamesScreenState extends State<FavoriteNamesScreen> {
               itemCount: controller.favorites.length,
               itemBuilder: (context, index) {
                 final name = controller.favorites[index];
-                return _buildFavoriteItem(name);
+                return _buildFavoriteItem(name, l10n);
               },
             );
           },
@@ -80,7 +83,7 @@ class _FavoriteNamesScreenState extends State<FavoriteNamesScreen> {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(AppLocalizations l10n) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(40),
@@ -93,15 +96,15 @@ class _FavoriteNamesScreenState extends State<FavoriteNamesScreen> {
               child: const Icon(Icons.bookmark_border_rounded, size: 64, color: Color(0xFFF8DCE8)),
             ),
             const SizedBox(height: 32),
-            const Text(
-              'Nuk keni emra të ruajtur',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+            Text(
+              l10n.noSavedNames,
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
             ),
             const SizedBox(height: 12),
-            const Text(
-              'Emrat që ju pëlqejnë do të shfaqen këtu për t\'i pasur gjithmonë me vete.',
+            Text(
+              l10n.savedNamesSubtitle,
               textAlign: TextAlign.center,
-              style: TextStyle(color: kTextGrey, fontSize: 15, height: 1.5, fontWeight: FontWeight.w500),
+              style: const TextStyle(color: kTextGrey, fontSize: 15, height: 1.5, fontWeight: FontWeight.w500),
             ),
           ],
         ),
@@ -109,11 +112,17 @@ class _FavoriteNamesScreenState extends State<FavoriteNamesScreen> {
     );
   }
 
-  Widget _buildFavoriteItem(BabyName name) {
+  Widget _buildFavoriteItem(BabyName name, AppLocalizations l10n) {
     final userId = FirebaseAuth.instance.currentUser?.uid ?? '';
-    final Color genderColor = name.gender == 'djalë' 
-        ? const Color(0xFF42A5F5) 
-        : (name.gender == 'vajzë' ? const Color(0xFFFF5F9E) : const Color(0xFF7E57C2));
+
+    // Normalize gender for color matching
+    final String g = name.gender.toLowerCase();
+    final bool isBoy = g.contains('djalë') || g.contains('boy');
+    final bool isGirl = g.contains('vajzë') || g.contains('girl');
+
+    final Color genderColor = isBoy
+        ? const Color(0xFF42A5F5)
+        : (isGirl ? const Color(0xFFFF5F9E) : const Color(0xFF7E57C2));
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -127,7 +136,7 @@ class _FavoriteNamesScreenState extends State<FavoriteNamesScreen> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: () => _showNameDetails(name),
+          onTap: () => _showNameDetails(name, l10n),
           borderRadius: BorderRadius.circular(24),
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -180,10 +189,16 @@ class _FavoriteNamesScreenState extends State<FavoriteNamesScreen> {
     );
   }
 
-  void _showNameDetails(BabyName name) {
-    final Color genderColor = name.gender == 'djalë' 
-        ? const Color(0xFF42A5F5) 
-        : (name.gender == 'vajzë' ? const Color(0xFFFF5F9E) : const Color(0xFF7E57C2));
+  void _showNameDetails(BabyName name, AppLocalizations l10n) {
+    final String g = name.gender.toLowerCase();
+    final bool isBoy = g.contains('djalë') || g.contains('boy');
+    final bool isGirl = g.contains('vajzë') || g.contains('girl');
+
+    final Color genderColor = isBoy
+        ? const Color(0xFF42A5F5)
+        : (isGirl ? const Color(0xFFFF5F9E) : const Color(0xFF7E57C2));
+
+    final String displayGender = isBoy ? l10n.boy : (isGirl ? l10n.girl : l10n.unisex);
 
     showModalBottomSheet(
       context: context,
@@ -224,20 +239,20 @@ class _FavoriteNamesScreenState extends State<FavoriteNamesScreen> {
                     borderRadius: BorderRadius.circular(100),
                   ),
                   child: Text(
-                    name.gender.toUpperCase(),
+                    displayGender.toUpperCase(),
                     style: TextStyle(color: genderColor, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.5),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 32),
-            _buildDetailSection('KUPTIMI', name.meaning, genderColor),
+            _buildDetailSection(l10n.meaningLabelCaps, name.meaning, genderColor),
             const SizedBox(height: 24),
-            _buildDetailSection('ORIGJINA', name.origin, genderColor),
+            _buildDetailSection(l10n.originLabelCaps, name.origin, genderColor),
             const SizedBox(height: 24),
-            _buildDetailSection('POPULLARITETI', name.popularity, genderColor),
+            _buildDetailSection(l10n.popularityLabelCaps, name.popularity, genderColor),
             const SizedBox(height: 24),
-            _buildDetailSection('PSE TA ZGJIDHNI?', name.whyChoose, genderColor),
+            _buildDetailSection(l10n.whyChooseLabelCaps, name.whyChoose, genderColor),
           ],
         ),
       ),

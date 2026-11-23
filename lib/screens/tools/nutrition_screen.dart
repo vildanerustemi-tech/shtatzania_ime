@@ -2,16 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
 import 'package:shtatzania_ime_new/services/ad_service.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class NutritionScreen extends StatelessWidget {
   const NutritionScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        title: const Text('Ushqimi'),
+        title: Text(l10n.food),
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
@@ -24,44 +26,44 @@ class NutritionScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildSectionTitle('Ushqimet e Rekomanduara', Colors.green),
+                  _buildSectionTitle(l10n.nutritionRecommendedFoods, Colors.green),
                   const SizedBox(height: 16),
                   _buildNutritionCard(
-                    'Fruta dhe Perime',
-                    'Të pasura me fibra, vitamina dhe minerale. Synoni për ngjyra të ndryshme.',
+                    l10n.nutritionFruitsVegTitle,
+                    l10n.nutritionFruitsVegDesc,
                     Icons.restaurant_rounded,
                     Colors.green,
                   ),
                   _buildNutritionCard(
-                    'Drithëra të Plota',
-                    'Buka integrale, orizi kaf dhe tërshëra ofrojnë energji dhe fibra.',
+                    l10n.nutritionWholeGrainsTitle,
+                    l10n.nutritionWholeGrainsDesc,
                     Icons.bakery_dining_rounded,
                     Colors.brown,
                   ),
                   _buildNutritionCard(
-                    'Proteina',
-                    'Mishi i pjekur mirë, vezët, thjerrëzat dhe fasulet.',
+                    l10n.nutritionProteinsTitle,
+                    l10n.nutritionProteinsDesc,
                     Icons.kebab_dining_rounded,
                     Colors.orange,
                   ),
                   const SizedBox(height: 32),
-                  _buildSectionTitle('Ushqimet që duhen shmangur', Colors.red),
+                  _buildSectionTitle(l10n.nutritionFoodsToAvoid, Colors.red),
                   const SizedBox(height: 16),
                   _buildNutritionCard(
-                    'Mish i Papjekur',
-                    'Mund të përmbajë baktere të dëmshme si Listeria.',
+                    l10n.nutritionRawMeatTitle,
+                    l10n.nutritionRawMeatDesc,
                     Icons.warning_amber_rounded,
                     Colors.red,
                   ),
                   _buildNutritionCard(
-                    'Peshku me Mërkur',
-                    'Shmangni peshkun ton të tepërt ose peshkaqenin.',
+                    l10n.nutritionHighMercuryFishTitle,
+                    l10n.nutritionHighMercuryFishDesc,
                     Icons.no_meals_rounded,
                     Colors.red,
                   ),
                   _buildNutritionCard(
-                    'Djathërat e Papasterilizuar',
-                    'Djathërat e butë si Brie ose Camembert nëse nuk janë të sterilizuar.',
+                    l10n.nutritionUnpasteurizedCheeseTitle,
+                    l10n.nutritionUnpasteurizedCheeseDesc,
                     Icons.block_flipped,
                     Colors.red,
                   ),

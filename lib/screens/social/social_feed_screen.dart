@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shtatzania_ime_new/models/social_models.dart';
 import 'package:shtatzania_ime_new/services/social_service.dart';
-import 'package:shtatzania_ime_new/widgets/premium_widgets.dart';
+
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
 import 'package:intl/intl.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -17,6 +17,9 @@ class SocialFeedScreen extends StatefulWidget {
 }
 
 class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerProviderStateMixin {
+  bool get _english => Localizations.localeOf(context).languageCode == 'en';
+  String _t(String sq, String en) => _english ? en : sq;
+
   late TabController _tabController;
   final SocialService _socialService = SocialService();
 
@@ -109,8 +112,8 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
                 labelStyle: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17, letterSpacing: -0.5),
                 unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                tabs: const [
-                  Tab(text: 'PËR TY'),
+                tabs: [
+                  Tab(text: _t('PËR TY', 'FOR YOU')),
                   Tab(text: 'TRENDING'),
                 ],
               ),
@@ -158,7 +161,7 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
                 final postIndex = index - 1;
                 final post = posts[postIndex];
                 Widget postWidget = _buildPostCard(post, postIndex);
-                
+
                 if (postIndex > 0 && postIndex % 5 == 0) {
                   return Column(
                     children: [
@@ -215,7 +218,7 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
                   borderRadius: BorderRadius.circular(100),
                 ),
                 child: Text(
-                  'Ndaj një moment me ne...',
+                  _t('Ndaj një moment me ne...', 'Share a moment with us...'),
                   style: TextStyle(color: kTextGrey.withOpacity(0.6), fontWeight: FontWeight.w600, fontSize: 14),
                 ),
               ),
@@ -270,7 +273,15 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
               child: Row(
                 children: [
                   GestureDetector(
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SocialProfileScreen(uid: post.userId))),
+                    onTap: () {
+  debugPrint('[SOCIAL AUDIT] postId=${post.id} postUserId=${post.userId} currentUserId=${_socialService.currentUserId}');
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => SocialProfileScreen(uid: post.userId),
+    ),
+  );
+},
                     child: Hero(
                       tag: 'avatar_${post.id}',
                       child: Container(
@@ -299,7 +310,15 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
                   const SizedBox(width: 14),
                   Expanded(
                     child: GestureDetector(
-                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SocialProfileScreen(uid: post.userId))),
+                      onTap: () {
+  debugPrint('[SOCIAL AUDIT] postId=${post.id} postUserId=${post.userId} currentUserId=${_socialService.currentUserId}');
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => SocialProfileScreen(uid: post.userId),
+    ),
+  );
+},
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -308,7 +327,7 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
                             style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: kTextDark, letterSpacing: -0.5),
                           ),
                           Text(
-                            DateFormat('dd MMMM, HH:mm', 'sq').format(post.createdAt),
+                            DateFormat('dd MMMM, HH:mm', _english ? 'en' : 'sq').format(post.createdAt),
                             style: TextStyle(color: kTextGrey.withOpacity(0.7), fontSize: 12, fontWeight: FontWeight.w600),
                           ),
                         ],
@@ -319,7 +338,7 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
                 ],
               ),
             ),
-            
+
             // Post Image
             if (post.imageUrl != null)
               Padding(
@@ -344,7 +363,7 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
                   ),
                 ),
               ),
-            
+
             // Actions
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
@@ -384,7 +403,7 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
                 ],
               ),
             ),
-            
+
             // Caption
             Padding(
               padding: const EdgeInsets.fromLTRB(22, 4, 22, 22),
@@ -412,7 +431,7 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
                       child: Padding(
                         padding: const EdgeInsets.only(top: 12),
                         child: Text(
-                          'Shiko të gjitha ${post.commentsCount} komentet',
+                          _t('Shiko të gjitha ${post.commentsCount} komentet', 'View all ${post.commentsCount} comments'),
                           style: TextStyle(color: kPrimary.withOpacity(0.85), fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: -0.3),
                         ),
                       ),
@@ -427,9 +446,9 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
   }
 
   Widget _buildActionButton({
-    required IconData icon, 
-    required Color color, 
-    required VoidCallback onPressed, 
+    required IconData icon,
+    required Color color,
+    required VoidCallback onPressed,
     String? label,
     bool isSelected = false,
   }) {
@@ -445,17 +464,17 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
               scale: isSelected ? 1.2 : 1.0,
               duration: const Duration(milliseconds: 200),
               child: Icon(
-                icon, 
-                color: isSelected ? color : kTextDark.withOpacity(0.8), 
+                icon,
+                color: isSelected ? color : kTextDark.withOpacity(0.8),
                 size: 26,
               ),
             ),
             if (label != null) ...[
               const SizedBox(width: 8),
               Text(
-                label, 
+                label,
                 style: TextStyle(
-                  fontWeight: FontWeight.w900, 
+                  fontWeight: FontWeight.w900,
                   fontSize: 15,
                   color: isSelected ? color : kTextDark.withOpacity(0.8),
                 ),
@@ -487,7 +506,7 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
             child: Row(children: [
               Icon(Icons.delete_outline_rounded, color: Colors.red.shade400, size: 22),
               const SizedBox(width: 14),
-              const Text('Fshi Postimin', style: TextStyle(color: Colors.red, fontWeight: FontWeight.w700))
+              Text(_t('Fshi Postimin', 'Delete Post'), style: TextStyle(color: Colors.red, fontWeight: FontWeight.w700))
             ]),
           ),
         PopupMenuItem(
@@ -495,7 +514,7 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
           child: Row(children: [
             Icon(Icons.flag_outlined, size: 22, color: kTextDark),
             const SizedBox(width: 14),
-            const Text('Raporto', style: TextStyle(fontWeight: FontWeight.w700, color: kTextDark))
+            Text(_t('Raporto', 'Report'), style: TextStyle(fontWeight: FontWeight.w700, color: kTextDark))
           ]),
         ),
         if (!isOwner)
@@ -504,7 +523,7 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
             child: Row(children: [
               Icon(Icons.block_outlined, size: 22, color: Colors.redAccent),
               const SizedBox(width: 14),
-              const Text('Blloko Përdoruesin', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.redAccent))
+              Text(_t('Blloko Përdoruesin', 'Block User'), style: TextStyle(fontWeight: FontWeight.w700, color: Colors.redAccent))
             ]),
           ),
         PopupMenuItem(
@@ -512,7 +531,7 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
           child: Row(children: [
             Icon(Icons.ios_share_rounded, size: 22, color: kTextDark),
             const SizedBox(width: 14),
-            const Text('Shpërndaj', style: TextStyle(fontWeight: FontWeight.w700, color: kTextDark))
+            Text(_t('Shpërndaj', 'Share'), style: TextStyle(fontWeight: FontWeight.w700, color: kTextDark))
           ]),
         ),
       ],
@@ -533,8 +552,8 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: kPrimary.withOpacity(0.12), 
-                    blurRadius: 32, 
+                    color: kPrimary.withOpacity(0.12),
+                    blurRadius: 32,
                     offset: const Offset(0, 12)
                   )
                 ],
@@ -548,7 +567,7 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
             ),
             const SizedBox(height: 12),
             Text(
-              'Bëhu e para që ndan një moment të veçantë me komunitetin tonë të ngrohtë.',
+              _t('Bëhu e para që ndan një moment të veçantë me komunitetin tonë të ngrohtë.', 'Be the first to share a special moment with our community.'),
               textAlign: TextAlign.center,
               style: TextStyle(color: kTextGrey, fontSize: 17, fontWeight: FontWeight.w500, height: 1.5),
             ),
@@ -565,7 +584,7 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
                   shadowColor: kPrimary.withOpacity(0.4),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                 ),
-                child: const Text('KRIJO POSTIMIN E PARË', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1)),
+                child: Text(_t('KRIJO POSTIMIN E PARË', 'CREATE THE FIRST POST'), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1)),
               ),
             ),
           ],
@@ -579,11 +598,11 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
-        title: const Text('Fshi Postimin?', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 22)),
-        content: const Text('A jeni të sigurt që dëshironi ta fshini këtë moment përgjithmonë?'),
+        title: Text(_t('Fshi Postimin?', 'Delete Post?'), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 22)),
+        content: Text(_t('A jeni të sigurt që dëshironi ta fshini këtë moment përgjithmonë?', 'Are you sure you want to permanently delete this moment?')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('ANULO', style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w800))),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('FSHI', style: TextStyle(color: Colors.red, fontWeight: FontWeight.w900))),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(_t('ANULO', 'CANCEL'), style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w800))),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(_t('FSHI', 'DELETE'), style: TextStyle(color: Colors.red, fontWeight: FontWeight.w900))),
         ],
       ),
     );
@@ -593,7 +612,7 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Postimi u fshi me sukses.', style: TextStyle(fontWeight: FontWeight.w700)),
+            content: Text(_t('Postimi u fshi me sukses.', 'Post deleted successfully.'), style: TextStyle(fontWeight: FontWeight.w700)),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             backgroundColor: kTextDark,
@@ -609,12 +628,12 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
-        title: const Text('Raporto Postimin', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 22)),
+        title: Text(_t('Raporto Postimin', 'Report Post'), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 22)),
         content: TextField(
           controller: reasonController,
           style: const TextStyle(fontWeight: FontWeight.w600),
           decoration: InputDecoration(
-            hintText: 'Pse po e raportoni këtë postim?',
+            hintText: _t('Pse po e raportoni këtë postim?', 'Why are you reporting this post?'),
             filled: true,
             fillColor: kBackground,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
@@ -622,8 +641,8 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
           autofocus: true,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('ANULO', style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w800))),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('RAPORTO', style: TextStyle(color: kPrimary, fontWeight: FontWeight.w900))),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(_t('ANULO', 'CANCEL'), style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w800))),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(_t('RAPORTO', 'REPORT'), style: TextStyle(color: kPrimary, fontWeight: FontWeight.w900))),
         ],
       ),
     );
@@ -633,7 +652,7 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Postimi u raportua. Faleminderit.', style: TextStyle(fontWeight: FontWeight.w700)),
+            content: Text(_t('Postimi u raportua. Faleminderit.', 'Post reported. Thank you.'), style: TextStyle(fontWeight: FontWeight.w700)),
             behavior: SnackBarBehavior.floating,
             backgroundColor: kPrimary,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -648,11 +667,11 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
-        title: const Text('Blloko Përdoruesin?', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 22)),
-        content: Text('Nuk do të shihni më postimet e @${post.userName}. Kjo mund të anulohet te rregullimet.'),
+        title: Text(_t('Blloko Përdoruesin?', 'Block User?'), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 22)),
+        content: Text(_t('Nuk do të shihni më postimet e @${post.userName}. Kjo mund të anulohet te rregullimet.', 'You will no longer see posts from @${post.userName}. You can undo this in settings.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('ANULO', style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w800))),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('BLLOKO', style: TextStyle(color: Colors.red, fontWeight: FontWeight.w900))),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(_t('ANULO', 'CANCEL'), style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w800))),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(_t('BLLOKO', 'BLOCK'), style: TextStyle(color: Colors.red, fontWeight: FontWeight.w900))),
         ],
       ),
     );
@@ -662,7 +681,7 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Përdoruesi @${post.userName} u bllokua.', style: const TextStyle(fontWeight: FontWeight.w700)),
+            content: Text(_t('Përdoruesi @${post.userName} u bllokua.', 'User @${post.userName} was blocked.'), style: const TextStyle(fontWeight: FontWeight.w700)),
             behavior: SnackBarBehavior.floating,
             backgroundColor: Colors.redAccent,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -700,7 +719,7 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
             children: [
               Container(width: 45, height: 6, decoration: BoxDecoration(color: Colors.black.withOpacity(0.06), borderRadius: BorderRadius.circular(100))),
               const SizedBox(height: 28),
-              const Text('Komentet', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24, color: kTextDark, letterSpacing: -0.8)),
+              Text(_t('Komentet', 'Comments'), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24, color: kTextDark, letterSpacing: -0.8)),
               const SizedBox(height: 20),
               Expanded(
                 child: StreamBuilder<List<SocialComment>>(
@@ -718,7 +737,7 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
                               child: Icon(Icons.chat_bubble_outline_rounded, size: 56, color: kTextGrey.withOpacity(0.2)),
                             ),
                             const SizedBox(height: 20),
-                            Text("Asnjë koment ende.", style: TextStyle(color: kTextGrey.withOpacity(0.6), fontWeight: FontWeight.w700, fontSize: 17, letterSpacing: -0.3)),
+                            Text(_t("Asnjë koment ende.", "No comments yet."), style: TextStyle(color: kTextGrey.withOpacity(0.6), fontWeight: FontWeight.w700, fontSize: 17, letterSpacing: -0.3)),
                           ],
                         ),
                       );
@@ -778,7 +797,7 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
                                     Padding(
                                       padding: const EdgeInsets.only(left: 6),
                                       child: Text(
-                                        DateFormat('dd MMM, HH:mm', 'sq').format(c.createdAt),
+                                        DateFormat('dd MMM, HH:mm', _english ? 'en' : 'sq').format(c.createdAt),
                                         style: TextStyle(fontSize: 11, color: kTextGrey.withOpacity(0.6), fontWeight: FontWeight.w800),
                                       ),
                                     ),
@@ -813,8 +832,8 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
                           child: TextField(
                             controller: commentController,
                             style: const TextStyle(fontWeight: FontWeight.w700, color: kTextDark, fontSize: 16),
-                            decoration: const InputDecoration(
-                              hintText: 'Shto një koment të ëmbël...',
+                            decoration: InputDecoration(
+                              hintText: _t('Shto një koment të ëmbël...', 'Add a sweet comment...'),
                               border: InputBorder.none,
                               hintStyle: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.grey),
                             ),
@@ -832,7 +851,7 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> with SingleTickerPr
                         child: Container(
                           padding: const EdgeInsets.all(14),
                           decoration: const BoxDecoration(
-                            color: kPrimary, 
+                            color: kPrimary,
                             shape: BoxShape.circle,
                             boxShadow: [BoxShadow(color: kPrimary, blurRadius: 10, offset: Offset(0, 4), spreadRadius: -2)],
                           ),

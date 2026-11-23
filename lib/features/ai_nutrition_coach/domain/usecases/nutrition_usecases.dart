@@ -18,8 +18,18 @@ class AnalyzeFoodPhotoUseCase {
   final NutritionRepository repository;
   AnalyzeFoodPhotoUseCase(this.repository);
 
-  Future<String> execute({required File image, required String language, int? pregnancyWeek}) {
-    return repository.analyzeFoodPhoto(image: image, language: language, pregnancyWeek: pregnancyWeek);
+  Future<String> execute({
+    required File image,
+    required String language,
+    int? pregnancyWeek,
+    NutritionProfile? profile, // Added profile for safety context
+  }) {
+    return repository.analyzeFoodPhoto(
+      image: image,
+      language: language,
+      pregnancyWeek: pregnancyWeek,
+      profile: profile,
+    );
   }
 }
 

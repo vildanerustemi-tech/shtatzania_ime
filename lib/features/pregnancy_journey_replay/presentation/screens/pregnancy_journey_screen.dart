@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shtatzania_ime_new/services/ad_service.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 import '../../../../theme/baby_theme.dart';
 import '../../../../widgets/premium_widgets.dart';
 import '../controllers/journey_controller.dart';
@@ -38,6 +39,7 @@ class _PregnancyJourneyScreenState extends State<PregnancyJourneyScreen> {
   @override
   Widget build(BuildContext context) {
     final userId = FirebaseAuth.instance.currentUser?.uid ?? '';
+    final l10n = AppLocalizations.of(context)!;
 
     return Theme(
       data: Theme.of(context).copyWith(
@@ -56,18 +58,18 @@ class _PregnancyJourneyScreenState extends State<PregnancyJourneyScreen> {
             return CustomScrollView(
               physics: const BouncingScrollPhysics(),
               slivers: [
-                _buildSliverAppBar(),
+                _buildSliverAppBar(l10n),
                 SliverPadding(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                   sliver: SliverList(
                     delegate: SliverChildListDelegate([
-                      _buildWelcomeHeader(),
+                      _buildWelcomeHeader(l10n),
                       const SizedBox(height: 24),
-                      _buildJourneyOverview(controller),
+                      _buildJourneyOverview(controller, l10n),
                       const SizedBox(height: 32),
-                      _buildAIGenCard(userId, controller),
+                      _buildAIGenCard(userId, controller, l10n),
                       const SizedBox(height: 40),
-                      _buildSectionLabel('LINJA E KOHËS'),
+                      _buildSectionLabel(l10n.journeyTimeline),
                       const SizedBox(height: 20),
                     ]),
                   ),
@@ -75,7 +77,7 @@ class _PregnancyJourneyScreenState extends State<PregnancyJourneyScreen> {
                 if (controller.memories.isEmpty)
                   SliverFillRemaining(
                     hasScrollBody: false,
-                    child: _buildEmptyState(),
+                    child: _buildEmptyState(l10n),
                   )
                 else
                   SliverPadding(
@@ -89,13 +91,13 @@ class _PregnancyJourneyScreenState extends State<PregnancyJourneyScreen> {
             );
           },
         ),
-        floatingActionButton: _buildFAB(),
+        floatingActionButton: _buildFAB(l10n),
         bottomNavigationBar: const BannerAdWidget(),
       ),
     );
   }
 
-  Widget _buildSliverAppBar() {
+  Widget _buildSliverAppBar(AppLocalizations l10n) {
     return SliverAppBar(
       expandedHeight: 0,
       floating: true,
@@ -103,9 +105,9 @@ class _PregnancyJourneyScreenState extends State<PregnancyJourneyScreen> {
       backgroundColor: kBackground,
       elevation: 0,
       scrolledUnderElevation: 0,
-      title: const Text(
-        'Rrugëtimi im',
-        style: TextStyle(
+      title: Text(
+        l10n.journeyMyJourney,
+        style: const TextStyle(
           color: kTextDark,
           fontWeight: FontWeight.w900,
           fontSize: 26,
@@ -133,18 +135,18 @@ class _PregnancyJourneyScreenState extends State<PregnancyJourneyScreen> {
     );
   }
 
-  Widget _buildWelcomeHeader() {
+  Widget _buildWelcomeHeader(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Kujtimet e çmuara',
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+        Text(
+          l10n.journeyPreciousMemories,
+          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
         ),
         const SizedBox(height: 4),
         Text(
-          'Dokumentoni çdo moment të këtij rrugëtimi.',
-          style: TextStyle(fontSize: 15, color: kTextGrey, fontWeight: FontWeight.w500),
+          l10n.journeyDocumentMoments,
+          style: const TextStyle(fontSize: 15, color: kTextGrey, fontWeight: FontWeight.w500),
         ),
       ],
     );
@@ -157,13 +159,13 @@ class _PregnancyJourneyScreenState extends State<PregnancyJourneyScreen> {
     );
   }
 
-  Widget _buildJourneyOverview(JourneyController controller) {
+  Widget _buildJourneyOverview(JourneyController controller, AppLocalizations l10n) {
     return Row(
       children: [
         Expanded(
           child: _buildStatItem(
             '${controller.memories.length}',
-            'Kujtime',
+            l10n.memoriesLabel,
             Icons.favorite_rounded,
             kPrimary,
           ),
@@ -171,8 +173,8 @@ class _PregnancyJourneyScreenState extends State<PregnancyJourneyScreen> {
         const SizedBox(width: 16),
         Expanded(
           child: _buildStatItem(
-            'Java ${controller.memories.isEmpty ? 0 : controller.memories.map((e) => e.pregnancyWeek).reduce((a, b) => a > b ? a : b)}',
-            'Statusi',
+            '${l10n.week} ${controller.memories.isEmpty ? 0 : controller.memories.map((e) => e.pregnancyWeek).reduce((a, b) => a > b ? a : b)}',
+            l10n.journeyStatus,
             Icons.auto_graph_rounded,
             const Color(0xFF42A5F5),
           ),
@@ -213,7 +215,7 @@ class _PregnancyJourneyScreenState extends State<PregnancyJourneyScreen> {
     );
   }
 
-  Widget _buildAIGenCard(String userId, JourneyController controller) {
+  Widget _buildAIGenCard(String userId, JourneyController controller, AppLocalizations l10n) {
     final bool isLoading = controller.isBusy;
 
     return Container(
@@ -237,7 +239,7 @@ class _PregnancyJourneyScreenState extends State<PregnancyJourneyScreen> {
               : () async {
                   final replay = await controller.createReplay(
                     userId: userId,
-                    language: 'sq',
+                    language: l10n.localeName == 'en' ? 'en' : 'sq',
                   );
 
                   if (controller.error != null && mounted) {
@@ -272,20 +274,20 @@ class _PregnancyJourneyScreenState extends State<PregnancyJourneyScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                         decoration: BoxDecoration(color: kWhite.withOpacity(0.2), borderRadius: BorderRadius.circular(100)),
                         child: Text(
-                          isLoading ? 'DUKE PËRPUNUAR' : 'AI REPLAY',
+                          isLoading ? l10n.processingStatus : l10n.journeyAiReplay,
                           style: const TextStyle(color: kWhite, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1),
                         ),
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        isLoading ? 'Duke u gjeneruar...' : 'Përmbledhja AI',
+                        isLoading ? l10n.generatingStatus : l10n.journeyAiSummary,
                         style: const TextStyle(color: kWhite, fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: -0.5),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         isLoading
-                            ? 'AI po shndërron kujtimet tuaja në një histori të mrekullueshme. Ju lutem prisni...'
-                            : 'AI do të shndërrojë rrugëtimin tuaj në një histori vizuale.',
+                            ? l10n.aiGeneratingDescription
+                            : l10n.journeyAiDescription,
                         style: TextStyle(color: kWhite.withOpacity(0.9), fontSize: 14, fontWeight: FontWeight.w500, height: 1.4),
                       ),
                     ],
@@ -300,7 +302,7 @@ class _PregnancyJourneyScreenState extends State<PregnancyJourneyScreen> {
                           width: 32,
                           height: 32,
                           child: CircularProgressIndicator(
-                            color: kPrimary,
+                            color: kWhite,
                             strokeWidth: 3,
                           ),
                         )
@@ -314,7 +316,7 @@ class _PregnancyJourneyScreenState extends State<PregnancyJourneyScreen> {
     );
   }
 
-  Widget _buildFAB() {
+  Widget _buildFAB(AppLocalizations l10n) {
     return FloatingActionButton.extended(
       onPressed: () => Navigator.push(
         context,
@@ -323,12 +325,12 @@ class _PregnancyJourneyScreenState extends State<PregnancyJourneyScreen> {
       backgroundColor: kPrimary,
       elevation: 10,
       icon: const Icon(Icons.add_a_photo_rounded, color: kWhite, size: 24),
-      label: const Text('SHTO KUJTIM', style: TextStyle(color: kWhite, fontWeight: FontWeight.w900, letterSpacing: 1)),
+      label: Text(l10n.addMemoryBtn, style: const TextStyle(color: kWhite, fontWeight: FontWeight.w900, letterSpacing: 1)),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(AppLocalizations l10n) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(40.0),
@@ -345,16 +347,16 @@ class _PregnancyJourneyScreenState extends State<PregnancyJourneyScreen> {
               child: const Icon(Icons.auto_stories_rounded, size: 80, color: Color(0xFFF8DCE8)),
             ),
             const SizedBox(height: 40),
-            const Text(
-              'Filloni ditarin tuaj',
+            Text(
+              l10n.journeyStartDiary,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
             ),
             const SizedBox(height: 12),
             Text(
-              'Shtoni foton e parë ose një shënim për të nisur rrugëtimin tuaj vizual.',
+              l10n.journeyEmptySubtitle,
               textAlign: TextAlign.center,
-              style: TextStyle(color: kTextGrey, fontSize: 16, height: 1.5, fontWeight: FontWeight.w500),
+              style: const TextStyle(color: kTextGrey, fontSize: 16, height: 1.5, fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 48),
             SizedBox(
@@ -371,7 +373,7 @@ class _PregnancyJourneyScreenState extends State<PregnancyJourneyScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
                   elevation: 8,
                 ),
-                child: const Text('SHTO KUJTIMIN E PARË', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1)),
+                child: Text(l10n.addFirstMemoryBtn, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1)),
               ),
             ),
           ],

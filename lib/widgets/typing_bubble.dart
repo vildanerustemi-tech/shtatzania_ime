@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class TypingBubble extends StatefulWidget {
   const TypingBubble({super.key});
@@ -29,6 +30,7 @@ class _TypingBubbleState extends State<TypingBubble> with SingleTickerProviderSt
   Widget build(BuildContext context) {
     // Premium Wellbeing Colors
     const kPrimary = Color(0xFFFF5F9E);
+    final l10n = AppLocalizations.of(context)!;
 
     return Align(
       alignment: Alignment.centerLeft,
@@ -61,7 +63,7 @@ class _TypingBubbleState extends State<TypingBubble> with SingleTickerProviderSt
             _buildDot(0.4),
             const SizedBox(width: 12),
             Text(
-              'AI po mendon...',
+              l10n.aiThinking,
               style: TextStyle(
                 color: Colors.grey.shade500,
                 fontSize: 13,

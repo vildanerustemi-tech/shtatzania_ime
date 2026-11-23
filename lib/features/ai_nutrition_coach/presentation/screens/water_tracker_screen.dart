@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 import '../../../../theme/baby_theme.dart';
 import '../../../../widgets/premium_widgets.dart';
 import '../controllers/nutrition_controller.dart';
@@ -75,16 +76,16 @@ class _WaterTrackerScreenState extends State<WaterTrackerScreen> with SingleTick
     final entry = NutritionEntry(
       id: '',
       userId: userId,
-      mealType: 'Ujë',
+      mealType: 'Water',
       foodItems: [],
-      notes: 'Shtuar ${amount}L ujë',
+      notes: 'Added ${amount}L water',
       waterIntake: amount,
       createdAt: DateTime.now(),
       pregnancyWeek: context.read<NutritionController>().profile?.pregnancyWeek,
     );
 
     await context.read<NutritionController>().addEntry(entry);
-    
+
     setState(() {
       double oldIntake = _currentIntake;
       _currentIntake += amount;
@@ -100,6 +101,7 @@ class _WaterTrackerScreenState extends State<WaterTrackerScreen> with SingleTick
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Theme(
       data: Theme.of(context).copyWith(
         useMaterial3: true,
@@ -115,9 +117,9 @@ class _WaterTrackerScreenState extends State<WaterTrackerScreen> with SingleTick
             icon: const Icon(Icons.arrow_back_ios_new_rounded, color: kTextDark, size: 20),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
-            'Hidratimi',
-            style: TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 24, letterSpacing: -1.0),
+          title: Text(
+            l10n.waterTrackerTitle,
+            style: const TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 24, letterSpacing: -1.0),
           ),
           centerTitle: false,
         ),
@@ -126,13 +128,13 @@ class _WaterTrackerScreenState extends State<WaterTrackerScreen> with SingleTick
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
           child: Column(
             children: [
-              _buildProgressCard(),
+              _buildProgressCard(l10n),
               const SizedBox(height: 32),
-              _buildQuickAddSection(),
+              _buildQuickAddSection(l10n),
               const SizedBox(height: 32),
-              _buildHistorySection(),
+              _buildHistorySection(l10n),
               const SizedBox(height: 32),
-              _buildEducationCard(),
+              _buildEducationCard(l10n),
               const SizedBox(height: 40),
             ],
           ),
@@ -141,7 +143,7 @@ class _WaterTrackerScreenState extends State<WaterTrackerScreen> with SingleTick
     );
   }
 
-  Widget _buildProgressCard() {
+  Widget _buildProgressCard(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(32),
@@ -181,8 +183,8 @@ class _WaterTrackerScreenState extends State<WaterTrackerScreen> with SingleTick
                         style: const TextStyle(fontSize: 48, fontWeight: FontWeight.w900, letterSpacing: -2, color: kTextDark),
                       ),
                       Text(
-                        'litra sot',
-                        style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w700, fontSize: 16),
+                        l10n.litersToday,
+                        style: const TextStyle(color: kTextGrey, fontWeight: FontWeight.w700, fontSize: 16),
                       ),
                     ],
                   ),
@@ -203,7 +205,7 @@ class _WaterTrackerScreenState extends State<WaterTrackerScreen> with SingleTick
                 const Icon(Icons.flag_rounded, color: kWaterBlue, size: 18),
                 const SizedBox(width: 8),
                 Text(
-                  'Synimi: ${_goal}L në ditë',
+                  l10n.waterGoal(_goal.toStringAsFixed(1)),
                   style: const TextStyle(color: kWaterBlue, fontWeight: FontWeight.w800, fontSize: 14),
                 ),
               ],
@@ -214,13 +216,13 @@ class _WaterTrackerScreenState extends State<WaterTrackerScreen> with SingleTick
     );
   }
 
-  Widget _buildQuickAddSection() {
+  Widget _buildQuickAddSection(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Shto konsumin',
-          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: kTextDark, letterSpacing: -0.5),
+        Text(
+          l10n.addConsumption,
+          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: kTextDark, letterSpacing: -0.5),
         ),
         const SizedBox(height: 16),
         Row(
@@ -266,7 +268,7 @@ class _WaterTrackerScreenState extends State<WaterTrackerScreen> with SingleTick
     );
   }
 
-  Widget _buildHistorySection() {
+  Widget _buildHistorySection(AppLocalizations l10n) {
     final todayEntries = context.read<NutritionController>().entries.where((e) {
       final today = DateTime.now();
       return e.createdAt.year == today.year && e.createdAt.month == today.month && e.createdAt.day == today.day && e.waterIntake != null;
@@ -275,9 +277,9 @@ class _WaterTrackerScreenState extends State<WaterTrackerScreen> with SingleTick
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Historia e sotme',
-          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: kTextDark, letterSpacing: -0.5),
+        Text(
+          l10n.todayHistory,
+          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: kTextDark, letterSpacing: -0.5),
         ),
         const SizedBox(height: 16),
         Container(
@@ -289,10 +291,10 @@ class _WaterTrackerScreenState extends State<WaterTrackerScreen> with SingleTick
               BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 20, offset: const Offset(0, 8)),
             ],
           ),
-          child: todayEntries.isEmpty 
+          child: todayEntries.isEmpty
             ? Padding(
                 padding: const EdgeInsets.all(32),
-                child: Center(child: Text('Nuk ka regjistrime për sot', style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w600))),
+                child: Center(child: Text(l10n.noEntriesToday, style: const TextStyle(color: kTextGrey, fontWeight: FontWeight.w600))),
               )
             : ListView.separated(
                 shrinkWrap: true,
@@ -310,11 +312,11 @@ class _WaterTrackerScreenState extends State<WaterTrackerScreen> with SingleTick
                         child: const Icon(Icons.water_drop_rounded, color: kWaterBlue, size: 18),
                       ),
                       const SizedBox(width: 16),
-                      Text('${e.waterIntake}L Ujë', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: kTextDark)),
+                      Text('${e.waterIntake}L ${l10n.water}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: kTextDark)),
                       const Spacer(),
                       Text(
                         '${e.createdAt.hour}:${e.createdAt.minute.toString().padLeft(2, '0')}',
-                        style: TextStyle(color: kTextGrey, fontWeight: FontWeight.w600, fontSize: 12),
+                        style: const TextStyle(color: kTextGrey, fontWeight: FontWeight.w600, fontSize: 12),
                       ),
                     ],
                   );
@@ -325,7 +327,7 @@ class _WaterTrackerScreenState extends State<WaterTrackerScreen> with SingleTick
     );
   }
 
-  Widget _buildEducationCard() {
+  Widget _buildEducationCard(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -339,22 +341,22 @@ class _WaterTrackerScreenState extends State<WaterTrackerScreen> with SingleTick
           BoxShadow(color: kWaterBlue.withOpacity(0.3), blurRadius: 20, offset: const Offset(0, 10)),
         ],
       ),
-      child: const Row(
+      child: Row(
         children: [
-          Icon(Icons.tips_and_updates_rounded, color: kWhite, size: 32),
-          SizedBox(width: 20),
+          const Icon(Icons.tips_and_updates_rounded, color: kWhite, size: 32),
+          const SizedBox(width: 20),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Pse është i rëndësishëm hidratimi?',
-                  style: TextStyle(color: kWhite, fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: -0.3),
+                  l10n.whyHydrationImportant,
+                  style: const TextStyle(color: kWhite, fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: -0.3),
                 ),
-                SizedBox(height: 6),
+                const SizedBox(height: 6),
                 Text(
-                  'Uji ndihmon në formimin e lëngut amniotik, prodhimin e gjakut shtesë dhe largimin e toksinave.',
-                  style: TextStyle(color: kWhite, fontSize: 12, fontWeight: FontWeight.w500, height: 1.4),
+                  l10n.hydrationImportanceDesc,
+                  style: const TextStyle(color: kWhite, fontSize: 12, fontWeight: FontWeight.w500, height: 1.4),
                 ),
               ],
             ),

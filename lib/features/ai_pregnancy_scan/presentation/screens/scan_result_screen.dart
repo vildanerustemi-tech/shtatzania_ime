@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 import '../../../../theme/baby_theme.dart';
 import '../../../../widgets/premium_widgets.dart';
 import '../../domain/entities/pregnancy_scan.dart';
@@ -20,17 +21,17 @@ class ScanResultScreen extends StatelessWidget {
   static const kInfo = Color(0xFF42A5F5);
   static const kCardRadius = 28.0;
 
-  void _shareAnalysis() {
+  void _shareAnalysis(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final analysis = scan.analysis;
-    final text = 'Interpretimi AI i Rezultateve Medicinale:\n\n'
-        'Përmbledhja: ${analysis.summary}\n\n'
-        'Zbuluar me ndihmën e AI në aplikacionin "Shtatzania Ime".';
+    final text = l10n.aiScanShareText(analysis.summary);
     Share.share(text);
   }
 
   @override
   Widget build(BuildContext context) {
     final analysis = scan.analysis;
+    final l10n = AppLocalizations.of(context)!;
 
     return Theme(
       data: Theme.of(context).copyWith(
@@ -47,13 +48,13 @@ class ScanResultScreen extends StatelessWidget {
             icon: const Icon(Icons.arrow_back_ios_new_rounded, color: kTextDark, size: 20),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
-            'Analiza AI',
-            style: TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 24, letterSpacing: -1.0),
+          title: Text(
+            l10n.aiScanResultTitle,
+            style: const TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 24, letterSpacing: -1.0),
           ),
           actions: [
             IconButton(
-              onPressed: _shareAnalysis,
+              onPressed: () => _shareAnalysis(context),
               icon: const Icon(Icons.ios_share_rounded, color: kTextDark),
             ),
             const SizedBox(width: 8),
@@ -65,21 +66,21 @@ class ScanResultScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildMainSummaryCard(analysis.summary),
+              _buildMainSummaryCard(l10n, analysis.summary),
               const SizedBox(height: 32),
               if (analysis.explainedValues.isNotEmpty) ...[
-                _buildSectionLabel('DETALET E ANALIZAVE'),
+                _buildSectionLabel(l10n.aiScanDetailsSection),
                 const SizedBox(height: 16),
                 ...analysis.explainedValues.map((v) => _buildValueCard(v)),
                 const SizedBox(height: 32),
               ],
-              _buildInfoSection('Pikat e Rëndësishme', analysis.importantPoints, kInfo, Icons.insights_rounded),
+              _buildInfoSection(l10n.aiScanImportantPoints, analysis.importantPoints, kInfo, Icons.insights_rounded),
               const SizedBox(height: 24),
-              _buildInfoSection('Kërkojnë Vëmendje', analysis.attentionPoints, kWarning, Icons.warning_amber_rounded),
+              _buildInfoSection(l10n.aiScanAttentionPoints, analysis.attentionPoints, kWarning, Icons.warning_amber_rounded),
               const SizedBox(height: 24),
-              _buildInfoSection('Pyetje për Mjekun', analysis.doctorQuestions, kSuccess, Icons.contact_support_rounded),
+              _buildInfoSection(l10n.aiScanDoctorQuestions, analysis.doctorQuestions, kSuccess, Icons.contact_support_rounded),
               const SizedBox(height: 40),
-              _buildProfessionalDisclaimer(),
+              _buildProfessionalDisclaimer(l10n),
               const SizedBox(height: 60),
             ],
           ),
@@ -98,7 +99,7 @@ class ScanResultScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildMainSummaryCard(String summary) {
+  Widget _buildMainSummaryCard(AppLocalizations l10n, String summary) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(28),
@@ -124,9 +125,9 @@ class ScanResultScreen extends StatelessWidget {
                 child: const Icon(Icons.auto_awesome_rounded, color: kWhite, size: 20),
               ),
               const SizedBox(width: 12),
-              const Text(
-                'PËRMBLEDHJA E AI',
-                style: TextStyle(color: kWhite, fontWeight: FontWeight.w900, fontSize: 12, letterSpacing: 1.2),
+              Text(
+                l10n.aiScanMainSummary,
+                style: const TextStyle(color: kWhite, fontWeight: FontWeight.w900, fontSize: 12, letterSpacing: 1.2),
               ),
             ],
           ),
@@ -239,7 +240,7 @@ class ScanResultScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildProfessionalDisclaimer() {
+  Widget _buildProfessionalDisclaimer(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -255,13 +256,13 @@ class ScanResultScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'KËSHILLË PROFESIONALE',
-                  style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF1976D2), fontSize: 11, letterSpacing: 1.2),
+                Text(
+                  l10n.aiScanProfessionalAdvice,
+                  style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF1976D2), fontSize: 11, letterSpacing: 1.2),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Ky raport është gjeneruar nga AI për qëllime informative. Gjithmonë konsultohuni me mjekun tuaj për interpretim mjekësor.',
+                  l10n.aiScanProfessionalAdviceText,
                   style: TextStyle(fontSize: 13, height: 1.5, color: Colors.blue.shade900, fontWeight: FontWeight.w500),
                 ),
               ],

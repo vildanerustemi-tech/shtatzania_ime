@@ -3,10 +3,11 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:shtatzania_ime_new/models/week_data.dart';
 import 'package:shtatzania_ime_new/utils/week_image_mapper.dart';
 import 'package:shtatzania_ime_new/data/pregnancy_data.dart';
-import 'package:shtatzania_ime_new/data/baby_size_data.dart';
 import 'package:shtatzania_ime_new/main.dart';
 import 'package:shtatzania_ime_new/widgets/banner_ad_widget.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
+import 'package:shtatzania_ime_new/utils/pregnancy_content_localizer.dart';
 
 class WeekDetailScreen extends StatefulWidget {
   final WeekData weekData;
@@ -48,11 +49,12 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
   }
 
   Future<void> _launchURL(String urlString) async {
+    final l10n = AppLocalizations.of(context)!;
     final Uri url = Uri.parse(urlString);
     if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Nuk mund të hapej lidhja: $urlString')),
+          SnackBar(content: Text(l10n.couldNotOpenLink(urlString))),
         );
       }
     }
@@ -60,6 +62,7 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       body: CustomScrollView(
@@ -77,7 +80,7 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
             ),
             flexibleSpace: FlexibleSpaceBar(
               title: Text(
-                'Java $_currentWeek',
+                l10n.weekLabel(_currentWeek),
                 style: const TextStyle(
                   color: AppTheme.textPrimary,
                   fontWeight: FontWeight.w800,
@@ -100,31 +103,31 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
                   const SizedBox(height: 32),
                   _buildSectionCard(
                     context,
-                    'Zhvillimi i Bebes',
-                    _currentWeekData.babyDevelopment,
+                    l10n.babyDevelopment,
+                    PregnancyContentLocalizer.getBabyDevelopment(context, _currentWeekData),
                     Icons.auto_awesome_rounded,
                     AppTheme.primaryColor,
                   ),
                   const SizedBox(height: 24),
                   const BannerAdWidget(),
                   const SizedBox(height: 24),
-                  _buildFullTextCard(context, _currentWeekData.fullText),
-                  if (_currentWeekData.motherChanges.isNotEmpty) ...[
+                  _buildFullTextCard(context, PregnancyContentLocalizer.getFullText(context, _currentWeekData)),
+                  if (_currentWeekData.motherChanges.isNotEmpty || _currentWeek > 0 && _currentWeek <= 20) ...[
                     const SizedBox(height: 24),
                     _buildSectionCard(
                       context,
-                      'Ndryshimet te Nëna',
-                      _currentWeekData.motherChanges,
+                      l10n.motherChanges,
+                      PregnancyContentLocalizer.getMotherChanges(context, _currentWeekData),
                       Icons.person_outline_rounded,
                       const Color(0xFF918AEC),
                     ),
                   ],
-                  if (_currentWeekData.tip.isNotEmpty) ...[
+                  if (_currentWeekData.tip.isNotEmpty || _currentWeek > 0 && _currentWeek <= 20) ...[
                     const SizedBox(height: 24),
                     _buildSectionCard(
                       context,
-                      'Këshilla e Javës',
-                      _currentWeekData.tip,
+                      l10n.weeklyTip,
+                      PregnancyContentLocalizer.getTip(context, _currentWeekData),
                       Icons.lightbulb_outline_rounded,
                       const Color(0xFFFBA85C),
                     ),
@@ -184,7 +187,10 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
   }
 
   Widget _buildStatRow(WeekData data) {
+    final l10n = AppLocalizations.of(context)!;
     final week = data.week;
+    final babySizeStr = PregnancyContentLocalizer.getBabySize(context, data);
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -192,11 +198,11 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
           flex: 4,
           child: Column(
             children: [
-              _buildStatItem('Madhësia', babySizeNames[week] ?? data.babySize, Icons.straighten_rounded),
+              _buildStatItem(l10n.sizeLabel, babySizeStr, Icons.straighten_rounded),
               const SizedBox(height: 12),
-              _buildStatItem('Pesha', data.babyWeight.isEmpty ? '---' : data.babyWeight, Icons.monitor_weight_outlined),
+              _buildStatItem(l10n.weight, data.babyWeight.isEmpty ? '---' : data.babyWeight, Icons.monitor_weight_outlined),
               const SizedBox(height: 12),
-              _buildStatItem('Gjatësia', data.babyLength.isEmpty ? '---' : data.babyLength, Icons.height_rounded),
+              _buildStatItem(l10n.length, data.babyLength.isEmpty ? '---' : data.babyLength, Icons.height_rounded),
             ],
           ),
         ),
@@ -312,7 +318,8 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
 
   Widget _buildFullTextCard(BuildContext context, String fullText) {
     if (fullText.isEmpty) return const SizedBox.shrink();
-    
+    final l10n = AppLocalizations.of(context)!;
+
     return Container(
       width: double.infinity,
       decoration: AppTheme.softCardDecoration,
@@ -332,10 +339,10 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
                   child: const Icon(Icons.description_outlined, color: AppTheme.primaryColor, size: 18),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Detaje shtesë',
-                    style: TextStyle(
+                    l10n.additionalDetails,
+                    style: const TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w800,
                       color: AppTheme.textPrimary,
@@ -373,7 +380,7 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    _isExpanded ? 'Lexo më pak' : 'Lexo më shumë',
+                    _isExpanded ? l10n.readLess : l10n.readMore,
                     style: const TextStyle(
                       color: AppTheme.primaryColor,
                       fontWeight: FontWeight.w700,
@@ -398,6 +405,7 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
   }
 
   Widget _buildDisclaimerSection() {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
@@ -409,9 +417,9 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Disclaimer:',
-            style: TextStyle(
+          Text(
+            l10n.disclaimerTitle,
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w800,
               color: AppTheme.textPrimary,
@@ -420,9 +428,9 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Ky përmbajtje është vetëm për qëllime informative dhe nuk zëvendëson këshillën, diagnozën apo trajtimin profesional mjekësor.',
-            style: TextStyle(
+          Text(
+            l10n.disclaimerDesc,
+            style: const TextStyle(
               fontSize: 14,
               color: AppTheme.textSecondary,
               height: 1.5,
@@ -430,9 +438,9 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          const Text(
-            'Burimet:',
-            style: TextStyle(
+          Text(
+            l10n.sources,
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w800,
               color: AppTheme.textPrimary,
@@ -442,12 +450,12 @@ class _WeekDetailScreenState extends State<WeekDetailScreen> {
           ),
           const SizedBox(height: 12),
           _buildSourceItem(
-            'NHS Pregnancy Guide',
+            l10n.sourceNhs,
             'https://www.nhs.uk/pregnancy/',
           ),
           const SizedBox(height: 16),
           _buildSourceItem(
-            'Mayo Clinic Pregnancy Week by Week',
+            l10n.sourceMayo,
             'https://www.mayoclinic.org',
           ),
         ],

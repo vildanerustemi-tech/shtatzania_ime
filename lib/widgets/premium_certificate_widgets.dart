@@ -188,7 +188,7 @@ class PremiumCertificateCard extends StatelessWidget {
                         Flexible(
                           child: _buildSmallAction(
                             icon: Icons.visibility_outlined,
-                            label: 'Shiko',
+                            label: Localizations.localeOf(context).languageCode == 'en' ? 'View' : 'Shiko',
                             onTap: onTap,
                           ),
                         ),
@@ -196,7 +196,7 @@ class PremiumCertificateCard extends StatelessWidget {
                         Flexible(
                           child: _buildSmallAction(
                             icon: Icons.share_outlined,
-                            label: 'Nda',
+                            label: Localizations.localeOf(context).languageCode == 'en' ? 'Share' : 'Nda',
                             onTap: onShare ?? () {},
                           ),
                         ),

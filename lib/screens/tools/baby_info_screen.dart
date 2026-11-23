@@ -5,6 +5,7 @@ import 'package:shtatzania_ime_new/data/pregnancy_data.dart';
 import 'package:shtatzania_ime_new/services/pregnancy_calculator.dart';
 import 'package:shtatzania_ime_new/theme/app_theme.dart';
 import 'package:shtatzania_ime_new/widgets/floating_baby_image.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 
 class BabyInfoScreen extends StatelessWidget {
   const BabyInfoScreen({super.key});
@@ -12,11 +13,12 @@ class BabyInfoScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        title: const Text('Bebi'),
+        title: Text(l10n.baby),
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
@@ -40,8 +42,8 @@ class BabyInfoScreen extends StatelessWidget {
           }
 
           if (lmpDate == null) {
-            return const Center(
-              child: Text('Ju lutem vendosni datën e LMP në fillim.'),
+            return Center(
+              child: Text(l10n.setupDescription),
             );
           }
 
@@ -56,18 +58,25 @@ class BabyInfoScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(32),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [AppTheme.primaryColor, AppTheme.accentColor],
+                      colors: [AppTheme.primaryColor, Color(0xFFFDB5D1)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
                     borderRadius: BorderRadius.circular(32),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppTheme.primaryColor.withOpacity(0.3),
+                        blurRadius: 20,
+                        offset: const Offset(0, 10),
+                      )
+                    ],
                   ),
                   child: Column(
                     children: [
                       FloatingBabyImage(week: calculation.week, size: 180),
                       const SizedBox(height: 24),
                       Text(
-                        'Java ${calculation.week}',
+                        l10n.weekLabel(calculation.week),
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 32,
@@ -75,10 +84,11 @@ class BabyInfoScreen extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'Dita ${calculation.day}',
+                        l10n.dayLabel(calculation.day),
                         style: TextStyle(
                           color: Colors.white.withOpacity(0.9),
                           fontSize: 18,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
@@ -86,14 +96,14 @@ class BabyInfoScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 32),
                 _buildInfoCard(
-                  'Zhvillimi i Bebes',
-                  weekData.babyDevelopment,
+                  l10n.babyDevelopment,
+                  weekData.getBabyDevelopment(context),
                   Icons.child_care_rounded,
                 ),
                 const SizedBox(height: 20),
                 _buildInfoCard(
-                  'Këshilla për Mamin',
-                  weekData.motherChanges,
+                  l10n.motherChanges,
+                  weekData.getMotherChanges(context),
                   Icons.face_retouching_natural_rounded,
                 ),
               ],
@@ -106,6 +116,7 @@ class BabyInfoScreen extends StatelessWidget {
 
   Widget _buildInfoCard(String title, String content, IconData icon) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -123,7 +134,14 @@ class BabyInfoScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, color: AppTheme.primaryColor),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppTheme.primaryColor.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, color: AppTheme.primaryColor, size: 20),
+              ),
               const SizedBox(width: 12),
               Text(
                 title,
@@ -142,6 +160,7 @@ class BabyInfoScreen extends StatelessWidget {
               fontSize: 15,
               color: AppTheme.textSecondary,
               height: 1.6,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ],

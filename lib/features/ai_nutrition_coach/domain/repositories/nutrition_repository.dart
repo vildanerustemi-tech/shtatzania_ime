@@ -14,6 +14,7 @@ abstract class NutritionRepository {
     required File image,
     required String language,
     required int? pregnancyWeek,
+    NutritionProfile? profile, // Added profile for safety context (allergies)
   });
 
   Future<Recipe?> generateRecipe({
@@ -24,7 +25,7 @@ abstract class NutritionRepository {
 
   Future<void> saveNutritionEntry(NutritionEntry entry);
   Stream<List<NutritionEntry>> getNutritionEntries(String userId);
-  
+
   Future<NutritionProfile?> getNutritionProfile(String userId);
   Future<void> saveNutritionProfile(NutritionProfile profile);
 }

@@ -54,6 +54,7 @@ class _AIPregnancyScanScreenState extends State<AIPregnancyScanScreen> {
   }
 
   Future<void> _processFile(File file) async {
+    final l10n = AppLocalizations.of(context)!;
     final controller = context.read<AIScanController>();
     final userId = FirebaseAuth.instance.currentUser?.uid;
 
@@ -65,7 +66,7 @@ class _AIPregnancyScanScreenState extends State<AIPregnancyScanScreen> {
     if (['jpg', 'jpeg', 'png'].contains(extension)) {
       final dir = await path_provider.getTemporaryDirectory();
       final targetPath = '${dir.absolute.path}/temp_compressed.jpg';
-      
+
       final compressedFile = await FlutterImageCompress.compressAndGetFile(
         file.absolute.path,
         targetPath,
@@ -81,12 +82,12 @@ class _AIPregnancyScanScreenState extends State<AIPregnancyScanScreen> {
       file: finalFile,
       pregnancyWeek: widget.currentWeek,
       userId: userId,
-      language: 'sq', // Default to Albanian
+      language: l10n.localeName,
     );
 
     if (result != null && mounted) {
       AdService().showInterstitialAd();
-      
+
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -96,7 +97,7 @@ class _AIPregnancyScanScreenState extends State<AIPregnancyScanScreen> {
     } else if (controller.error != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Gabim: ${controller.error}'),
+          content: Text(l10n.errorGeneric(controller.error!)),
           backgroundColor: Colors.redAccent,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -166,13 +167,13 @@ class _AIPregnancyScanScreenState extends State<AIPregnancyScanScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildHeader(),
+                  _buildHeader(l10n),
                   const SizedBox(height: 32),
-                  _buildSectionLabel('MËNYRAT E NGARKIMIT'),
+                  _buildSectionLabel(l10n.aiScanUploadWays),
                   const SizedBox(height: 16),
-                  _buildUploadSection(),
+                  _buildUploadSection(l10n),
                   const SizedBox(height: 48),
-                  _buildHealthDisclaimer(),
+                  _buildHealthDisclaimer(l10n),
                   const SizedBox(height: 60),
                 ],
               ),
@@ -184,18 +185,18 @@ class _AIPregnancyScanScreenState extends State<AIPregnancyScanScreen> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Interpretimi i Rezultateve',
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+        Text(
+          l10n.aiScanResultsInterpretation,
+          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
         ),
         const SizedBox(height: 6),
         Text(
-          'Ngarkoni analizat tuaja laboratorike për një shpjegim të detajuar nga AI.',
-          style: TextStyle(fontSize: 15, color: kTextGrey, fontWeight: FontWeight.w500),
+          l10n.aiScanUploadDesc,
+          style: const TextStyle(fontSize: 15, color: kTextGrey, fontWeight: FontWeight.w500),
         ),
       ],
     );
@@ -208,28 +209,28 @@ class _AIPregnancyScanScreenState extends State<AIPregnancyScanScreen> {
     );
   }
 
-  Widget _buildUploadSection() {
+  Widget _buildUploadSection(AppLocalizations l10n) {
     return Column(
       children: [
         _buildPremiumActionCard(
-          title: 'Skano me Kamerë',
-          subtitle: 'Bëni një foto raportit tuaj',
+          title: l10n.aiScanWithCamera,
+          subtitle: l10n.aiScanWithCameraDesc,
           icon: Icons.camera_alt_rounded,
           color: const Color(0xFF42A5F5),
           onTap: () => _pickImage(ImageSource.camera),
         ),
         const SizedBox(height: 16),
         _buildPremiumActionCard(
-          title: 'Ngarko nga Galeria',
-          subtitle: 'Zgjidhni imazhin e analizave',
+          title: l10n.aiScanFromGallery,
+          subtitle: l10n.aiScanFromGalleryDesc,
           icon: Icons.photo_library_rounded,
           color: const Color(0xFF7E57C2),
           onTap: () => _pickImage(ImageSource.gallery),
         ),
         const SizedBox(height: 16),
         _buildPremiumActionCard(
-          title: 'Dokument PDF',
-          subtitle: 'Ngarkoni raportin në PDF',
+          title: l10n.aiScanPdfDocument,
+          subtitle: l10n.aiScanPdfDocumentDesc,
           icon: Icons.picture_as_pdf_rounded,
           color: const Color(0xFFE57373),
           onTap: _pickFile,
@@ -286,7 +287,7 @@ class _AIPregnancyScanScreenState extends State<AIPregnancyScanScreen> {
                       const SizedBox(height: 4),
                       Text(
                         subtitle,
-                        style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: kTextGrey),
+                        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: kTextGrey),
                       ),
                     ],
                   ),
@@ -301,6 +302,7 @@ class _AIPregnancyScanScreenState extends State<AIPregnancyScanScreen> {
   }
 
   Widget _buildLoadingState() {
+    final l10n = AppLocalizations.of(context)!;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -317,22 +319,22 @@ class _AIPregnancyScanScreenState extends State<AIPregnancyScanScreen> {
             child: const CircularProgressIndicator(color: kPrimary, strokeWidth: 3),
           ),
           const SizedBox(height: 40),
-          const Text(
-            'AI po analizon raportin...',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+          Text(
+            l10n.aiScanAnalyzing,
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
           ),
           const SizedBox(height: 12),
           Text(
-            'Kjo mund të zgjasë pak momente.\nJu lutem mos e mbyllni aplikacionin.',
+            l10n.aiScanAnalyzingWait,
             textAlign: TextAlign.center,
-            style: TextStyle(color: kTextGrey, fontSize: 15, height: 1.5, fontWeight: FontWeight.w500),
+            style: const TextStyle(color: kTextGrey, fontSize: 15, height: 1.5, fontWeight: FontWeight.w500),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildHealthDisclaimer() {
+  Widget _buildHealthDisclaimer(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -348,14 +350,14 @@ class _AIPregnancyScanScreenState extends State<AIPregnancyScanScreen> {
               Icon(Icons.warning_amber_rounded, color: Colors.orange.shade900, size: 24),
               const SizedBox(width: 12),
               Text(
-                'UDHËZIM I RËNDËSISHËM',
+                l10n.aiScanDisclaimerTitle,
                 style: TextStyle(fontWeight: FontWeight.w900, color: Colors.orange.shade900, fontSize: 12, letterSpacing: 1.2),
               ),
             ],
           ),
           const SizedBox(height: 16),
           Text(
-            'Ky interpretim ofrohet vetëm për qëllime edukative. Ai nuk zëvendëson këshillën mjekësore profesionale. Konsultohuni gjithmonë me mjekun tuaj për çdo rezultat laboratorik.',
+            l10n.aiScanDisclaimerText,
             style: TextStyle(fontSize: 14, height: 1.6, color: Colors.orange.shade900, fontWeight: FontWeight.w600),
           ),
         ],

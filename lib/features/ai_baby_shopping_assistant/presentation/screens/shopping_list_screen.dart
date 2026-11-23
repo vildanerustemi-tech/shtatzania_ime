@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import '../../../../theme/baby_theme.dart';
-import '../../../../widgets/premium_widgets.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 import '../controllers/shopping_controller.dart';
 import '../../domain/entities/baby_product.dart';
+import '../utils/shopping_category_helper.dart';
 
 class ShoppingListScreen extends StatefulWidget {
   const ShoppingListScreen({super.key});
@@ -15,8 +15,8 @@ class ShoppingListScreen extends StatefulWidget {
 
 class _ShoppingListScreenState extends State<ShoppingListScreen> {
   final TextEditingController _addItemController = TextEditingController();
-  String _selectedCategory = 'Të sapolindur';
-  
+  String _selectedCategory = 'Newborn';
+
   // Premium Design System
   static const kPrimary = Color(0xFFFF5F9E);
   static const kBackground = Color(0xFFFFF7FA);
@@ -25,15 +25,6 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
   static const kTextGrey = Color(0xFF757575);
   static const kSuccess = Color(0xFF4CAF50);
   static const kCardRadius = 28.0;
-
-  final List<String> _categories = [
-    'Të sapolindur',
-    '0-3 muaj',
-    '3-6 muaj',
-    'Çanta e spitalit',
-    'Ushqim',
-    'Kozmetikë'
-  ];
 
   @override
   void initState() {
@@ -51,6 +42,7 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
   }
 
   void _showAddItemDialog() {
+    final l10n = AppLocalizations.of(context)!;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -81,14 +73,14 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                   ),
                 ),
                 const SizedBox(height: 32),
-                const Text(
-                  'Produkt i ri',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+                Text(
+                  l10n.shoppingNewProduct,
+                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
                 ),
                 const SizedBox(height: 28),
                 Text(
-                  'EMRI I PRODUKTIT',
-                  style: TextStyle(color: kPrimary, fontWeight: FontWeight.w900, fontSize: 11, letterSpacing: 1.2),
+                  l10n.shoppingProductName,
+                  style: const TextStyle(color: kPrimary, fontWeight: FontWeight.w900, fontSize: 11, letterSpacing: 1.2),
                 ),
                 const SizedBox(height: 12),
                 TextField(
@@ -96,7 +88,7 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                   autofocus: true,
                   style: const TextStyle(fontWeight: FontWeight.w600, color: kTextDark),
                   decoration: InputDecoration(
-                    hintText: 'psh. Karrocë, Pelena, etj...',
+                    hintText: l10n.shoppingProductNameHint,
                     hintStyle: TextStyle(color: Colors.grey.shade400, fontWeight: FontWeight.w500),
                     filled: true,
                     fillColor: kBackground,
@@ -106,8 +98,8 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                 ),
                 const SizedBox(height: 28),
                 Text(
-                  'KATEGORIA',
-                  style: TextStyle(color: kPrimary, fontWeight: FontWeight.w900, fontSize: 11, letterSpacing: 1.2),
+                  l10n.shoppingCategoryLabel,
+                  style: const TextStyle(color: kPrimary, fontWeight: FontWeight.w900, fontSize: 11, letterSpacing: 1.2),
                 ),
                 const SizedBox(height: 12),
                 Container(
@@ -122,7 +114,10 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                       isExpanded: true,
                       icon: const Icon(Icons.keyboard_arrow_down_rounded, color: kPrimary),
                       style: const TextStyle(fontWeight: FontWeight.w700, color: kTextDark, fontSize: 15),
-                      items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
+                      items: ShoppingCategoryHelper.stableCategories.map((c) => DropdownMenuItem(
+                        value: c,
+                        child: Text(ShoppingCategoryHelper.localizeCategory(c, l10n))
+                      )).toList(),
                       onChanged: (val) => setModalState(() => _selectedCategory = val!),
                     ),
                   ),
@@ -136,8 +131,8 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                       if (_addItemController.text.isNotEmpty) {
                         final userId = FirebaseAuth.instance.currentUser?.uid ?? '';
                         context.read<ShoppingController>().addShoppingItem(
-                          _addItemController.text, 
-                          _selectedCategory, 
+                          _addItemController.text,
+                          _selectedCategory,
                           userId
                         );
                         _addItemController.clear();
@@ -151,7 +146,7 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                       elevation: 8,
                       shadowColor: kPrimary.withOpacity(0.3),
                     ),
-                    child: const Text('SHTO NË LISTË', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1)),
+                    child: Text(l10n.shoppingAddAction, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1)),
                   ),
                 ),
               ],
@@ -165,6 +160,7 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
   @override
   Widget build(BuildContext context) {
     final userId = FirebaseAuth.instance.currentUser?.uid ?? '';
+    final l10n = AppLocalizations.of(context)!;
 
     return Theme(
       data: Theme.of(context).copyWith(
@@ -181,21 +177,23 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
             icon: const Icon(Icons.arrow_back_ios_new_rounded, color: kTextDark, size: 20),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
-            'Lista e blerjeve',
-            style: TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 24, letterSpacing: -1.0),
+          title: Text(
+            l10n.shoppingMyList,
+            style: const TextStyle(color: kTextDark, fontWeight: FontWeight.w900, fontSize: 24, letterSpacing: -1.0),
           ),
           centerTitle: false,
         ),
         body: Consumer<ShoppingController>(
           builder: (context, controller, child) {
             if (controller.shoppingList.isEmpty) {
-              return _buildEmptyState();
+              return _buildEmptyState(l10n);
             }
 
             final Map<String, List<ShoppingItem>> groupedItems = {};
             for (var item in controller.shoppingList) {
-              groupedItems.putIfAbsent(item.category, () => []).add(item);
+              // Map legacy and new categories to stable IDs for unified grouping
+              final stableKey = ShoppingCategoryHelper.getStableCategory(item.category);
+              groupedItems.putIfAbsent(stableKey, () => []).add(item);
             }
 
             final totalItems = controller.shoppingList.length;
@@ -206,15 +204,15 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
               physics: const BouncingScrollPhysics(),
               slivers: [
                 SliverToBoxAdapter(
-                  child: _buildProgressCard(purchasedItems, totalItems, progress),
+                  child: _buildProgressCard(l10n, purchasedItems, totalItems, progress),
                 ),
                 SliverPadding(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                   sliver: SliverList(
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {
-                        final cat = groupedItems.keys.elementAt(index);
-                        return _buildCategoryGroup(cat, groupedItems[cat]!, userId);
+                        final stableCat = groupedItems.keys.elementAt(index);
+                        return _buildCategoryGroup(l10n, stableCat, groupedItems[stableCat]!, userId);
                       },
                       childCount: groupedItems.keys.length,
                     ),
@@ -229,7 +227,7 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
           onPressed: _showAddItemDialog,
           backgroundColor: kPrimary,
           elevation: 10,
-          label: const Text('SHTO PRODUKT', style: TextStyle(fontWeight: FontWeight.w900, color: kWhite, letterSpacing: 1)),
+          label: Text(l10n.shoppingAddProduct, style: const TextStyle(fontWeight: FontWeight.w900, color: kWhite, letterSpacing: 1)),
           icon: const Icon(Icons.add_rounded, color: kWhite, size: 28),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
         ),
@@ -237,7 +235,7 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
     );
   }
 
-  Widget _buildProgressCard(int purchased, int total, double progress) {
+  Widget _buildProgressCard(AppLocalizations l10n, int purchased, int total, double progress) {
     return Container(
       margin: const EdgeInsets.fromLTRB(20, 10, 20, 20),
       padding: const EdgeInsets.all(24),
@@ -254,9 +252,9 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Progresi i blerjeve',
-                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: kTextDark),
+              Text(
+                l10n.shoppingProgressTitle,
+                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: kTextDark),
               ),
               Text(
                 '$purchased/$total',
@@ -276,22 +274,22 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
           ),
           const SizedBox(height: 12),
           Text(
-            progress >= 1.0 ? 'Urime! Keni përfunduar të gjitha blerjet.' : 'Edhe pak deri në përfundimin e listës tuaj.',
-            style: TextStyle(color: kTextGrey, fontSize: 13, fontWeight: FontWeight.w600),
+            progress >= 1.0 ? l10n.shoppingCompleteCongrats : l10n.shoppingIncompleteStatus,
+            style: const TextStyle(color: kTextGrey, fontSize: 13, fontWeight: FontWeight.w600),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildCategoryGroup(String category, List<ShoppingItem> items, String userId) {
+  Widget _buildCategoryGroup(AppLocalizations l10n, String stableCategory, List<ShoppingItem> items, String userId) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.only(left: 8, top: 20, bottom: 12),
           child: Text(
-            category.toUpperCase(),
+            ShoppingCategoryHelper.localizeCategory(stableCategory, l10n).toUpperCase(),
             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: kPrimary, letterSpacing: 1.5),
           ),
         ),
@@ -354,7 +352,7 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(AppLocalizations l10n) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(40),
@@ -367,15 +365,15 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
               child: const Icon(Icons.shopping_cart_outlined, size: 64, color: Color(0xFFF8DCE8)),
             ),
             const SizedBox(height: 32),
-            const Text(
-              'Lista juaj është bosh',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
+            Text(
+              l10n.shoppingEmptyTitle,
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kTextDark, letterSpacing: -0.5),
             ),
             const SizedBox(height: 12),
             Text(
-              'Shtoni produkte që ju nevojiten për bebin tuaj.',
+              l10n.shoppingEmptySubtitle,
               textAlign: TextAlign.center,
-              style: TextStyle(color: kTextGrey, fontSize: 15, height: 1.5, fontWeight: FontWeight.w500),
+              style: const TextStyle(color: kTextGrey, fontSize: 15, height: 1.5, fontWeight: FontWeight.w500),
             ),
           ],
         ),

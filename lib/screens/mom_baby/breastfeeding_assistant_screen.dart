@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shtatzania_ime_new/l10n/generated/app_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:shtatzania_ime_new/models/baby_tracker_models.dart';
 import 'package:shtatzania_ime_new/services/baby_tracker_service.dart';
@@ -23,6 +24,10 @@ class _BreastfeedingAssistantScreenState extends State<BreastfeedingAssistantScr
   final AdService _adService = AdService();
   final NotificationService _notifications = NotificationService();
 
+  bool get _english => AppLocalizations.of(context)!.localeName.startsWith('en');
+
+  String _tr(String sq, String en) => _english ? en : sq;
+
   @override
   void initState() {
     super.initState();
@@ -36,7 +41,7 @@ class _BreastfeedingAssistantScreenState extends State<BreastfeedingAssistantScr
       child: Scaffold(
         backgroundColor: BabyTheme.background,
         appBar: AppBar(
-          title: const Text('Asistenti i Gjidhënies'),
+          title: Text(_tr('Asistenti i Gjidhënies', 'Breastfeeding Assistant')),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded),
             onPressed: () => Navigator.pop(context),
@@ -47,10 +52,10 @@ class _BreastfeedingAssistantScreenState extends State<BreastfeedingAssistantScr
             labelColor: BabyTheme.primary,
             unselectedLabelColor: BabyTheme.textSecondary,
             labelStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
-            tabs: const [
-              Tab(text: 'Inventari'),
-              Tab(text: 'Statistikat'),
-              Tab(text: 'Përkujtuesit'),
+            tabs: [
+              Tab(text: _tr('Inventari', 'Inventory')),
+              Tab(text: _tr('Statistikat', 'Statistics')),
+              Tab(text: _tr('Përkujtuesit', 'Reminders')),
             ],
           ),
         ),
@@ -102,10 +107,10 @@ class _BreastfeedingAssistantScreenState extends State<BreastfeedingAssistantScr
                   children: [
                     _buildSummaryCard(totalAmount, stored.length),
                     const SizedBox(height: 32),
-                    const SectionHeader(title: 'Qumështi i Ruajtur'),
+                    SectionHeader(title: _tr('Qumështi i Ruajtur', 'Stored Milk')),
                     const SizedBox(height: 16),
                     if (stored.isEmpty)
-                      _buildEmptyState('Nuk ka qumësht në inventar')
+                      _buildEmptyState(_tr('Nuk ka qumësht në inventar', 'No milk in inventory'))
                     else
                       ...stored.map((milk) => _buildMilkCard(milk)),
                     const SizedBox(height: 100),
@@ -130,9 +135,9 @@ class _BreastfeedingAssistantScreenState extends State<BreastfeedingAssistantScr
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _buildSummaryItem('Sasia Totale', '${total.toInt()} ml', Icons.opacity_rounded, BabyTheme.primary),
+          _buildSummaryItem(_tr('Sasia Totale', 'Total Amount'), '${total.toInt()} ml', Icons.opacity_rounded, BabyTheme.primary),
           Container(width: 1, height: 40, color: Colors.grey.withOpacity(0.2)),
-          _buildSummaryItem('Shishe', '$count', Icons.liquor_rounded, BabyTheme.accent),
+          _buildSummaryItem(_tr('Shishe', 'Bottles'), '$count', Icons.liquor_rounded, BabyTheme.accent),
         ],
       ),
     );
@@ -152,7 +157,7 @@ class _BreastfeedingAssistantScreenState extends State<BreastfeedingAssistantScr
   Widget _buildMilkCard(MilkEntry milk) {
     final bool isExpired = DateTime.now().isAfter(milk.expirationDate);
     final Duration timeLeft = milk.expirationDate.difference(DateTime.now());
-    final String timeStr = isExpired ? 'I skaduar' : 'Edhe ${timeLeft.inHours}h ${timeLeft.inMinutes % 60}m';
+    final String timeStr = isExpired ? _tr('I skaduar', 'Expired') : _tr('Edhe ${timeLeft.inHours}h ${timeLeft.inMinutes % 60}m', '${timeLeft.inHours}h ${timeLeft.inMinutes % 60}m left');
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -193,7 +198,7 @@ class _BreastfeedingAssistantScreenState extends State<BreastfeedingAssistantScr
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
               ),
-              child: const Text('Përdor', style: TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(_tr('Përdor', 'Use'), style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ],
         ),
@@ -206,14 +211,14 @@ class _BreastfeedingAssistantScreenState extends State<BreastfeedingAssistantScr
       stream: _service.getMilkInventory(),
       builder: (context, snapshot) {
         final logs = snapshot.data ?? [];
-        if (logs.isEmpty) return _buildEmptyState('Shtoni të dhëna për të parë statistikat');
+        if (logs.isEmpty) return _buildEmptyState(_tr('Shtoni të dhëna për të parë statistikat', 'Add entries to view statistics'));
 
         return SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SectionHeader(title: 'Prodhimi Javor (ml)'),
+              SectionHeader(title: _tr('Prodhimi Javor (ml)', 'Weekly Production (ml)')),
               const SizedBox(height: 16),
               PremiumCard(
                 height: 250,
@@ -228,7 +233,7 @@ class _BreastfeedingAssistantScreenState extends State<BreastfeedingAssistantScr
                       bottomTitles: AxisTitles(
                         sideTitles: SideTitles(
                           showTitles: true,
-                          getTitlesWidget: (v, meta) => Text(['H', 'M', 'M', 'E', 'P', 'S', 'D'][v.toInt() % 7], style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+                          getTitlesWidget: (v, meta) => Text((_english ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['H', 'M', 'M', 'E', 'P', 'S', 'D'])[v.toInt() % 7], style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
                         ),
                       ),
                       leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
@@ -257,18 +262,18 @@ class _BreastfeedingAssistantScreenState extends State<BreastfeedingAssistantScr
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          _buildReminderTile('Ushqyerja', 'Çdo 3 orë', Icons.restaurant_rounded, BabyTheme.primary),
+          _buildReminderTile(_tr('Ushqyerja', 'Feeding'), _tr('Çdo 3 orë', 'Every 3 hours'), Icons.restaurant_rounded, BabyTheme.primary),
           const SizedBox(height: 16),
-          _buildReminderTile('Pompimi', 'Çdo 4 orë', Icons.settings_input_component_rounded, BabyTheme.accent),
+          _buildReminderTile(_tr('Pompimi', 'Pumping'), _tr('Çdo 4 orë', 'Every 4 hours'), Icons.settings_input_component_rounded, BabyTheme.accent),
           const SizedBox(height: 32),
           GlassCard(
             padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Këshillë Profesionale', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: BabyTheme.primary)),
+                Text(_tr('Këshillë Profesionale', 'Professional Tip'), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: BabyTheme.primary)),
                 const SizedBox(height: 8),
-                const Text('Qumështi i pompuar qëndron deri në 4 orë në temperaturë dhome dhe deri në 4 ditë në frigorifer.', style: TextStyle(height: 1.5)),
+                Text(_tr('Qumështi i pompuar qëndron deri në 4 orë në temperaturë dhome dhe deri në 4 ditë në frigorifer.', 'Freshly expressed breast milk can be stored for up to 4 hours at room temperature and up to 4 days in the refrigerator.'), style: TextStyle(height: 1.5)),
               ],
             ),
           )
@@ -323,41 +328,43 @@ class _BreastfeedingAssistantScreenState extends State<BreastfeedingAssistantScr
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => StatefulBuilder(
-        builder: (context, setModalState) => GlassCard(
-          borderRadius: 32,
-          padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom + 32, left: 24, right: 24, top: 32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('Shto Qumësht', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-              const SizedBox(height: 32),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IconButton(onPressed: () => setModalState(() => amount = (amount - 10).clamp(0, 500)), icon: const Icon(Icons.remove_circle_outline, size: 32)),
-                  const SizedBox(width: 24),
-                  Text('${amount.toInt()} ml', style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900, color: BabyTheme.primary)),
-                  const SizedBox(width: 24),
-                  IconButton(onPressed: () => setModalState(() => amount = (amount + 10).clamp(0, 500)), icon: const Icon(Icons.add_circle_outline, size: 32, color: BabyTheme.primary)),
-                ],
-              ),
-              const SizedBox(height: 48),
-              ElevatedButton(
-                onPressed: () {
-                  _service.addMilkEntry(MilkEntry(
-                    id: '',
-                    date: DateTime.now(),
-                    amount: amount,
-                    status: 'stored',
-                    expirationDate: DateTime.now().add(const Duration(days: 4)),
-                  ));
-                  Navigator.pop(context);
-                  _adService.showInterstitial();
-                },
-                style: ElevatedButton.styleFrom(backgroundColor: BabyTheme.primary, minimumSize: const Size(double.infinity, 60)),
-                child: const Text('Ruaj në Inventar', style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white)),
-              ),
-            ],
+        builder: (context, setModalState) => SingleChildScrollView(
+          child: GlassCard(
+            borderRadius: 32,
+            padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom + 32, left: 24, right: 24, top: 32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(_tr('Shto Qumësht', 'Add Milk'), style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 32),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconButton(onPressed: () => setModalState(() => amount = (amount - 10).clamp(0, 500)), icon: const Icon(Icons.remove_circle_outline, size: 32)),
+                    const SizedBox(width: 24),
+                    Text('${amount.toInt()} ml', style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900, color: BabyTheme.primary)),
+                    const SizedBox(width: 24),
+                    IconButton(onPressed: () => setModalState(() => amount = (amount + 10).clamp(0, 500)), icon: const Icon(Icons.add_circle_outline, size: 32, color: BabyTheme.primary)),
+                  ],
+                ),
+                const SizedBox(height: 48),
+                ElevatedButton(
+                  onPressed: () {
+                    _service.addMilkEntry(MilkEntry(
+                      id: '',
+                      date: DateTime.now(),
+                      amount: amount,
+                      status: 'stored',
+                      expirationDate: DateTime.now().add(const Duration(days: 4)),
+                    ));
+                    Navigator.pop(context);
+                    _adService.showInterstitial();
+                  },
+                  style: ElevatedButton.styleFrom(backgroundColor: BabyTheme.primary, minimumSize: const Size(double.infinity, 60)),
+                  child: Text(_tr('Ruaj në Inventar', 'Save to Inventory'), style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white)),
+                ),
+              ],
+            ),
           ),
         ),
       ),

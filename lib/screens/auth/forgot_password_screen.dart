@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shtatzania_ime_new/widgets/custom_button.dart';
 import 'package:shtatzania_ime_new/widgets/custom_text_field.dart';
 import 'package:shtatzania_ime_new/services/auth_service.dart';
+import '../../l10n/generated/app_localizations.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -16,9 +17,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   bool _isLoading = false;
 
   void _handleReset() async {
+    final l10n = AppLocalizations.of(context)!;
     if (_emailController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Ju lutem vendosni email-in tuaj')),
+        SnackBar(content: Text(l10n.pleaseEnterEmail)),
       );
       return;
     }
@@ -28,14 +30,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       await _authService.sendPasswordResetEmail(_emailController.text.trim());
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Email-i i rivendosjes u dërgua!')),
+          SnackBar(content: Text(l10n.passwordResetEmailSent)),
         );
         Navigator.pop(context);
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gabim: ${e.toString()}')),
+          SnackBar(content: Text('${l10n.errorUnknown("")} ${e.toString()}')),
         );
       }
     } finally {
@@ -45,6 +47,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(),
       body: SafeArea(
@@ -54,7 +57,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Harruat fjalëkalimin?',
+                l10n.forgotPassword,
                 style: Theme.of(context).textTheme.displaySmall?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: Theme.of(context).colorScheme.primary,
@@ -62,7 +65,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Vendosni email-in tuaj dhe ne do t\'ju dërgojmë udhëzimet për të rivendosur fjalëkalimin.',
+                l10n.forgotPasswordSubtitle,
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                     ),
@@ -70,13 +73,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               const SizedBox(height: 40),
               CustomTextField(
                 controller: _emailController,
-                label: 'Email',
+                label: l10n.email,
                 prefixIcon: Icons.email_outlined,
                 keyboardType: TextInputType.emailAddress,
               ),
               const SizedBox(height: 32),
               CustomButton(
-                text: 'Dërgo',
+                text: l10n.sendBtn,
                 isLoading: _isLoading,
                 onPressed: _handleReset,
               ),
