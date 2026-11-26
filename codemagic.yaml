@@ -21,6 +21,14 @@ workflows:
             exit 1
           fi
           echo "Environment Verified: GEMINI_API_KEY is present."
+      - name: Verify Xcode and iOS SDK
+        script: |
+          echo "=== XCODE VERSION ==="
+          xcodebuild -version
+          echo "=== IOS SDK VERSION ==="
+          xcrun --sdk iphoneos --show-sdk-version
+          echo "=== XCODE PATH ==="
+          xcode-select -p
       - name: Clean project
         script: |
           flutter clean
@@ -60,6 +68,7 @@ workflows:
             exit 1
           fi
           echo "Environment Verified: GEMINI_API_KEY is present."
+
       - name: Clean project
         script: |
           flutter clean
