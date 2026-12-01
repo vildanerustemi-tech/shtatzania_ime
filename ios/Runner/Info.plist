@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>NSLocationWhenInUseUsageDescription</key>
-    <string>Lokacioni përdoret vetëm për të përmirësuar përvojën tuaj në aplikacion.</string>
+    <string>Location access is used to improve your experience within the app.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
@@ -53,13 +53,13 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Shtatzania Ime uses the camera to allow users to capture and save pregnancy photos and memories within the app.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Ky aplikacion kërkon qasje në mikrofon për regjistrimin e videove.</string>
+	<string>The microphone is used to record audio when creating videos within the app.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Ky aplikacion kërkon qasje në galeri për të zgjedhur foto.</string>
+	<string>Photo library access allows you to select photos to use within the app.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Ky aplikacion kërkon leje për të ruajtur certifikatat dhe fotot në galerinë tuaj.</string>
+	<string>Photo library access allows you to save certificates and photos to your device.</string>
 	<key>NSUserTrackingUsageDescription</key>
-	<string>Ky identifikues do të përdoret për t'ju shfaqur reklama të personalizuara.</string>
+	<string>This identifier will be used to provide you with personalized advertisements.</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>

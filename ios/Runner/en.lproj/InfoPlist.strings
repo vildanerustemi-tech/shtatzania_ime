@@ -1,0 +1,6 @@
+"NSLocationWhenInUseUsageDescription" = "Location access is used to improve your experience within the app.";
+"NSCameraUsageDescription" = "Shtatzania Ime uses the camera to allow users to capture and save pregnancy photos and memories within the app.";
+"NSUserTrackingUsageDescription" = "This identifier will be used to provide you with personalized advertisements.";
+"NSPhotoLibraryUsageDescription" = "Photo library access allows you to select photos to use within the app.";
+"NSMicrophoneUsageDescription" = "The microphone is used to record audio when creating videos within the app.";
+"NSPhotoLibraryAddUsageDescription" = "Photo library access allows you to save certificates and photos to your device.";

@@ -1,0 +1,6 @@
+"NSLocationWhenInUseUsageDescription" = "Lokacioni përdoret për të përmirësuar përvojën tuaj në aplikacion.";
+"NSCameraUsageDescription" = "Kamera përdoret për të fotografuar dhe ruajtur kujtimet tuaja gjatë shtatzënisë.";
+"NSUserTrackingUsageDescription" = "Ky identifikues përdoret për t'ju shfaqur reklama të personalizuara.";
+"NSPhotoLibraryUsageDescription" = "Qasja në galeri ju lejon të zgjidhni fotografi për përdorim në aplikacion.";
+"NSMicrophoneUsageDescription" = "Mikrofoni përdoret për regjistrimin e audios gjatë krijimit të videove.";
+"NSPhotoLibraryAddUsageDescription" = "Qasja në galeri ju lejon të ruani certifikatat dhe fotografitë në pajisjen tuaj.";
